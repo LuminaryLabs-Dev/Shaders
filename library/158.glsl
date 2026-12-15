@@ -1,0 +1,161 @@
+float chromatoHash(vec2 p){
+ vec3 p3=fract(vec3(p.xyx)*.1031);
+ p3+=dot(p3,p3.yzx+33.33);
+ return fract((p3.x+p3.y)*p3.z);
+}
+float chromatoNoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ float a=chromatoHash(i);
+ float b=chromatoHash(i+vec2(1.,0.));
+ float c=chromatoHash(i+vec2(0.,1.));
+ float d=chromatoHash(i+vec2(1.,1.));
+ return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);
+}
+vec4 chromatophoreCell(vec2 local,float distanceToCenter,float seed,float seed2,float activation,float micro,out float relief,out float rim,out float muscleReach,out float iridescence){
+ float theta=atan(local.y,local.x);
+ float sizeJitter=mix(.82,1.24,fract(seed*2.4+seed2*.8));
+ float contour=1.+.052*sin(theta*3.+seed*6.28318+uTime*.10)+.027*sin(theta*7.-seed2*6.28318-uTime*.07)+.012*sin(theta*13.+seed*4.1+uTime*.05);
+ float radius=mix(.135,.535,activation)*sizeJitter;
+ float r=distanceToCenter/max(.065,radius*contour);
+ float mask=1.-smoothstep(.935,1.055,r);
+ float hue=fract(seed*1.61+seed2*.73+.035*sin(uTime*.22+seed2*6.28318));
+ vec3 oxblood=vec3(.17,.006,.026),carmine=vec3(.58,.018,.052),coral=vec3(.91,.105,.058),amber=vec3(.91,.34,.075),plum=vec3(.25,.012,.09);
+ vec3 cellColor=mix(oxblood,carmine,smoothstep(.04,.64,hue));
+ cellColor=mix(cellColor,coral,smoothstep(.42,.83,hue)*.68);
+ cellColor=mix(cellColor,amber,smoothstep(.83,.99,hue)*.66);
+ cellColor=mix(cellColor,plum,smoothstep(.12,.38,seed2)*.30);
+ float nucleus=exp(-r*r*4.6);
+ float granule=mix(.5,micro,uQuality);
+ float pigmentRidge=exp(-pow((r-.71)/.105,2.));
+ float arms=6.+floor(seed*7.);
+ float armPhase=theta*arms+seed2*6.28318+1.1*sin(theta*3.+seed*6.28318);
+ float arm=pow(abs(cos(armPhase)),17.);
+ float armBand=smoothstep(.13,.31,r)*(1.-smoothstep(.82,1.01,r));
+ float muscle=arm*armBand*(.52+.28*sin(r*25.+seed*13.+uTime*.34)+.20*sin(uTime*.52+seed2*6.28318));
+ vec3 pigment=mix(cellColor*.25,cellColor*(.91+.34*activation),smoothstep(.08,.78,r));
+ pigment=mix(pigment,cellColor*.38,nucleus*.48);
+ pigment*=.96+.08*(granule-.5);
+ pigment*=1.-muscle*.27;
+ pigment+=vec3(.10,.19,.16)*muscle*.055;
+ float specularArc=pow(max(0.,cos(theta-1.0+seed2*3.1+uTime*.14)),24.)*exp(-pow((r-.82)/.16,2.));
+ float innerMembrane=exp(-pow((r-.88)/.055,2.));
+ float filmPhase=r*12.0+seed*6.28318+uTime*.26+granule*1.4;
+ vec3 filmColor=.5+.5*cos(vec3(0.,2.094,4.188)+filmPhase);
+ rim=exp(-pow((r-.978)/.035,2.));
+ iridescence=innerMembrane*(.35+.65*specularArc);
+ pigment+=vec3(.23,.12,.035)*pigmentRidge*.18;
+ pigment+=vec3(.055,.29,.34)*specularArc*.28+vec3(.07,.26,.30)*rim*.20;
+ pigment+=filmColor*innerMembrane*.055;
+ muscleReach=pow(abs(cos(armPhase)),15.)*smoothstep(.53,.76,r)*(1.-smoothstep(1.10,1.35,r));
+ relief=mask*(.045+.16*exp(-r*r*2.4)-.028*pigmentRidge+.018*(granule-.5));
+ return vec4(pigment,mask);
+}
+vec4 secondaryChromatophoreCell(vec2 local,float distanceToCenter,float seed,float seed2,float activation,out float relief,out float rim,out float iridescence){
+ float theta=atan(local.y,local.x);
+ float sizeJitter=mix(.82,1.24,fract(seed*2.4+seed2*.8));
+ float contour=1.+.045*sin(theta*3.+seed*6.28318+uTime*.10)+.018*sin(theta*7.-seed2*6.28318-uTime*.07);
+ float r=distanceToCenter/max(.065,mix(.135,.535,activation)*sizeJitter*contour);
+ float mask=1.-smoothstep(.935,1.055,r);
+ float hue=fract(seed*1.61+seed2*.73+.035*sin(uTime*.22+seed2*6.28318));
+ vec3 oxblood=vec3(.17,.006,.026),carmine=vec3(.58,.018,.052),coral=vec3(.91,.105,.058),amber=vec3(.91,.34,.075),plum=vec3(.25,.012,.09);
+ vec3 cellColor=mix(oxblood,carmine,smoothstep(.04,.64,hue));
+ cellColor=mix(cellColor,coral,smoothstep(.42,.83,hue)*.68);
+ cellColor=mix(cellColor,amber,smoothstep(.83,.99,hue)*.66);
+ cellColor=mix(cellColor,plum,smoothstep(.12,.38,seed2)*.30);
+ float nucleus=exp(-r*r*4.6);
+ vec3 pigment=mix(cellColor*.25,cellColor*(.91+.34*activation),smoothstep(.08,.78,r));
+ pigment=mix(pigment,cellColor*.38,nucleus*.48);
+ float innerMembrane=exp(-pow((r-.88)/.055,2.));
+ rim=exp(-pow((r-.978)/.035,2.));
+ iridescence=innerMembrane*.25;
+ pigment+=vec3(.07,.26,.30)*rim*.18;
+ relief=mask*(.045+.16*exp(-r*r*2.4));
+ return vec4(pigment,mask);
+}
+void mainImage(out vec4 color,in vec2 pixel){
+ vec2 p=uvp(pixel);
+ float t=uTime;
+ vec2 warp=vec2(chromatoNoise(p*2.15+vec2(t*.014,1.7)),chromatoNoise(p*2.15+vec2(4.9,-t*.011)))-.5;
+ vec2 q=p*4.8+warp*.23,id=floor(q),f=fract(q);
+ float tissue=chromatoNoise(p*4.15+vec2(t*.006,-t*.004));
+ float tissueFine=chromatoNoise(p*13.5+vec2(-t*.009,t*.007));
+ float detailScale=mix(38.,72.,uQuality);
+ float micro=chromatoNoise(p*detailScale+vec2(t*.012,-t*.009));
+ float collagen=1.-smoothstep(.018,.115,abs(tissueFine-.5));
+ float fiberField=1.-smoothstep(.025,.12,abs(tissueFine-.5));
+ float activationField=chromatoNoise(p*4.6+vec2(t*.025,-t*.018));
+ float nearest=1e4,secondNearest=1e4;
+ vec2 local1=vec2(0.),local2=vec2(0.),centerP1=vec2(0.),centerP2=vec2(0.);
+ float seed1=0.,seed12=0.,seedSecond=0.,seedSecond2=0.;
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+  vec2 g=vec2(float(x),float(y)),k=id+g;
+  float seed=chromatoHash(k+vec2(17.3,0.)),seed2=chromatoHash(k+vec2(8.7,0.));
+  vec2 jitter=vec2(.12)+.76*vec2(seed,seed2);
+  vec2 v=f-g-jitter;
+  float angle=(fract(seed*1.73+seed2*.31)-.5)*3.14159265;
+  vec2 local=rot(angle)*v;
+  float aspect=mix(.82,1.24,fract(seed*2.31+seed2*.77));
+  float d=length(local*vec2(1.,aspect));
+  vec2 centerP=(k+jitter-warp*.23)/4.8;
+  if(d<nearest){
+   secondNearest=nearest;local2=local1;centerP2=centerP1;seedSecond=seed1;seedSecond2=seed12;
+   nearest=d;local1=local;centerP1=centerP;seed1=seed;seed12=seed2;
+  }else if(d<secondNearest){
+   secondNearest=d;local2=local;centerP2=centerP;seedSecond=seed;seedSecond2=seed2;
+  }
+ }
+ float phaseA1=dot(centerP1,vec2(.86,.48))*2.55-t*.54+seed1*1.05;
+ float phaseB1=dot(centerP1,vec2(-.38,.93))*3.05+t*.24+seed12*2.10;
+ float pulse1=.5+.5*sin(dot(centerP1,vec2(.55,-.83))*2.0-t*.72+seed1*2.4);
+ float field1=activationField;
+ float activation1=smoothstep(.17,.83,.53*(.5+.5*sin(phaseA1))+.25*(.5+.5*sin(phaseB1))+.12*pulse1+.10*field1);
+ float phaseA2=dot(centerP2,vec2(.86,.48))*2.55-t*.54+seedSecond*1.05;
+ float phaseB2=dot(centerP2,vec2(-.38,.93))*3.05+t*.24+seedSecond2*2.10;
+ float pulse2=.5+.5*sin(dot(centerP2,vec2(.55,-.83))*2.0-t*.72+seedSecond*2.4);
+ float field2=activationField;
+ float activation2=smoothstep(.17,.83,.53*(.5+.5*sin(phaseA2))+.25*(.5+.5*sin(phaseB2))+.12*pulse2+.10*field2);
+ float relief1,rim1,muscleReach1,iridescence1,relief2,rim2,muscleReach2,iridescence2;
+ vec4 cell1=chromatophoreCell(local1,nearest,seed1,seed12,activation1,micro,relief1,rim1,muscleReach1,iridescence1);
+ vec4 cell2=secondaryChromatophoreCell(local2,secondNearest,seedSecond,seedSecond2,activation2,relief2,rim2,iridescence2);
+ muscleReach2=0.;
+ float primaryWeight=.5+.5*smoothstep(0.,.15,secondNearest-nearest);
+ float mask=mix(cell2.a,cell1.a,primaryWeight);
+ vec3 pigment=mix(cell2.rgb,cell1.rgb,primaryWeight);
+ float relief=mix(relief2,relief1,primaryWeight)+.018*collagen+.012*(tissueFine-.5)+.005*(micro-.5)+.006*fiberField;
+ float outerRim=mix(rim2,rim1,primaryWeight);
+ float muscleReach=mix(muscleReach2,muscleReach1,primaryWeight);
+ float cellIridescence=mix(iridescence2,iridescence1,primaryWeight);
+ float tide=.5+.5*sin(dot(p,vec2(.82,.42))*2.25-t*.43+tissue*2.2);
+ float filmPhase=tissue*9.0+tissueFine*6.0+micro*3.0+dot(p,vec2(1.6,-.9))*2.0+t*.34;
+ vec3 filmColor=.5+.5*cos(vec3(0.,2.094,4.188)+filmPhase);
+ vec3 skin=mix(vec3(.004,.018,.03),vec3(.032,.092,.125),smoothstep(.16,.84,tissue));
+ skin+=vec3(.012,.045,.06)*collagen*.34+vec3(.008,.027,.035)*fiberField*.28;
+ skin*=.90+.15*micro;
+ skin*=1.-muscleReach*.12;
+ float iridophore=pow(max(0.,1.-abs(tissue-.5)*4.0),5.)*(.38+.62*tide);
+ skin+=vec3(.018,.105,.15)*iridophore*.28;
+ skin+=filmColor*collagen*vec3(.018,.052,.092)*(.18+.32*tide);
+ vec2 slope=vec2(dFdx(relief),dFdy(relief))*uResolution.y;
+ vec3 normal=normalize(vec3(-slope*2.0,1.));
+ vec3 lightDir=normalize(vec3(-.46,.64,.82));
+ float diffuse=.54+.46*max(dot(normal,lightDir),0.);
+ float specular=pow(max(dot(reflect(-lightDir,normal),vec3(0.,0.,1.)),0.),36.);
+ float broadSpec=pow(max(dot(reflect(-lightDir,normal),vec3(0.,0.,1.)),0.),9.);
+ float fresnelEdge=pow(1.-max(normal.z,0.),2.4);
+ vec3 litSkin=skin*(.60+.40*diffuse)+vec3(.035,.14,.18)*specular*.20+vec3(.018,.08,.12)*broadSpec*.10;
+ vec3 litPigment=pigment*(.60+.40*diffuse)+vec3(.30,.17,.065)*specular*.36+vec3(.035,.20,.25)*fresnelEdge*.24;
+ vec3 c=mix(litSkin,litPigment,mask);
+ c+=vec3(.022,.13,.17)*outerRim*.20;
+ c+=vec3(.025,.23,.30)*cellIridescence*.10;
+ float wetGlint=pow(max(0.,sin(p.x*2.1-p.y*1.35+t*.28+tissue*2.6)),18.)*.042;
+ float travelingIri=pow(max(0.,1.-abs(tissue-.5)*4.0),5.)*(.38+.62*tide);
+ float iridMask=(1.-mask)*(.35+.65*collagen);
+ c+=vec3(.12,.36,.43)*wetGlint;
+ c+=filmColor*iridMask*travelingIri*vec3(.026,.065,.11)*.48;
+ c+=vec3(.018,.095,.14)*travelingIri*.12;
+ float keyLight=.82+.18*sat(dot(normalize(p+vec2(.24,.18)),normalize(vec2(-.48,.78))));
+ float vignette=exp(-dot(p*vec2(.62,.84),p*vec2(.62,.84))*.16);
+ c*=keyLight*vignette;
+ color=vec4(tone(c*1.82),1.);
+}

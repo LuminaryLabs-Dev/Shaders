@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,writeFile} from 'node:fs/promises';
+import {createLibrary,webglBundle,unityShader,unityArchive} from '../index.js';
+import {compileRecipe,families} from '../converter/portable.js';
+const base=new URL('../',import.meta.url);
+test('verified local catalog, fallback, integrity, export and cancellation',async t=>{
+ t.mock.method(globalThis,'fetch',async url=>url.hostname?new Response('broken'):new Response(await readFile(url)));
+ const lib=await createLibrary({base:'https://invalid.test/',fallback:[base],indexHash:await import('../loader/index.js').then(async m=>m.sha256(await readFile('catalog/index.json')))});
+ const all=await lib.catalog();
+ assert.equal(all.length,809);
+ for(const x of all){
+  const asset=await lib.load(x.id);
+  assert.equal(asset.item.uid,'LL-SH-'+String(x.id).padStart(5,'0'));
+  assert.equal(!!webglBundle(asset).update,x.renderMode==='multipass');
+ }
+ const ion=await lib.load(1);
+ assert.doesNotMatch(unityShader(ion),/\brot\(|\bvec[234]\b|\bfract\(/);
+ const zip=unityArchive(ion);
+ if(process.env.ARCHIVE)await writeFile(process.env.ARCHIVE,new Uint8Array(await zip.arrayBuffer()));
+ assert.throws(()=>unityShader({item:all[5]}));
+ await assert.rejects(lib.load(0));
+ await assert.rejects(lib.load(1,{signal:AbortSignal.abort()}));
+ await assert.rejects(lib.text('../index.js'));
+ await assert.rejects(createLibrary({base,indexHash:'bad'}),/Integrity/);
+});
+test('portable shaders',()=>{
+ for(const family of families){
+  const recipe={version:1,family,frequency:8,arms:4,warp:.2,layers:2,hue:.1,power:4,speed:1};
+  for(const target of ['glsl','hlsl','godot'])assert.match(compileRecipe(recipe,target),/llField/);
+  assert.throws(()=>compileRecipe({...recipe,warp:NaN}));
+ }
+});

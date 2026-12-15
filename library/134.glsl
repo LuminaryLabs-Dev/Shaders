@@ -1,0 +1,118 @@
+float eclipseMask(float d,float radius,float aa){return 1.-smoothstep(radius-aa,radius+aa,d);}
+float fifth(float x){float x2=x*x;return x2*x2*x;}
+float coronaFilaments(float a,float r,float t,float detail){
+    float broad=.5+.5*cos(a*8.+t*.022);
+    float fine=.5+.5*cos(a*19.-t*.015);
+    float m=max(0.,broad-.62);float m2=m*m;float m4=m2*m2;
+    float f=max(0.,fine-.80);float f2=f*f;float f4=f2*f2;
+    float p=max(0.,cos(a*6.+t*.032));float p2=p*p;float p4=p2*p2;float p8=p4*p4;
+    float radial=smoothstep(.468,.505,r)*(1.-smoothstep(.635,.765,r));
+    return (.30*m4+.14*f4+.10*p8*smoothstep(.478,.505,r)*(1.-smoothstep(.535,.575,r)))*radial*detail;
+}
+vec3 dayPlate(vec2 p,float t,float aaSun,float aaMoon,float detail){
+    float r=length(p),a=atan(p.y,p.x+1e-6);
+    vec2 moonCenter=vec2(.238,.010*sin(t*.052));
+    float moonD=length(p-moonCenter);
+    float sun=eclipseMask(r,.472,aaSun);
+    float moon=eclipseMask(moonD,.431,aaMoon);
+    float horizon=1.-smoothstep(.08,1.25,r);
+    vec3 c=vec3(.0032,.0065,.017)+vec3(.014,.025,.047)*horizon;
+    float inner=smoothstep(.438,.472,r)*(1.-smoothstep(.512,.615,r));
+    float outer=smoothstep(.477,.516,r)*(1.-smoothstep(.635,.755,r));
+    float filaments=coronaFilaments(a,r,t,detail);
+    float turbulence=.5+.5*sin(a*4.6+r*28.-t*.031);
+    float halo=1.-smoothstep(0.,.18,abs(r-.535));
+    vec3 corona=vec3(1.38,.54,.19)*inner*(.72+.28*turbulence);
+    corona+=vec3(.83,.27,.082)*outer*(.55+.45*turbulence);
+    corona+=vec3(1.55,.84,.42)*filaments*.86;
+    corona+=vec3(.26,.095,.032)*halo*(.62+.38*turbulence);
+    c+=corona;
+    float grain=.5+.5*sin(p.x*73.+p.y*41.);
+    vec3 solar=vec3(1.04,.47,.17)*(.94+.06*grain)+vec3(.13,.039,.010)*grain;
+    c=mix(c,solar,sun*(1.-moon));
+    float lunarShade=clamp(.58+.34*p.y+.08*sin(p.x*16.+p.y*9.),.24,1.);
+    vec3 lunar=vec3(.0026,.0058,.017)+vec3(.004,.012,.030)*lunarShade;
+    c=mix(c,lunar,moon);
+    float lunarLimb=smoothstep(.414,.431,moonD)*(1.-smoothstep(.437,.452,moonD));
+    float solarLimb=smoothstep(.465,.476,r)*(1.-smoothstep(.482,.497,r));
+    float contact=(1.-smoothstep(.470,.484,r))*smoothstep(.454,.470,r)*(1.-smoothstep(.431,.444,moonD));
+    c+=vec3(.19,.34,.52)*lunarLimb*.40;
+    c+=vec3(1.08,.65,.31)*solarLimb*(1.-moon)*.31;
+    c+=vec3(1.42,.94,.58)*contact*.48;
+    vec2 beadA=vec2(.197,.429),beadB=vec2(.197,-.429);
+    float bead=1.-smoothstep(.006,.022,length(p-beadA));bead+=1.-smoothstep(.006,.022,length(p-beadB));
+    c+=vec3(1.42,.95,.64)*bead*.20;
+    return c;
+}
+vec3 nightPlate(vec2 p,float t,float detail){
+    float r=length(p),a=atan(p.y,p.x+1e-6);
+    float haze=.5+.5*sin(p.x*3.8+p.y*2.6+t*.018);
+    float aurora=.5+.5*sin(p.x*5.4-p.y*3.1+t*.027);
+    vec3 c=vec3(.0014,.0038,.015)+vec3(.014,.034,.084)*(1.-smoothstep(.12,1.25,r));
+    c+=vec3(.014,.034,.076)*haze*(1.-smoothstep(.16,1.30,r));
+    float halo=smoothstep(.402,.462,r)*(1.-smoothstep(.545,.665,r));
+    float ring=.5+.5*cos((r-.475)*124.+a*2.0-t*.05);
+    c+=vec3(.10,.28,.72)*halo*(.57+.43*ring);
+    c+=vec3(.035,.14,.28)*aurora*(1.-smoothstep(.22,1.2,r))*.16;
+    float stars=star(p*31.)+.34*star(p*67.);
+    float twinkle=.92+.08*sin(t*.92+floor(p.x*29.)*1.7);
+    c+=vec3(.66,.82,1.)*stars*twinkle;
+    c+=vec3(.10,.25,.53)*smoothstep(.49,.515,r)*(1.-smoothstep(.53,.56,r))*.31;
+    return c;
+}
+void mainImage(out vec4 color,in vec2 pixel){
+    vec2 p=uvp(pixel);
+    float t=uTime;
+    float minRes=max(1.,min(uResolution.x,uResolution.y));
+    float aaFloor=1.15/minRes;
+    float aaSun=max(fwidth(length(p)),aaFloor);
+    float pitch=max(6.,minRes/64.);
+    float cell=fract(pixel.x/pitch);
+    float lensX=2.*cell-1.;
+    float lensZ=sqrt(max(.14,1.-lensX*lensX));
+    float phase=sin(t*.45);
+    float view=.5+.5*phase;
+    float viewAngle=phase*.36;
+    float curvature=.76;
+    float slope=-curvature*lensX/sqrt(max(.22,1.-curvature*lensX*lensX));
+    vec2 lensNormal=normalize(vec2(slope,1.));
+    vec2 tangent=vec2(lensNormal.y,-lensNormal.x);
+    vec2 incident=normalize(vec2(viewAngle*.58,1.));
+    float sinI=dot(incident,tangent);
+    float bend=sinI*(-.3288137);
+    float dispersion=abs(sinI)*.0135143;
+    float detail=mix(.76,1.,clamp(uQuality,0.,1.));
+    vec2 dayP=p+vec2(viewAngle*.012+bend*.050,0.);
+    vec2 nightP=p-vec2(viewAngle*.009+bend*.036,0.);
+    float moonAA=max(fwidth(length(dayP-vec2(.238,.010*sin(t*.052)))),aaFloor);
+    vec3 day=dayPlate(dayP,t,aaSun,moonAA,detail);
+    vec3 night=nightPlate(nightP,t,detail);
+    float transition=max(.058,1.18*fwidth(cell));
+    float interlace=smoothstep(view-transition,view+transition,cell);
+    vec3 c=mix(day,night,interlace);
+    float ndv=clamp(dot(lensNormal,incident),0.,1.);
+    float fresnel=.04+.96*fifth(1.-ndv);
+    vec2 lightDir=normalize(vec2(-.46+viewAngle*.15,.89));
+    vec2 broadLight=normalize(vec2(.72,.69));
+    float specBase=max(0.,dot(lensNormal,lightDir));
+    float spec2=specBase*specBase;float spec4=spec2*spec2;float spec8=spec4*spec4;float spec16=spec8*spec8;
+    float spec=spec16*spec8*spec4*spec2;
+    float wideBase=max(0.,dot(lensNormal,broadLight));
+    float wide2=wideBase*wideBase;float wide4=wide2*wide2;float wide8=wide4*wide4;float specWide=wide8*wide8;
+    float gx=abs(lensX);float g2=gx*gx;float g4=g2*g2;float g8=g4*g4;float g16=g8*g8;float groove=g16*g2;
+    float edgeBand=1.-smoothstep(0.,.16,1.-abs(lensX));
+    float glint=1.-smoothstep(.05,.34,abs(lensX-.58*phase));
+    float filmPhase=6.2831853*(1.28+.62*ndv);
+    float film=.5+.5*cos(filmPhase);
+    c*=.979+.021*lensZ;
+    c*=1.-.008*groove;
+    c+=vec3(.050,.112,.204)*fresnel*.095;
+    c+=vec3(.43,.62,.89)*spec*.074+vec3(.14,.21,.32)*specWide*.030;
+    c+=vec3(.22,.31,.42)*edgeBand*.060;
+    c+=vec3(.30,.43,.61)*glint*.032;
+    c+=(film-.5)*fresnel*vec3(.065,.073,.085)*.58;
+    c+=vec3(.22,.070,.020)*dispersion*edgeBand*.34;
+    c+=vec3(.014,.12,.28)*dispersion*edgeBand*.31;
+    float vignette=.89+.11*(1.-smoothstep(.43,1.48,length(p*vec2(.78,1.))));
+    color=vec4(tone(c*vignette),1.);
+}
