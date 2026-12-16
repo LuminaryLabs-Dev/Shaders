@@ -1,10 +1,11 @@
 import * as bundled from '../index.js';
-export function studio(root,gl,canvas,active,refresh,signal){
+export function studio(root,gl,canvas,active,refresh,signal,changeVariant){
  const form=root.querySelector('#studio form');
  form.onsubmit=e=>e.preventDefault();
 const field=name=>form.elements.namedItem(name);
 const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k==='surface'?v:+v]));
 
+ let previous='screen';
  let view,angle=.55,pitch=-.28,time=0,last=0,paused=false;
  const info=root.querySelector('#status');
  const triggers=[...form.querySelectorAll('[aria-controls]')];
@@ -47,10 +48,12 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
  };
  function update(){
   const item=active()?.item;
-  const projected=field('surface').value!=='screen';
+  const surface=field('surface').value;
+  const projected=surface!=='screen';
+  if(surface!==previous){previous=surface;changeVariant(surface);}
   form.querySelector('fieldset').hidden=!projected;
-  field('format').querySelector('[value=unity]').disabled=item?.id!==1;
-  if(item?.id!==1&&field('format').value==='unity')field('format').value='glsl';
+  field('format').querySelector('[value=unity]').disabled=(item?.id!==1||item?.variant==='mesh');
+  if((item?.id!==1||item?.variant==='mesh')&&field('format').value==='unity')field('format').value='glsl';
   for(const b of triggers.filter(b=>b.dataset.picker)){
    const select=field(b.dataset.picker),label=select.selectedOptions[0].text;
    b.querySelector('span').textContent=label;
@@ -61,7 +64,7 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
     btn.setAttribute('aria-pressed',String(select.selectedIndex===i));
    });
   }
-  field('download').disabled=!item;
+  field('download').disabled=!item||item.variant!==(['screen','skybox'].includes(surface)?'screen':'mesh');
  }
  form.oninput=()=>{update();refresh()};
  form.onreset=()=>{angle=.55;pitch=-.28;paused=false;field('pause').textContent='Pause';queueMicrotask(()=>{update();refresh()})};
@@ -93,8 +96,10 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
    if(!paused){time+=dt*Number(field('speed').value);if(field('rotate').checked)angle+=dt*.4}
    return time;
   },
+  variant(){return ['screen','skybox'].includes(field('surface').value)?'screen':'mesh'},
+  options(){return {...settings(),yaw:angle,pitch}},
   project(){
-   if(field('surface').value==='screen')return;
+   if(field('surface').value!=='skybox')return;
    view??=bundled.createProjector(gl);view.draw({...settings(),yaw:angle,pitch});
   }
  };

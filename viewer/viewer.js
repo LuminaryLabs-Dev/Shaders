@@ -1,10 +1,17 @@
-// Shaders/catalog/catalog.js
+// baseline/catalog/catalog.js
 var categories = { procedural: "Procedural", materials: "Materials & PBR", geometry: "Geometry", environments: "Environments", volumetric: "Volumetric", fractals: "Fractals", optics: "Optics", rhythmic: "Rhythmic", storytelling: "Storytelling", simulations: "Simulations" };
+function validatePair(r) {
+  const { screen, mesh } = r.variants ?? {};
+  const ok = screen === "paired" && mesh === "paired" && r.renderMode === "single-pass" || screen === "native" && mesh === "uv-relief" && r.renderMode !== "mesh" || screen === "material-plane" && mesh === "native" && r.renderMode === "mesh";
+  if (!ok) throw Error("Invalid shader pair " + r.id);
+  return r;
+}
 function validateCatalog(rows) {
   if (!Array.isArray(rows) || !rows.length) throw Error("Empty catalog");
   const ids = /* @__PURE__ */ new Set();
   for (const r of rows) {
     if (!Number.isSafeInteger(r.id) || r.id < 1 || ids.has(r.id) || typeof r.name !== "string" || !r.name || !/^library\/[0-9]+\.glsl$/.test(r.source) || !Object.hasOwn(categories, r.category) || !Array.isArray(r.tags) || !r.tags.every((t) => typeof t === "string" && /^[a-z0-9-]+$/.test(t)) || !["single-pass", "multipass", "mesh"].includes(r.renderMode) || !Array.isArray(r.requires) || !r.requires.every((x) => ["ray", "volume"].includes(x)) || !["basic", "intermediate", "advanced"].includes(r.complexity)) throw Error("Invalid catalog entry " + r.id);
+    if (r.variants) validatePair(r);
     ids.add(r.id);
   }
   return rows;
@@ -20,14 +27,60 @@ function resolveId(rows, explicit, cookie) {
   return rows.find((r) => String(r.id) === id)?.id ?? rows[0].id;
 }
 
-// Shaders/runtime/render-core.js
-var vertexSource = "#version 300 es\nvoid main(){gl_Position=vec4(float((gl_VertexID<<1)&2)*2.0-1.0,float(gl_VertexID&2)*2.0-1.0,0,1);}";
+// baseline/runtime/geometry.js
 var meshVertex = `#version 300 es
 layout(location=0) in vec3 aPosition;
-uniform float uTime;
-uniform vec2 uResolution;
-out vec3 vObject;out vec3 vPosition;out vec3 vNormal;
-void main(){float a=uTime*.25,c=cos(a),s=sin(a);vec3 p=vec3(c*aPosition.x+s*aPosition.z,aPosition.y,-s*aPosition.x+c*aPosition.z);vObject=aPosition;vPosition=p;vNormal=normalize(p);float z=3.5-p.z;float aspect=uResolution.x/uResolution.y;gl_Position=vec4(p.x*2.3/max(1.,aspect),p.y*2.3*min(1.,aspect),z*.8-1.,z);}`;
+layout(location=1) in vec3 aNormal;
+layout(location=2) in vec2 aUV;
+uniform vec2 uResolution,uAngles,uOffset;
+uniform float uZoom,uTiling,uTurn;
+out vec3 vObject,vPosition,vNormal;
+out vec2 vMaterialUV;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec3 orbit(vec3 p){p.xz=rot(-uAngles.x)*p.xz;p.yz=rot(uAngles.y)*p.yz;return p;}
+void main(){
+ vec3 p=orbit(aPosition);
+ vPosition=p;vNormal=orbit(aNormal);
+ vObject=aPosition*uTiling;
+ vObject.xy=rot(uTurn)*vObject.xy+uOffset;
+ vMaterialUV=rot(uTurn)*(aUV-.5)*uTiling+.5+uOffset;
+ float z=3.5-p.z,aspect=uResolution.x/uResolution.y;
+ gl_Position=vec4(p.xy*vec2(2.6/max(1.,aspect),2.6*min(1.,aspect))*uZoom,z*.8-1.,z);
+}`;
+var cache = /* @__PURE__ */ new Map();
+function geometry(shape) {
+  if (cache.has(shape)) return cache.get(shape);
+  const out = [];
+  function grid(n, m, fn) {
+    for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+      const at = (x, y) => [...fn(x / n, y / m), x / n, y / m];
+      const a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1);
+      out.push(...a, ...b, ...c, ...a, ...c, ...d);
+    }
+  }
+  if (shape === "sphere") grid(64, 40, (u, v) => {
+    const lat = Math.PI * (v - 0.5), lon = 2 * Math.PI * (u - 0.5);
+    const p = [Math.sin(lon) * Math.cos(lat), Math.sin(lat), Math.cos(lon) * Math.cos(lat)];
+    return [...p, ...p];
+  });
+  else if (shape === "plane") grid(1, 1, (u, v) => [(u - 0.5) * 2.6, (v - 0.5) * 1.8, 0, 0, 0, 1]);
+  else if (shape === "cube") {
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) grid(1, 1, (u, v) => {
+      const p = [0, 0, 0], n = [0, 0, 0];
+      n[i] = s;
+      p[i] = 0.76 * s;
+      p[(i + 1) % 3] = 1.52 * s * (u - 0.5);
+      p[(i + 2) % 3] = 1.52 * (v - 0.5);
+      return [...p, ...n];
+    });
+  } else throw Error("Invalid geometry");
+  const data = new Float32Array(out);
+  cache.set(shape, data);
+  return data;
+}
+
+// baseline/runtime/render-core.js
+var vertexSource = "#version 300 es\nvoid main(){gl_Position=vec4(float((gl_VertexID<<1)&2)*2.0-1.0,float(gl_VertexID&2)*2.0-1.0,0,1);}";
 function fragmentSource(source, mode = "single-pass", update = false) {
   return `#version 300 es
 precision highp float;precision highp int;
@@ -35,7 +88,7 @@ uniform vec2 uResolution,uStateResolution;
 uniform float uTime,uQuality,uBpm,uDuration;
 uniform int uStep;
 uniform sampler2D uState;
-${mode === "mesh" ? "in vec3 vObject;in vec3 vPosition;in vec3 vNormal;" : ""}
+${mode === "mesh" ? "in vec3 vObject;in vec3 vPosition;in vec3 vNormal;in vec2 vMaterialUV;uniform float uLight;" : ""}
 out vec4 fragColor;
 ${source}
 ${update ? "void main(){fragColor=stepState(gl_FragCoord.xy/uStateResolution);}" : "void main(){mainImage(fragColor,gl_FragCoord.xy);}"}
@@ -62,7 +115,7 @@ function link(gl, vertex, fragment2) {
     gl.attachShader(p, f);
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
-    return { p, uniforms: Object.fromEntries(["uResolution", "uStateResolution", "uTime", "uQuality", "uBpm", "uDuration", "uStep", "uState"].map((n) => [n, gl.getUniformLocation(p, n)])) };
+    return { p, uniforms: Object.fromEntries(["uResolution", "uStateResolution", "uTime", "uQuality", "uBpm", "uDuration", "uStep", "uState", "uAngles", "uOffset", "uZoom", "uTiling", "uTurn", "uLight"].map((n) => [n, gl.getUniformLocation(p, n)])) };
   } catch (e) {
     if (p) gl.deleteProgram(p);
     throw e;
@@ -70,17 +123,6 @@ function link(gl, vertex, fragment2) {
     if (v) gl.deleteShader(v);
     if (f) gl.deleteShader(f);
   }
-}
-function sphere() {
-  const out = [], p = (i, j) => {
-    const a = i * Math.PI / 32, b = j * Math.PI / 24;
-    return [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)];
-  };
-  for (let i = 0; i < 32; i++) for (let j = 0; j < 48; j++) {
-    const a = p(i, j), b = p(i + 1, j), c = p(i + 1, j + 1), d = p(i, j + 1);
-    out.push(...a, ...b, ...c, ...a, ...c, ...d);
-  }
-  return new Float32Array(out);
 }
 function idleYield(signal) {
   return new Promise((resolve, reject) => {
@@ -136,7 +178,7 @@ async function linkPrepared(gl, vertex, fragment2, signal) {
     if (!gl.getShaderParameter(v, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(v) || "Vertex shader compilation failed");
     if (!gl.getShaderParameter(f, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(f) || "Fragment shader compilation failed");
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p) || "Shader program link failed");
-    return { p, uniforms: Object.fromEntries(["uResolution", "uStateResolution", "uTime", "uQuality", "uBpm", "uDuration", "uStep", "uState"].map((n) => [n, gl.getUniformLocation(p, n)])) };
+    return { p, uniforms: Object.fromEntries(["uResolution", "uStateResolution", "uTime", "uQuality", "uBpm", "uDuration", "uStep", "uState", "uAngles", "uOffset", "uZoom", "uTiling", "uTurn", "uLight"].map((n) => [n, gl.getUniformLocation(p, n)])) };
   } catch (e) {
     if (p) gl.deleteProgram(p);
     throw e;
@@ -163,19 +205,27 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
   }
   try {
     if (mode === "mesh") {
-      const vertices = sphere();
-      resource.count = vertices.length / 3;
       resource.vao = track("VertexArray", gl.createVertexArray());
       const buffer = track("Buffer", gl.createBuffer());
       gl.bindVertexArray(resource.vao);
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-      gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
-      gl.enableVertexAttribArray(0);
-      gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+      for (let i = 0; i < 3; i++) {
+        gl.enableVertexAttribArray(i);
+        gl.vertexAttribPointer(i, i === 2 ? 2 : 3, gl.FLOAT, false, 32, i * 12);
+      }
+      resource.shape = (shape) => {
+        if (resource.geometry === shape) return;
+        const vertices = geometry(shape);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+        gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        resource.count = vertices.length / 8;
+        resource.geometry = shape;
+      };
       gl.bindVertexArray(null);
       gl.bindBuffer(gl.ARRAY_BUFFER, null);
     }
-    if (mode === "multipass") {
+    if (mode === "multipass" || item.simulation) {
       if (!resource.update) throw Error("Multipass update program unavailable");
       resource.size = 256;
       resource.read = 0;
@@ -230,11 +280,11 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
     resource.read = 1 - resource.read;
     resource.step++;
   }
-  resource.draw = (w, h, time, quality, freeze = false) => {
+  resource.draw = (w, h, time, quality, freeze = false, settings = {}) => {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
     gl.bindVertexArray(null);
-    if (mode === "multipass") {
+    if (mode === "multipass" || item.simulation) {
       const delta = resource.lastTime === null ? 0 : Math.max(0, Math.min(0.15, time - resource.lastTime));
       resource.lastTime = time;
       if (resource.step === 0) {
@@ -256,15 +306,27 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
     gl.viewport(0, 0, w, h);
     uniforms(resource.program, w, h, time, quality);
     if (mode === "mesh") {
+      const { surface = "sphere", yaw = time * 0.25, pitch = 0, zoom = 1, tiling = 1, turn = 0, lighting = 1, x = 0, y = 0 } = settings;
+      resource.shape(surface);
+      const u = resource.program.uniforms;
+      gl.uniform2f(u.uAngles, yaw, pitch);
+      gl.uniform2f(u.uOffset, x, y);
+      gl.uniform1f(u.uZoom, zoom);
+      gl.uniform1f(u.uTiling, tiling);
+      gl.uniform1f(u.uTurn, turn);
+      gl.uniform1f(u.uLight, lighting);
       gl.enable(gl.DEPTH_TEST);
       gl.clearColor(0.012, 0.018, 0.028, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.bindVertexArray(resource.vao);
+      gl.enable(gl.CULL_FACE);
+      gl.cullFace(gl.BACK);
       gl.drawArrays(gl.TRIANGLES, 0, resource.count);
+      gl.disable(gl.CULL_FACE);
       gl.bindVertexArray(null);
       gl.disable(gl.DEPTH_TEST);
     } else gl.drawArrays(gl.TRIANGLES, 0, 3);
-    if (mode === "multipass") gl.bindTexture(gl.TEXTURE_2D, null);
+    if (mode === "multipass" || item.simulation) gl.bindTexture(gl.TEXTURE_2D, null);
   };
   resource.dispose = dispose;
   return resource;
@@ -272,9 +334,9 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
 function createExperience(gl, item, source) {
   const mode = item.renderMode || "single-pass", program = link(gl, mode === "mesh" ? meshVertex : vertexSource, fragmentSource(source, mode));
   let updateProgram = null;
-  if (mode === "multipass") {
+  if (mode === "multipass" || item.simulation) {
     try {
-      updateProgram = link(gl, vertexSource, fragmentSource(source, mode, true));
+      updateProgram = link(gl, vertexSource, fragmentSource(source.split("// LL_DISPLAY_ONLY")[0], "multipass", true));
     } catch (e) {
       gl.deleteProgram(program.p);
       throw e;
@@ -287,7 +349,7 @@ async function prepareExperience(gl, item, source, signal) {
   let program = null, updateProgram = null;
   try {
     program = await linkPrepared(gl, mode === "mesh" ? meshVertex : vertexSource, fragmentSource(source, mode), signal);
-    if (mode === "multipass") updateProgram = await linkPrepared(gl, vertexSource, fragmentSource(source, mode, true), signal);
+    if (mode === "multipass" || item.simulation) updateProgram = await linkPrepared(gl, vertexSource, fragmentSource(source.split("// LL_DISPLAY_ONLY")[0], "multipass", true), signal);
     await idleYield(signal);
     if (signal?.aborted || gl.isContextLost()) throw new DOMException("Shader preparation aborted", "AbortError");
   } catch (e) {
@@ -298,7 +360,7 @@ async function prepareExperience(gl, item, source, signal) {
   return buildExperience(gl, item, source, program, updateProgram);
 }
 
-// Shaders/mapping/project.js
+// baseline/mapping/project.js
 var surfaces = ["screen", "sphere", "cube", "plane", "skybox"];
 var fragment = `#version 300 es
 precision highp float;
@@ -383,7 +445,7 @@ function createProjector(gl) {
   return { draw, dispose };
 }
 
-// Shaders/converter/portable.js
+// baseline/converter/portable.js
 var structures = {
   petals: "length(p)*K + 0.27*cos(A*atan(p.y,p.x)+t)",
   ripple: "length(p)*K + sin(p.x*A+t)*cos(p.y*A-t)",
@@ -425,7 +487,7 @@ function checkLayers(n) {
   return n;
 }
 
-// Shaders/exporters/archive.js
+// baseline/exporters/archive.js
 function archive(files) {
   const enc = new TextEncoder(), blocks = [], directory = [];
   let offset = 0;
@@ -452,10 +514,10 @@ function archive(files) {
   return new Blob([...blocks, ...directory, bytes([101010256, 4], [0, 4], [n, 2], [n, 2], [directory.reduce((s, b) => s + b.length, 0), 4], [offset, 4], [0, 2])], { type: "application/zip" });
 }
 
-// Shaders/exporters/index.js
+// baseline/exporters/index.js
 function webglBundle({ item, source }) {
   const mode = item.renderMode;
-  return { item, vertex: mode === "mesh" ? meshVertex : vertexSource, fragment: fragmentSource(source, mode), ...mode === "multipass" ? { updateVertex: vertexSource, update: fragmentSource(source, mode, true) } : {} };
+  return { item, vertex: mode === "mesh" ? meshVertex : vertexSource, fragment: fragmentSource(source, mode), ...mode === "multipass" || item.simulation ? { updateVertex: vertexSource, update: fragmentSource(source.split("// LL_DISPLAY_ONLY")[0], "multipass", true) } : {} };
 }
 function ionHlsl(source) {
   const lines = source.slice(0, source.indexOf("// Ion Vortex")).split("\n").filter((s) => /^(float h2|float noise2|float fb\(|vec2 uvp|vec3 tone)/.test(s));
@@ -535,19 +597,76 @@ public static class Setup${key} {
   });
 }
 
-// Shaders/loader/index.js
+// baseline/runtime/variants.js
+var meshUV = `
+void mainImage(out vec4 color, in vec2 unused) {
+ vec2 st = vMaterialUV;
+ vec4 paint;
+ llArtwork(paint,fract(st)*uResolution);
+ vec3 n=normalize(vNormal), v=normalize(vec3(0,0,3.5)-vPosition);
+ vec3 light=normalize(vec3(-.48,.76,.65));
+ float h=dot(paint.rgb,vec3(.2126,.7152,.0722));
+ vec3 dx=dFdx(vPosition),dy=dFdy(vPosition);
+ vec3 r1=cross(dy,n),r2=cross(n,dx);
+ float det=dot(dx,r1);
+ vec3 slope=sign(det)*(dFdx(h)*r1+dFdy(h)*r2)/max(abs(det),1e-7);
+ n=normalize(n-slope*.009);
+ float fres=pow(1.-clamp(dot(n,v),0.,1.),4.);
+ float spec=pow(max(dot(n,normalize(light+v)),0.),mix(22.,85.,clamp(h,0.,1.)));
+ vec3 finish=paint.rgb*(.55+.6*max(dot(n,light),0.))+vec3(.85,.94,1.)*(.095*spec+.085*fres);
+ color=vec4(uLight==0.?paint.rgb:finish,1.);
+}`;
+var flat = `
+void mainImage(out vec4 color,in vec2 px){
+ vec2 p=(2.*px-uResolution)/min(uResolution.x,uResolution.y);
+ vObject=vec3(p*.8,.75);
+ vPosition=vec3(p,0.);
+ vNormal=normalize(vec3(.15*sin(p.x+uTime*.3),.16*cos(p.y),1.));
+ llMaterial(color,px);
+}`;
+function variantFor(item, source, variant) {
+  if (!item.variants && !variant) return { item, source };
+  const key = variant ?? (item.renderMode === "mesh" ? "mesh" : "screen");
+  const adapter = item.variants?.[key];
+  if (!["screen", "mesh"].includes(key) || !adapter) throw Error("Missing " + key + " variant for " + item.id);
+  const simulation = item.renderMode === "multipass";
+  const mode = key === "mesh" ? "mesh" : simulation ? "multipass" : "single-pass";
+  const next = { ...item, variant: key, renderMode: mode, profile: mode, simulation };
+  switch (adapter) {
+    case "native":
+      if (mode !== item.renderMode) throw Error("Wrong native mode");
+      break;
+    case "material-plane":
+      if (key !== "screen" || item.renderMode !== "mesh") throw Error("Invalid planar input");
+      source = "vec3 vObject,vPosition,vNormal;\n" + source.replace(/void\s+mainImage\s*\(/, "void llMaterial(") + flat;
+      break;
+    case "uv-relief":
+      if (key !== "mesh" || item.renderMode === "mesh") throw Error("Invalid relief input");
+      source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\n// LL_DISPLAY_ONLY\n" + meshUV;
+      break;
+    case "paired":
+      if (!source.includes("LL_MESH")) throw Error("Missing branch");
+      source = "#define LL_MESH " + (key === "mesh" ? 1 : 0) + "\n" + source;
+      break;
+    default:
+      throw Error("Unknown variant adapter");
+  }
+  return { item: next, source };
+}
+
+// baseline/loader/index.js
 var root = new URL("../", import.meta.url);
 async function sha256(buffer) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 async function createLibrary({ base = root, fallback = [], limit = 48, timeout = 1e4, indexHash, signal } = {}) {
-  const cache = /* @__PURE__ */ new Map();
+  const cache2 = /* @__PURE__ */ new Map();
   async function read(path, hash, abort, priority = "auto") {
     if (!/^(catalog\/(index|\d+)\.json|library\/[a-z0-9-]+\.glsl)$/.test(path)) throw Error("Unsafe asset path");
     abort?.throwIfAborted();
     const key = path + "@" + hash;
-    if (cache.has(key)) return cache.get(key);
+    if (cache2.has(key)) return cache2.get(key);
     let failure;
     for (const from of [base, ...fallback]) {
       try {
@@ -558,8 +677,8 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
         if (hash && await sha256(bytes) !== hash) throw Error("Integrity mismatch " + path);
         const value = new TextDecoder().decode(bytes);
         if (limit > 0) {
-          cache.set(key, value);
-          if (cache.size > limit) cache.delete(cache.keys().next().value);
+          cache2.set(key, value);
+          if (cache2.size > limit) cache2.delete(cache2.keys().next().value);
         }
         return value;
       } catch (e) {
@@ -582,6 +701,7 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
   async function page(p, abort) {
     const rows = validateCatalog(JSON.parse(await read(p.path, p.hash, abort)));
     if (rows.length !== p.ids.length || rows.some((x, i) => x.id !== p.ids[i] || x.hash !== index.files[x.source])) throw Error("Invalid page");
+    if (index.pairVersion === 1) rows.forEach(validatePair);
     return rows;
   }
   async function catalog(abort) {
@@ -592,22 +712,24 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
     if (!/^[a-f0-9]{64}$/.test(hash)) throw Error("Undeclared dependency " + path);
     return read(path, hash, abort, low ? "low" : "auto");
   }
-  async function load(id, { signal: signal2 } = {}) {
+  async function load(id, { signal: signal2, variant } = {}) {
     const p = ids.get(Number(id));
     if (!p) throw Error("Unknown shader " + id);
     const item = (await page(p, signal2)).find((x) => x.id === Number(id));
     const source = (await Promise.all([...item.dependencies, item.source].map((x) => text(x, signal2)))).join("\n");
-    return { item, source, profile: index.profiles[item.profile], create: (gl) => createExperience(gl, item, source) };
+    const selected = variantFor(item, source, variant);
+    return { ...selected, profile: index.profiles[selected.item.profile], create: (gl) => createExperience(gl, selected.item, selected.source) };
   }
-  return { catalog, text, load, size: ids.size, clear: () => cache.clear() };
+  return { catalog, text, load, size: ids.size, clear: () => cache2.clear() };
 }
 
-// Shaders/viewer/studio.js
-function studio(root2, gl, canvas, active, refresh, signal) {
+// baseline/viewer/studio.js
+function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   const form = root2.querySelector("#studio form");
   form.onsubmit = (e) => e.preventDefault();
   const field = (name) => form.elements.namedItem(name);
   const settings = () => Object.fromEntries([...new FormData(form)].map(([k, v]) => [k, k === "surface" ? v : +v]));
+  let previous = "screen";
   let view, angle = 0.55, pitch = -0.28, time = 0, last = 0, paused = false;
   const info = root2.querySelector("#status");
   const triggers = [...form.querySelectorAll("[aria-controls]")];
@@ -665,10 +787,15 @@ function studio(root2, gl, canvas, active, refresh, signal) {
   };
   function update() {
     const item = active()?.item;
-    const projected = field("surface").value !== "screen";
+    const surface2 = field("surface").value;
+    const projected = surface2 !== "screen";
+    if (surface2 !== previous) {
+      previous = surface2;
+      changeVariant(surface2);
+    }
     form.querySelector("fieldset").hidden = !projected;
-    field("format").querySelector("[value=unity]").disabled = item?.id !== 1;
-    if (item?.id !== 1 && field("format").value === "unity") field("format").value = "glsl";
+    field("format").querySelector("[value=unity]").disabled = item?.id !== 1 || item?.variant === "mesh";
+    if ((item?.id !== 1 || item?.variant === "mesh") && field("format").value === "unity") field("format").value = "glsl";
     for (const b of triggers.filter((b2) => b2.dataset.picker)) {
       const select = field(b.dataset.picker), label = select.selectedOptions[0].text;
       b.querySelector("span").textContent = label;
@@ -679,7 +806,7 @@ function studio(root2, gl, canvas, active, refresh, signal) {
         btn.setAttribute("aria-pressed", String(select.selectedIndex === i));
       });
     }
-    field("download").disabled = !item;
+    field("download").disabled = !item || item.variant !== (["screen", "skybox"].includes(surface2) ? "screen" : "mesh");
   }
   form.oninput = () => {
     update();
@@ -754,21 +881,27 @@ function studio(root2, gl, canvas, active, refresh, signal) {
       }
       return time;
     },
+    variant() {
+      return ["screen", "skybox"].includes(field("surface").value) ? "screen" : "mesh";
+    },
+    options() {
+      return { ...settings(), yaw: angle, pitch };
+    },
     project() {
-      if (field("surface").value === "screen") return;
+      if (field("surface").value !== "skybox") return;
       view ??= createProjector(gl);
       view.draw({ ...settings(), yaw: angle, pitch });
     }
   };
 }
 
-// Shaders/viewer/controls.html
+// baseline/viewer/controls.html
 var controls_default = '<canvas id="view" aria-label="Live shader artwork"></canvas><nav aria-label="Shader navigation"><button id="prev" aria-label="Previous shader" title="Previous shader" disabled>\u2190</button><button id="next" aria-label="Next shader" title="Next shader" disabled>\u2192</button><button id="filter-toggle" type="button" aria-label="Filter and sort shaders" aria-expanded="false" aria-controls="filter-panel" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg></button></nav><section id="filter-panel" aria-label="Shader library" hidden><header><strong>Shader library</strong><span id="count"></span></header><label>Category<select id="category"></select></label><label>Tag<select id="tag"></select></label><label>Sort by<select id="sort"><option value="catalog">Catalog order</option><option value="newest">Newest</option><option value="name">Name A\u2013Z</option><option value="complexity">Complexity</option><option value="technique">Technique</option></select></label><label>Quality<select id="quality"><option value="auto">Auto</option><option value="standard">Standard</option><option value="high">High</option></select></label><p id="description"></p></section><div id="playback-controls" role="group" aria-label="Shader auto-advance"><button id="playback-slower" type="button" aria-label="Slower" title="Slower (Down Arrow)" disabled>\u2212</button><button id="playback-faster" type="button" aria-label="Faster" title="Faster (Up Arrow)" disabled>+</button><button id="playback-toggle" type="button" aria-label="Play shader slideshow" aria-pressed="false" title="Play (Space)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M8 5v14l11-7z"/><path class="pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button></div><a id="home" href="/" aria-label="Return home" title="Return home">\xD7</a><div id="studio"><form aria-label="Preview and export">\n<select hidden name="surface"><option value="screen">Screen</option><option value="sphere">Sphere</option><option value="cube">Cube</option><option value="plane">Plane</option><option value="skybox">Skybox</option></select><button type="button" data-picker="surface" aria-controls="surface-list" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 22 12 12 21 2 12Z"/></svg><span></span> \u25BE</button><div class="popup" id="surface-list" hidden></div>\n<select hidden name="format"><option value="glsl">GLSL</option><option value="webgl">WebGL</option><option value="unity">Unity URP beta</option></select><button type="button" data-picker="format" aria-controls="format-list" aria-expanded="false"><span></span> \u25BE</button><div class="popup" id="format-list" hidden></div>\n<button type="button" name="download" title="Download" aria-label="Download" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></button><button type="button" aria-controls="advanced" aria-expanded="false" title="Advanced settings" aria-label="Advanced settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.1 3.5-2 1.9.2 2.4 2.4 1.6-1.5 3.8-2.8-.5-1.7 1.6-.1 2.9-4 .6-1.2-2.6-2.2-.7-2.4 1.5-2.6-3.1 1.5-2.4-.6-2.3-2.5-1.3 1.1-4 2.9.2 1.7-1.6L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button><div class="popup" id="advanced" hidden>\n<fieldset hidden>\n<label>Zoom<input type="range" name="zoom" min=".45" max="2" step=".05" value="1"></label>\n<label>Tiling<input type="range" name="tiling" min=".25" max="5" step=".25" value="1"></label>\n<label>Rotation<input type="range" name="turn" min="-3.14" max="3.14" step=".01" value="0"></label>\n<label>Offset X<input type="range" name="x" min="-1" max="1" step=".01" value="0"></label>\n<label>Offset Y<input type="range" name="y" min="-1" max="1" step=".01" value="0"></label>\n<label>Lighting<select name="lighting"><option value="1">Studio</option><option value="2">Outdoor</option><option value="0">Unlit</option></select></label>\n<label>Auto orbit<input type="checkbox" name="rotate" value="1"></label>\n</fieldset>\n<label>Speed<input name="speed" type="range" value="1" min="0" max="3" step=".05"></label>\n<div><button name="pause" type="button">Pause</button><button type="reset">Reset view</button></div>\n</div></form></div>\n<output id="status" role="status" aria-live="polite"></output>';
 
-// Shaders/viewer/gallery.css
+// baseline/viewer/gallery.css
 var gallery_default = '*{box-sizing:border-box}:host{display:block;position:relative;isolation:isolate;container-type:size;margin:0;width:100%;height:100%;overflow:hidden;background:#090b15;color:white;font:16px Arial,sans-serif,sans-serif}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}nav,#home{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:1}nav{left:max(12px,env(safe-area-inset-left));display:flex;gap:4px}#home{right:max(12px,env(safe-area-inset-right))}button,#home{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:#0005;color:white;text-shadow:0 1px 4px #000;font:30px/1 Arial,sans-serif,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,#home:hover{background:#000a}button:focus-visible,#home:focus-visible{outline:2px solid white;outline-offset:2px}button:disabled{opacity:.35;cursor:default}#status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);max-width:90cqw;background:#111e;padding:8px 14px;border-radius:6px;text-align:center}#status:empty{display:none}\n#filter-panel{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:max(12px,env(safe-area-inset-left));z-index:3;width:min(280px,calc(100cqw - 24px));max-height:calc(100cqh - 80px);overflow:auto;padding:15px;background:rgba(12,15,23,.95);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:0 12px 45px #0008;backdrop-filter:blur(16px);color-scheme:dark}#filter-panel[hidden]{display:none}#filter-panel header{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:12px}#count{font-size:11px;color:#b6bdcc}#filter-panel label{display:block;font-size:12px;color:#c6cbd5;margin:10px 0}#filter-panel select{width:100%;margin-top:4px;padding:8px;border:1px solid #ffffff25;border-radius:5px;background:#222733;color:#fff;font:14px Arial,sans-serif}#filter-panel select:focus-visible{outline:2px solid white}#description{font-size:11px;line-height:1.5;color:#c4c9d7;margin:12px 0 0;overflow-wrap:anywhere}\n#playback-controls{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:flex;gap:4px}#playback-controls button{font-size:23px}#playback-toggle .pause-icon,#playback-toggle[aria-pressed="true"] .play-icon{display:none}#playback-toggle[aria-pressed="true"] .pause-icon{display:inline}\n#view{touch-action:none}\n#studio{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:3}\n#studio form{display:flex;gap:4px;font:14px Arial,sans-serif}\n#studio button{font:inherit;display:flex;align-items:center;justify-content:center;gap:6px}\n#studio [data-picker]{width:auto;padding:0 11px;white-space:nowrap}\n#studio [aria-expanded=true]{background:#000b}\n#studio .popup{position:absolute;bottom:52px;left:0;background:#10131af5;padding:6px;border-radius:10px;max-height:calc(100cqh - 90px);overflow:auto;box-shadow:0 6px 24px #0005}\n#studio .popup button{width:100%;justify-content:flex-start;background:transparent;padding:0 12px}\n#studio .popup button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffffff20}\n#studio #format-list{left:84px}\n#studio #advanced{width:min(280px,90cqw);padding:13px}\n#advanced fieldset{border:0;margin:0;padding:0}\n#advanced label,#advanced div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}\n#advanced input[type=range],#advanced select{width:55%;accent-color:white;color-scheme:dark}\n#studio #advanced button{background:#ffffff14;justify-content:center;white-space:nowrap}\n@container(max-width:560px){\n #studio form{font-size:12px}\n #studio form,#playback-controls{gap:1px}\n #studio form>button:not([data-picker]),#playback-controls button{width:34px}\n #studio [data-picker]{width:auto;padding:0 5px;gap:3px}\n #studio [data-picker] svg{width:14px}\n}\n@container(max-width:385px){\n #studio{left:4px}#playback-controls{right:4px}\n #studio [data-picker] svg{display:none}\n #studio [data-picker=format] span{max-width:48px;overflow:hidden;text-overflow:ellipsis}\n #studio form>button:not([data-picker]),#playback-controls button{max-width:25cqw}\n}\n\n:host([controls="none"]) :is(nav,#home,#studio,#playback-controls,#filter-panel){display:none}\n:host(:not([gallery])) #home{display:none}\n';
 
-// Shaders/viewer/gallery.js
+// baseline/viewer/gallery.js
 async function open({ base, fallback, indexHash, signal }) {
   const library = await createLibrary({ base, fallback, indexHash, timeout: 5500, signal });
   const rows = await library.catalog(signal);
@@ -788,7 +921,18 @@ function mount(host, data, lifetime) {
   const PRELOAD_COUNT = 2, experienceCache = /* @__PURE__ */ new Map(), preloadJobs = /* @__PURE__ */ new Map();
   let preloadQueue = [], preloadRunning = false, activePreloadJob = null;
   let getText;
-  const controls = studio(root2, gl, canvas, () => current, wake, lifetime);
+  let variant = "screen";
+  const controls = studio(root2, gl, canvas, () => current, wake, lifetime, (surface) => {
+    const next2 = ["screen", "skybox"].includes(surface) ? "screen" : "mesh";
+    if (next2 === variant) return;
+    variant = next2;
+    if (!catalog.length) return;
+    abortPreloads();
+    preloadJobs.clear();
+    for (const entry of experienceCache.values()) if (entry.experience !== current) entry.experience.dispose();
+    experienceCache.clear();
+    if (desired) void select(desired, "replace", true);
+  });
   const slower = $("playback-slower"), faster = $("playback-faster"), playbackToggle = $("playback-toggle");
   const MIN_INTERVAL = 0.025, MAX_INTERVAL = 2, SPEED_FACTOR = 0.75;
   let playbackInterval = 0.5, playing = false, playbackTimer = null, selecting = false;
@@ -872,11 +1016,11 @@ function mount(host, data, lifetime) {
     }
   }
   function draw(now) {
-    if (!current || document.hidden || gl.isContextLost() || now - last < 1e3 / 30 - 1) return;
+    if (!current || current.item.variant !== variant || document.hidden || gl.isContextLost() || now - last < 1e3 / 30 - 1) return;
     const elapsed = now - last;
     last = now;
     resize();
-    current.draw(canvas.width, canvas.height, controls.clock(reduced.matches ? 0 : Math.max(0, (now - start) / 1e3)), quality, reduced.matches);
+    current.draw(canvas.width, canvas.height, controls.clock(reduced.matches ? 0 : Math.max(0, (now - start) / 1e3)), quality, reduced.matches, current.mode === "mesh" ? controls.options() : {});
     controls.project();
     if (!current.remembered && !gl.isContextLost() && gl.getError() === gl.NO_ERROR) {
       current.remembered = true;
@@ -958,13 +1102,13 @@ function mount(host, data, lifetime) {
       const paths = [...item.dependencies, item.source];
       const parts = await Promise.all(paths.map((path) => getText(path, signal, true)));
       if (signal.aborted || !isPreloadTarget(item.id) || gl.isContextLost()) return null;
-      const source = parts.join("\n");
-      const experience = await prepareExperience(gl, item, source, signal);
+      const asset = variantFor(item, parts.join("\n"), variant);
+      const experience = await prepareExperience(gl, asset.item, asset.source, signal);
       if (signal.aborted || !isPreloadTarget(item.id) || gl.isContextLost()) {
         experience.dispose();
         return null;
       }
-      const entry = { item, source, experience };
+      const entry = { ...asset, experience };
       experienceCache.set(item.id, entry);
       return entry;
     } catch (e) {
@@ -1057,8 +1201,8 @@ function mount(host, data, lifetime) {
         const paths = [...item.dependencies, item.source];
         const parts = await Promise.all(paths.map((path) => getText(path, signal)));
         if (token !== generation || gl.isContextLost()) return;
-        const source = parts.join("\n");
-        candidateEntry = { item, source, experience: createExperience(gl, item, source) };
+        const asset = variantFor(item, parts.join("\n"), variant);
+        candidateEntry = { ...asset, experience: createExperience(gl, asset.item, asset.source) };
       }
       if (token !== generation) {
         if (candidateEntry.experience !== old && !experienceCache.has(id)) candidateEntry.experience.dispose();
@@ -1073,7 +1217,7 @@ function mount(host, data, lifetime) {
       autoSlow = 0;
       start = performance.now();
       resize();
-      current.draw(canvas.width, canvas.height, 0, quality, reduced.matches);
+      current.draw(canvas.width, canvas.height, 0, quality, reduced.matches, controls.options());
       const err = gl.getError();
       if (err !== gl.NO_ERROR) {
         current = old;
@@ -1085,7 +1229,7 @@ function mount(host, data, lifetime) {
         throw Error("WebGL draw error " + err);
       }
       experienceCache.set(id, candidateEntry);
-      if (previousEntry && previousEntry.experience === old && old !== candidate) old.dispose();
+      if (old && old !== candidate && (!experienceCache.has(old.item.id) || old.item.id === id)) old.dispose();
       committed = true;
       controls.reset();
       remember(id);
@@ -1250,7 +1394,7 @@ function mount(host, data, lifetime) {
     }
   });
   listen(reduced, "change", () => {
-    if (current && current.mode === "multipass") select(current.item.id, "replace", true);
+    if (current && (current.mode === "multipass" || current.item.simulation)) select(current.item.id, "replace", true);
     else wake();
   });
   canvas.addEventListener("webglcontextlost", (e) => {
@@ -1294,6 +1438,7 @@ function mount(host, data, lifetime) {
   lifetime.addEventListener("abort", () => {
     observer.disconnect();
     clearPlaybackTimer();
+    if (current && !experienceCache.has(current.item.id)) current.dispose();
     generation++;
     request?.abort();
     abortPreloads();

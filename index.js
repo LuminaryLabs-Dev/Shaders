@@ -5,3 +5,5 @@ export * from './exporters/index.js';
 export {createLibrary,createLibrary as open} from './loader/index.js';
 import {createLibrary} from './loader/index.js';
 export const Shaders={create:createLibrary};
+
+export {variantFor} from './runtime/variants.js';

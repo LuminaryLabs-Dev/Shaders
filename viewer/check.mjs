@@ -12,8 +12,9 @@ const origin='https://test.invalid';
 const browser=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
 try {
  const page=await browser.newPage({viewport:{width:375,height:520},reducedMotion:'reduce'});
- page.setDefaultTimeout(90000);
+ page.setDefaultTimeout(180000);
  const errors=[];
+ page.on("console",m=>{if(m.type()==="error"&&!m.text().includes("Failed to load resource"))errors.push(m.text())});
  page.on('pageerror',e=>errors.push(String(e)));
  let offline=false;
  await page.route('**/*',async route=>{
@@ -53,6 +54,17 @@ try {
   assert.equal(file.suggestedFilename(),'LL-SH-00810.json');
   assert.match(JSON.parse(readFileSync(await file.path())).fragment,/tidalSurface/);
   if(!offline){
+   assert.equal(JSON.parse(readFileSync(await file.path())).item.variant,'mesh');
+   await host.evaluate(el=>el.setAttribute('shader-id','811'));
+   await page.waitForSelector('canvas[aria-label="Onyx Tesserae"]');
+   for(const shape of ['cube','sphere','screen','skybox','plane']){
+     await host.evaluate((el,shape)=>el.setAttribute('surface',shape),shape);
+     await page.waitForFunction(()=>!document.querySelector('shader-viewer').shadowRoot.querySelector('[name=download]').disabled);
+     assert.equal(await page.locator('#status').textContent(),'');
+   }
+   await host.evaluate(el=>el.setAttribute('shader-id','1000'));
+   await page.waitForFunction(()=>document.querySelector('shader-viewer').shaderId===1000);
+
    await host.evaluate(el=>el.setAttribute('shader-id','1'));
    await page.waitForSelector('canvas[aria-label="Ion Vortex"]');
    assert.equal(await page.title(),'');

@@ -2,7 +2,7 @@ import {studio} from './studio.js';
 import {createExperience,prepareExperience,categories,validateCatalog,orderCatalog,resolveId} from '../index.js';
 import markup from './controls.html';
 import styles from './gallery.css';
-import { createLibrary } from '../index.js';
+import { createLibrary,variantFor } from '../index.js';
 
 export async function open({base,fallback,indexHash,signal}) {
  const library=await createLibrary({base,fallback,indexHash,timeout:5500,signal});
@@ -22,7 +22,18 @@ const $=id=>root.querySelector('#'+id),canvas=$('view'),status=$('status'),prev=
 const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:true,powerPreference:'low-power'}),reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const cookieName='luminary_shader_id';let catalog=[],ordered=[],current=null,desired=null,request,generation=0,frame=0,start=0,last=-Infinity,scale=1,quality=1,autoSlow=0,hiddenAt=null;
 const PRELOAD_COUNT=2,experienceCache=new Map(),preloadJobs=new Map();let preloadQueue=[],preloadRunning=false,activePreloadJob=null;
-let getText;const controls=studio(root,gl,canvas,()=>current,wake,lifetime);
+let getText;let variant='screen';
+const controls=studio(root,gl,canvas,()=>current,wake,lifetime,surface=>{
+ const next=['screen','skybox'].includes(surface)?'screen':'mesh';
+ if(next===variant)return;
+ variant=next;
+ if(!catalog.length)return;
+ abortPreloads();
+ preloadJobs.clear();
+ for(const entry of experienceCache.values())if(entry.experience!==current)entry.experience.dispose();
+ experienceCache.clear();
+ if(desired)void select(desired,'replace',true);
+});
 const slower=$('playback-slower'),faster=$('playback-faster'),playbackToggle=$('playback-toggle');
 // Proportional interval scaling keeps fine control across the full speed range.
 const MIN_INTERVAL=0.025,MAX_INTERVAL=2.0,SPEED_FACTOR=0.75;
@@ -38,7 +49,7 @@ function remembered(){if(!page)return null;try{return document.cookie.split(';')
 function remember(id){if(!page)return;try{document.cookie=cookieName+'='+id+'; Path=/shaders/; Max-Age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch{}}
 function setUrl(id,mode){if(!page)return;const url=new URL(location.href);url.searchParams.set('shader-id',String(id));if(url.href!==location.href)history[mode+'State'](null,'',url);}
 function resize(){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),cap=current?.item.complexity==='advanced'?640000:921600;const d=Math.min(devicePixelRatio||1,1.5,Math.sqrt(cap/(w*h)))*scale;const x=Math.max(1,Math.floor(w*d)),y=Math.max(1,Math.floor(h*d));if(canvas.width!==x||canvas.height!==y){canvas.width=x;canvas.height=y;}}
-function draw(now){if(!current||document.hidden||gl.isContextLost()||now-last<1000/30-1)return;const elapsed=now-last;last=now;resize();current.draw(canvas.width,canvas.height,controls.clock(reduced.matches?0:Math.max(0,(now-start)/1000)),quality,reduced.matches);controls.project();if(!current.remembered&&!gl.isContextLost()&&gl.getError()===gl.NO_ERROR){current.remembered=true;remember(current.item.id);}if(qualitySelect.value==='auto'&&Number.isFinite(elapsed)){autoSlow=elapsed>70?autoSlow+1:Math.max(0,autoSlow-1);if(autoSlow>=12){scale=Math.max(.48,scale*.85);quality=Math.max(.0,quality-.25);autoSlow=0;}}}
+function draw(now){if(!current||current.item.variant!==variant||document.hidden||gl.isContextLost()||now-last<1000/30-1)return;const elapsed=now-last;last=now;resize();current.draw(canvas.width,canvas.height,controls.clock(reduced.matches?0:Math.max(0,(now-start)/1000)),quality,reduced.matches,current.mode==="mesh"?controls.options():{});controls.project();if(!current.remembered&&!gl.isContextLost()&&gl.getError()===gl.NO_ERROR){current.remembered=true;remember(current.item.id);}if(qualitySelect.value==='auto'&&Number.isFinite(elapsed)){autoSlow=elapsed>70?autoSlow+1:Math.max(0,autoSlow-1);if(autoSlow>=12){scale=Math.max(.48,scale*.85);quality=Math.max(.0,quality-.25);autoSlow=0;}}}
 function tick(now){frame=0;try{draw(now);}catch(e){console.error(e);status.textContent='Rendering interrupted. Select another shader.';return;}if(!document.hidden&&!reduced.matches&&current&&!gl.isContextLost())frame=requestAnimationFrame(tick);}
 function wake(){if(lifetime.aborted)return;if(frame)cancelAnimationFrame(frame);frame=0;last=-Infinity;if(!document.hidden)tick(performance.now());}
 function describe(){description.textContent=current?current.item.name+' · '+current.item.tags.join(' · '):'';}
@@ -71,10 +82,10 @@ async function preloadOne(job){
   const paths=[...item.dependencies,item.source];
   const parts=await Promise.all(paths.map(path=>getText(path,signal,true)));
   if(signal.aborted||!isPreloadTarget(item.id)||gl.isContextLost())return null;
-  const source=parts.join('\n');
-  const experience=await prepareExperience(gl,item,source,signal);
+  const asset=variantFor(item,parts.join('\n'),variant);
+  const experience=await prepareExperience(gl,asset.item,asset.source,signal);
   if(signal.aborted||!isPreloadTarget(item.id)||gl.isContextLost()){experience.dispose();return null;}
-  const entry={item,source,experience};experienceCache.set(item.id,entry);return entry;
+  const entry={...asset,experience};experienceCache.set(item.id,entry);return entry;
  }catch(e){if(e.name!=='AbortError')console.warn('Shader preload failed for '+item.id,e);return null;}
 }
 async function pumpPreloads(){
@@ -129,18 +140,19 @@ async function select(id,mode='push',force=false){
    const paths=[...item.dependencies,item.source];
    const parts=await Promise.all(paths.map(path=>getText(path,signal)));
    if(token!==generation||gl.isContextLost())return;
-   const source=parts.join('\n');candidateEntry={item,source,experience:createExperience(gl,item,source)};
+   const asset=variantFor(item,parts.join('\n'),variant);
+   candidateEntry={...asset,experience:createExperience(gl,asset.item,asset.source)};
   }
   if(token!==generation){if(candidateEntry.experience!==old&&!experienceCache.has(id))candidateEntry.experience.dispose();return;}
   candidate=candidateEntry.experience;
   const previousEntry=experienceCache.get(id);
   current=candidate;current.remembered=false;
   scale=qualitySelect.value==='standard'?.7:1;quality=qualitySelect.value==='standard'?0:1;autoSlow=0;start=performance.now();resize();
-  current.draw(canvas.width,canvas.height,0,quality,reduced.matches);
+  current.draw(canvas.width,canvas.height,0,quality,reduced.matches,controls.options());
   const err=gl.getError();
   if(err!==gl.NO_ERROR){current=old;if(candidate!==old){if(experienceCache.get(id)===candidateEntry)experienceCache.delete(id);candidate.dispose();}candidate=null;throw Error('WebGL draw error '+err);}
   experienceCache.set(id,candidateEntry);
-  if(previousEntry&&previousEntry.experience===old&&old!==candidate)old.dispose();
+  if(old&&old!==candidate&&(!experienceCache.has(old.item.id)||old.item.id===id))old.dispose();
   committed=true;controls.reset();remember(id);current.remembered=true;if(page)document.title=item.name+' — Luminary Labs';canvas.setAttribute('aria-label',item.name);
   setUrl(id,mode==='pop'?'replace':mode);describe();wake();syncPreloads();notify("shaderchange",{id:item.id,name:item.name});
  }catch(e){
@@ -164,13 +176,13 @@ listen(page?window:root,'keydown',e=>{
  if(page&&e.composedPath().some(x=>x instanceof HTMLElement&&x.localName==='shader-viewer'&&x!==host))return;
 if(e.key==='Escape'){if(!panel.hidden){openMenu(false);toggle.focus();}else if(page)location.assign('/');return;}if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||['SELECT','INPUT','TEXTAREA','BUTTON'].includes(root.activeElement?.tagName)&&!panel.hidden)return;if(target?.isContentEditable||['SELECT','INPUT','TEXTAREA'].includes(target?.tagName))return;if(e.code==='Space'||e.key===' '){e.preventDefault();togglePlayback();}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();changePlayback(e.key==='ArrowUp'?-1:1);}else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();navigate(e.key==='ArrowLeft'?-1:1);}else if(e.key.toLowerCase()==='c')copy();});
 if(page)listen(window,'popstate',()=>{if(!catalog.length)return;const id=resolveId(catalog,new URL(location.href).searchParams.get('shader-id'),remembered());if(!ordered.some(r=>r.id===id))resetFilters();select(id,'pop');});
-listen(window,'resize',wake);listen(document,'visibilitychange',()=>{if(document.hidden){clearPlaybackTimer();abortPreloads();hiddenAt=performance.now();if(frame)cancelAnimationFrame(frame);frame=0;}else{if(hiddenAt!==null){start+=performance.now()-hiddenAt;hiddenAt=null;}wake();schedulePlayback();syncPreloads();}});listen(reduced,'change',()=>{if(current&&current.mode==='multipass')select(current.item.id,'replace',true);else wake();});
+listen(window,'resize',wake);listen(document,'visibilitychange',()=>{if(document.hidden){clearPlaybackTimer();abortPreloads();hiddenAt=performance.now();if(frame)cancelAnimationFrame(frame);frame=0;}else{if(hiddenAt!==null){start+=performance.now()-hiddenAt;hiddenAt=null;}wake();schedulePlayback();syncPreloads();}});listen(reduced,'change',()=>{if(current&&(current.mode==='multipass'||current.item.simulation))select(current.item.id,'replace',true);else wake();});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();request?.abort();abortPreloads();generation++;selecting=false;pausePlayback();current=null;experienceCache.clear();if(frame)cancelAnimationFrame(frame);frame=0;status.textContent='Graphics context lost. Waiting for recovery.';});canvas.addEventListener('webglcontextrestored',()=>{updatePlaybackUI();if(catalog.length)select(desired??catalog[0].id,'replace');});
 async function init(){if(!gl){status.textContent='WebGL 2 is unavailable on this device.';return;}try{getText=data.text;catalog=validateCatalog(data.rows);options(cat,Object.entries(categories).filter(([k])=>catalog.some(x=>x.category===k)),'All shaders');tagOptions();updateOrder({choose:false});toggle.disabled=false;await select(resolveId(catalog,requested(),remembered()),'replace');if(current&&!lifetime.aborted&&host.hasAttribute('autoplay'))togglePlayback();}catch(e){console.error(e);status.textContent='Shader catalog unavailable.';}}
 const observer=new ResizeObserver(wake);
  observer.observe(host);
  lifetime.addEventListener('abort',()=>{
-   observer.disconnect();clearPlaybackTimer();generation++;request?.abort();abortPreloads();
+   observer.disconnect();clearPlaybackTimer();if(current&&!experienceCache.has(current.item.id))current.dispose();generation++;request?.abort();abortPreloads();
    if(frame)cancelAnimationFrame(frame);
    for(const entry of experienceCache.values())entry.experience.dispose();
    experienceCache.clear();current=null;controls.dispose();

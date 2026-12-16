@@ -2,7 +2,7 @@ import {vertexSource,meshVertex,fragmentSource} from '../runtime/render-core.js'
 import {compileRecipe} from '../converter/portable.js';
 export function webglBundle({item,source}){
  const mode=item.renderMode;
- return {item,vertex:mode==='mesh'?meshVertex:vertexSource,fragment:fragmentSource(source,mode),...(mode==='multipass'?{updateVertex:vertexSource,update:fragmentSource(source,mode,true)}:{})};
+ return {item,vertex:mode==='mesh'?meshVertex:vertexSource,fragment:fragmentSource(source,mode),...(mode==='multipass'||item.simulation?{updateVertex:vertexSource,update:fragmentSource(source.split('// LL_DISPLAY_ONLY')[0],'multipass',true)}:{})};
 }
 // Narrow port for the original Ion Vortex. Reject changes to the authored input.
 export function ionHlsl(source){

@@ -1,6 +1,6 @@
 # Luminary Shader Viewer
 
-One Web Component owns the canvas, renderer, filters, playback, settings, downloads and styles. The UI runs in Shadow DOM. The host supplies space for the component. Existing projection behavior and supported exports are unchanged.
+One Web Component owns the canvas, renderer, filters, playback, settings, downloads and styles. The UI runs in Shadow DOM. The host supplies space for the component. The surface picker selects the screen or mesh program. Sphere, Cube and Plane are native geometry. Skybox uses a spherical projection of the screen program. The download button follows the current program.
 
 ## Embed
 
@@ -33,4 +33,4 @@ The browser check needs Playwright and its Chromium build or CHROME pointing to 
 
 The bootstrap fetches the small release pointer from GitHub raw with jsDelivr fallback. Bundle imports are restricted to a full commit under the LuminaryLabs-Dev/Shaders jsDelivr namespace. Catalog and source data use that commit, SHA-256 checks and raw GitHub fallback. A local backup is optional. Provide a same-origin directory in backup and its fixed catalog digest in backup-hash. It must contain viewer-backup.js (a copy of viewer.js), catalog/ and library/. Recovery can be older than the active release. The backup is independent of ordinary library publication. Update the host only to change the bootstrap protocol or deliberately refresh its offline snapshot.
 
-This migration does not add a dual-rendering pipeline, new UI, new engine formats or new shader entries.
+The prior Website recovery snapshot covers 810 shaders and runs its own compatible viewer. New entries require online release discovery.

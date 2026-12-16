@@ -1,16 +1,92 @@
 {
- "$schema":"https://json-schema.org/draft/2020-12/schema",
- "type":"object",
- "required":["id","uid","name","version","source","dependencies","renderMode","hash","profile"],
- "properties":{
-  "id":{"type":"integer","minimum":1},
-  "uid":{"type":"string","pattern":"^LL-SH-[0-9]{5}$"},
-  "source":{"type":"string","pattern":"^library/[0-9]+[.]glsl$"},
-  "name":{"type":"string","minLength":1},
-  "version":{"type":"string","pattern":"^[0-9]+[.][0-9]+[.][0-9]+$"},
-  "hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},
-  "dependencies":{"type":"array","uniqueItems":true,"items":{"enum":["library/common.glsl","library/ray.glsl","library/volume.glsl"]}},
-  "renderMode":{"enum":["single-pass","multipass","mesh"]},
-  "profile":{"enum":["single-pass","multipass","mesh"]}
- }
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "uid",
+    "name",
+    "version",
+    "source",
+    "dependencies",
+    "renderMode",
+    "hash",
+    "profile",
+    "variants"
+  ],
+  "properties": {
+    "id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "uid": {
+      "type": "string",
+      "pattern": "^LL-SH-[0-9]{5}$"
+    },
+    "source": {
+      "type": "string",
+      "pattern": "^library/[0-9]+[.]glsl$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "dependencies": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "library/common.glsl",
+          "library/ray.glsl",
+          "library/volume.glsl",
+          "library/atelier.glsl"
+        ]
+      }
+    },
+    "renderMode": {
+      "enum": [
+        "single-pass",
+        "multipass",
+        "mesh"
+      ]
+    },
+    "profile": {
+      "enum": [
+        "single-pass",
+        "multipass",
+        "mesh"
+      ]
+    },
+    "variants": {
+      "type": "object",
+      "required": [
+        "screen",
+        "mesh"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "screen": {
+          "enum": [
+            "native",
+            "material-plane",
+            "paired"
+          ]
+        },
+        "mesh": {
+          "enum": [
+            "native",
+            "uv-relief",
+            "paired"
+          ]
+        }
+      }
+    }
+  }
 }

@@ -1,4 +1,5 @@
-import {validateCatalog} from '../catalog/catalog.js';
+import {variantFor} from '../runtime/variants.js';
+import {validateCatalog,validatePair} from '../catalog/catalog.js';
 import {createExperience} from '../runtime/render-core.js';
 const root=new URL('../',import.meta.url);
 export async function sha256(buffer){
@@ -37,6 +38,7 @@ export async function createLibrary({base=root,fallback=[],limit=48,timeout=1000
  async function page(p,abort){
   const rows=validateCatalog(JSON.parse(await read(p.path,p.hash,abort)));
   if(rows.length!==p.ids.length||rows.some((x,i)=>x.id!==p.ids[i]||x.hash!==index.files[x.source]))throw Error('Invalid page');
+  if(index.pairVersion===1)rows.forEach(validatePair);
   return rows;
  }
  async function catalog(abort){return (await Promise.all(index.pages.map(p=>page(p,abort)))).flat()}
@@ -45,11 +47,12 @@ export async function createLibrary({base=root,fallback=[],limit=48,timeout=1000
   if(!/^[a-f0-9]{64}$/.test(hash))throw Error('Undeclared dependency '+path);
   return read(path,hash,abort,low?'low':'auto');
  }
- async function load(id,{signal}={}){
+ async function load(id,{signal,variant}={}){
   const p=ids.get(Number(id));if(!p)throw Error('Unknown shader '+id);
   const item=(await page(p,signal)).find(x=>x.id===Number(id));
   const source=(await Promise.all([...item.dependencies,item.source].map(x=>text(x,signal)))).join('\n');
-  return {item,source,profile:index.profiles[item.profile],create:gl=>createExperience(gl,item,source)};
+  const selected=variantFor(item,source,variant);
+  return {...selected,profile:index.profiles[selected.item.profile],create:gl=>createExperience(gl,selected.item,selected.source)};
  }
  return {catalog,text,load,size:ids.size,clear:()=>cache.clear()};
 }

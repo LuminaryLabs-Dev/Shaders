@@ -1,3 +1,4 @@
+import {validatePair} from '../catalog/catalog.js';
 // Run after committing the new catalog, assets and viewer bundle.
 // The following commit only advances the channel pointer.
 import {execFileSync} from 'node:child_process';
@@ -14,6 +15,7 @@ const current=path=>readFileSync(new URL('../'+path,import.meta.url));
 const index=bytes('catalog/index.json');
 const manifest=JSON.parse(index);
 assert.equal(manifest.schema,1);
+assert.equal(manifest.pairVersion,1);
 assert.ok(manifest.pages.length);
 const ids=new Set();
 const verify=(name,digest)=>{
@@ -28,6 +30,7 @@ for(const page of manifest.pages){
  const rows=JSON.parse(verify(page.path,page.hash));
  assert.deepEqual(rows.map(x=>x.id),page.ids);
  for(const row of rows){
+  validatePair(row);
   assert.ok(!ids.has(row.id),'Duplicate shader ID');
   ids.add(row.id);
   assert.equal(row.hash,manifest.files[row.source]);

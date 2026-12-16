@@ -8,7 +8,7 @@ test('verified local catalog, fallback, integrity, export and cancellation',asyn
  t.mock.method(globalThis,'fetch',async url=>url.hostname?new Response('broken'):new Response(await readFile(url)));
  const lib=await createLibrary({base:'https://invalid.test/',fallback:[base],indexHash:await import('../loader/index.js').then(async m=>m.sha256(await readFile('catalog/index.json')))});
  const all=await lib.catalog();
- assert.equal(all.length,810);
+ assert.equal(all.length,1000);
  const tidal=await lib.load(810);
  assert.equal(tidal.item.name,'Tidal Iridescence');
  assert.equal(tidal.item.renderMode,'mesh');
@@ -17,10 +17,22 @@ test('verified local catalog, fallback, integrity, export and cancellation',asyn
  assert.match(stages.vertex,/out vec3 vObject/);
  assert.match(stages.fragment,/tidalSurface\(vObject/);
  for(const x of all){
-  const asset=await lib.load(x.id);
+  const screen=await lib.load(x.id,{variant:'screen'});
+  const mesh=await lib.load(x.id,{variant:'mesh'});
+  assert.equal(mesh.item.renderMode,'mesh');
+  assert.notEqual(screen.item.renderMode,'mesh');
+  assert.notEqual(screen.source,mesh.source);
+  for(const a of [screen,mesh]){
+    const bundle=webglBundle(a);
+    assert.equal(!!bundle.update,x.renderMode==='multipass');
+    assert.ok(bundle.fragment.includes(a.source));
+  }
+  const asset=x.renderMode==='mesh'?mesh:screen;
   assert.equal(asset.item.uid,'LL-SH-'+String(x.id).padStart(5,'0'));
   assert.equal(!!webglBundle(asset).update,x.renderMode==='multipass');
  }
+ await assert.rejects(lib.load(1,{variant:'bogus'}));
+ assert.equal(new Set(all.map(r=>r.hash)).size,1000);
  const ion=await lib.load(1);
  assert.doesNotMatch(unityShader(ion),/\brot\(|\bvec[234]\b|\bfract\(/);
  const zip=unityArchive(ion);
