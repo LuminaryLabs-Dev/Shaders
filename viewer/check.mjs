@@ -73,6 +73,13 @@ try {
   }
   console.log(offline?'Recovery passed':'Embedded viewer passed');
  }
+ await page.goto(origin+'/?shader-id=90001');
+ await page.getByText('This shader is unavailable in the offline gallery.').waitFor();
+ assert.equal(await page.locator('canvas').count(),0);
+ assert.ok(page.url().endsWith('shader-id=90001'));
+ await page.locator('shader-viewer').evaluate(el=>el.setAttribute('shader-id','810'));
+ await page.waitForSelector('canvas[aria-label="Tidal Iridescence"]');
+ console.log('Missing recovery ID and reselection passed');
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 
