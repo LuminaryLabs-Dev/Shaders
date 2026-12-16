@@ -1,6 +1,6 @@
 # Luminary Shaders
 
-Standalone ES modules for 809 gallery works. Serve this directory over HTTPS or localhost. The SDK needs WebGL 2, secure-context Web Crypto and modern fetch cancellation. Multipass assets need EXT_color_buffer_float.
+Standalone ES modules for 810 gallery works. Serve this directory over HTTPS or localhost. The SDK needs WebGL 2, secure-context Web Crypto and modern fetch cancellation. Multipass assets need EXT_color_buffer_float.
 
 ```js
 import {Shaders, createProjector} from './index.js';
@@ -22,6 +22,10 @@ Stop the animation before calling effect.dispose() and projection.dispose(). Rec
 ## Distribution and rights
 
 Source lineage is LuminaryLabs-Dev/Website at e0417bb4110e29a4a0c33fe09851d7dc3df857ac under shader/. Existing gallery provenance is preserved. Redistribution and reuse terms are unresolved. This repository grants no additional license. Check authorization before reuse or third-party distribution.
+
+## Tidal Iridescence
+
+Load ID 810 (LL-SH-00810) for an animated object-space material. The mesh profile uses the SDK sphere. For a custom mesh, use the tidalSurface function in library/810.glsl with object-space position, normal and view direction. It returns linear base color, object-space normal, roughness, metallic and emission. The studio lighting and sphere adapter are separate from the material function.
 
 ## Output support
 

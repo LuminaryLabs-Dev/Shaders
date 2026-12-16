@@ -8,7 +8,14 @@ test('verified local catalog, fallback, integrity, export and cancellation',asyn
  t.mock.method(globalThis,'fetch',async url=>url.hostname?new Response('broken'):new Response(await readFile(url)));
  const lib=await createLibrary({base:'https://invalid.test/',fallback:[base],indexHash:await import('../loader/index.js').then(async m=>m.sha256(await readFile('catalog/index.json')))});
  const all=await lib.catalog();
- assert.equal(all.length,809);
+ assert.equal(all.length,810);
+ const tidal=await lib.load(810);
+ assert.equal(tidal.item.name,'Tidal Iridescence');
+ assert.equal(tidal.item.renderMode,'mesh');
+ assert.equal(tidal.item.profile,'mesh');
+ const stages=webglBundle(tidal);
+ assert.match(stages.vertex,/out vec3 vObject/);
+ assert.match(stages.fragment,/tidalSurface\(vObject/);
  for(const x of all){
   const asset=await lib.load(x.id);
   assert.equal(asset.item.uid,'LL-SH-'+String(x.id).padStart(5,'0'));
