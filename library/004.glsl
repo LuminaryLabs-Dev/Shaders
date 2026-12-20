@@ -20,14 +20,14 @@ void mainImage(out vec4 color,in vec2 px){
     vec2 p=uvp(px);float t=uTime*.34;
     float h=chromeHeight(p,t);
     vec2 slope=vec2(dFdx(h),dFdy(h))*(.5*min(uResolution.x,uResolution.y));
-    vec3 n=normalize(vec3(-slope*1.12,1.));
+    vec3 n=normalize(vec3(-slope*(1.12-.105*smoothstep(.35,1.65,length(slope))),1.));
     vec3 v=normalize(vec3(-p*.082,1.));
     vec3 r=reflect(-v,n);
     float detail=clamp(uQuality,0.,1.);
     float rough=.047+.058*(.5+.5*sin(p.x*3.1+p.y*2.3+t*.72))+.016*clamp(length(slope)*.32,0.,1.)+.012*(1.-detail);
-    float blur=rough*.34;
+    float blur=rough*(.34+.19*smoothstep(.05,.12,rough));
     float horizon=smoothstep(-.18,.46,dot(r,normalize(vec3(.18,.92,.34))));
-    vec3 env=mix(vec3(.012,.018,.031),vec3(.50,.57,.65),horizon);
+    vec3 env=mix(vec3(.022,.031,.052),vec3(.50,.57,.65),horizon);
     float broad=chromeStrip(r,normalize(vec3(.8,.18,-.35)),.14,.105+blur);
     float tall=chromeStrip(r,normalize(vec3(-.25,.82,.52)),-.12,.074+blur);
     float warm=chromeStrip(r,normalize(vec3(.08,.98,.12)),-.70,.105+blur);

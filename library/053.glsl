@@ -64,20 +64,20 @@ void mainImage(out vec4 color,in vec2 pixel){
   float shifted=d;
   if(d>-.012-aa)shifted=pwLayer(q+vec2(-.014,.021),k,t);
   float shadow=exp(-max(shifted,0.)/(.008+.002*k));
-  vec3 paper=mix(vec3(.78,.75,.57),vec3(.035,.145,.155),k/4.);
+  vec3 paper=mix(vec3(.78,.75,.57),vec3(.024,.125,.146),k/4.);
   paper=mix(paper,vec3(.23,.36,.31),.22*sin(k*PI/4.));
   paper*=.91+.09*smoothstep(-.9,.45,p.y);
   float fold=pwHill(q.x,k)-q.y;
   // Fibers follow the cut contour instead of forming screen-aligned stripes.
   float warp=noise2(vec2(q.x*4.6+k*3.1,fold*13.+k*4.));
   float grainLine=sin(fold*132.+(warp-.5)*4.4+k*1.7);
-  paper*=.994+.012*grainLine+.008*(warp-.5);
+  paper*=.991+.023*grainLine+.014*(warp-.5);
   paper+=vec3(.035,.032,.023)*exp(-abs(fold-.052-.012*sin(q.x*4.+k))*38.)*smoothstep(.01,.04,fold);
   // A narrow warm bevel and a softer inner compression line reveal card thickness.
   float edge=(1.-smoothstep(0.,.008+aa,abs(d)))*(.56+.44*sat((shifted-d)/.022));
   float innerEdge=1.-smoothstep(0.,.028+.003*k,-d);
   paper*=1.-.043*innerEdge;
-  paper=mix(paper,paper+vec3(.17,.132,.081),edge*.78);
+  paper=mix(paper,paper+vec3(.245,.176,.094),edge*.78);
   paper*=1.-.058*exp(-max(shifted,0.)/(.010+.002*k));
   accumulated+=transmission*opacity*paper;
   transmission*=(1.-opacity)*(1.-shadow*(.28+.045*k));

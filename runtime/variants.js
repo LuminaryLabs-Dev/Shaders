@@ -64,7 +64,8 @@ void mainImage(out vec4 color,in vec2 px){
      break;
    }
    const mapping=item.id===21?'vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));':
-     [34,49,52].includes(item.id)?'vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);':
+     [55,67,75].includes(item.id)?'vec2 st=.5+vec2(.335*sin(6.2831853*vMaterialUV.x),.605*(vMaterialUV.y-.5))*min(uResolution.x,uResolution.y)/uResolution;':
+     [4,34,49,52,53].includes(item.id)?'vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);':
      item.id===5?'vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);':item.id===28?'vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));':
      item.id===24?'vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);':
      item.id===47?'vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);':'vec2 st = vMaterialUV;';

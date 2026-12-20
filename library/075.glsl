@@ -46,12 +46,12 @@ void mainImage(out vec4 color,in vec2 pixel){
     float border=smoothstep(0.77,0.81,r)*(1.0-smoothstep(0.85,0.88,r));
     vec3 ink=vec3(0.0015,0.003,0.008);
     ink+=disk*vec3(0.006,0.014,0.024)*(0.4+0.6*petalBand);
-    ink+=focal*(a*(1.0-0.55*b*(1.0-over))*mix(vec3(0.014,0.065,0.12),vec3(0.025,0.64,0.72),silk*envelope)*relief+b*(1.0-0.55*a*over)*mix(vec3(0.14,0.016,0.06),vec3(0.78,0.08,0.23),silk*(1.0-envelope))*relief+c*vec3(0.045,0.085,0.22)*silk);
-    ink+=a*b*vec3(1.45,0.68,0.19)*focal*(0.25+0.75*petalBand);
+    ink+=focal*(a*(1.0-0.55*b*(1.0-over))*mix(vec3(0.014,0.065,0.12),vec3(0.032,0.79,0.89),silk*envelope)*relief+b*(1.0-0.55*a*over)*mix(vec3(0.14,0.016,0.06),vec3(0.78,0.08,0.23),silk*(1.0-envelope))*relief+c*vec3(0.045,0.085,0.22)*silk);
+    ink+=a*b*vec3(1.84,0.92,0.30)*focal*(0.25+0.75*petalBand);
     ink+=d*mix(vec3(0.04,0.09,0.15),vec3(0.69,0.29,0.065),petals)*disk*(0.2+0.8*annulus);
     ink+=beatAB*beatAB*vec3(0.008,0.10,0.12)*focal*silk;
     ink+=beatBC*beatBC*vec3(0.043,0.008,0.048)*focal*silk;
-    ink+=petalBand*annulus*mix(vec3(0.025,0.010,0.030),vec3(0.013,0.11,0.13),envelope)*(0.35+0.65*sweep);
+    ink+=petalBand*annulus*mix(vec3(0.025,0.010,0.030),vec3(0.020,0.16,0.195),envelope)*(0.35+0.65*sweep);
     ink+=border*stitch*vec3(0.50,0.24,0.06)*(0.5+0.5*petals);
     ink+=loomRim(r,0.86,0.006)*vec3(0.95,0.45,0.10)*(0.55+0.45*petals);
     ink+=loomRim(r,0.89,0.002)*vec3(0.23,0.095,0.03);

@@ -15,7 +15,7 @@ void mainImage(out vec4 color,in vec2 pixel){
                +.18*modeC*cos(t*.59+2.10)+.08*modeD*cos(t*.37+2.70);
     float gradient=max(length(vec2(dFdx(field),dFdy(field))),.0001);
     float nodalDistance=abs(field)/gradient;
-    float bank=exp(-nodalDistance*.135)*plateMask;
+    float bank=exp(-nodalDistance*.116)*plateMask;
     float ridge=exp(-nodalDistance*.36)*plateMask;
     float fineDeposit=exp(-nodalDistance*.22)*plateMask;
 
@@ -70,7 +70,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     vec3 lightDir=normalize(vec3(-.42,.58,.70));
     float bedDiffuse=.24+.76*max(dot(bedNormal,lightDir),0.);
     float bedSpec=pow(max(dot(reflect(-lightDir,bedNormal),vec3(0.,0.,1.)),0.),22.);
-    vec3 bedColor=vec3(.37,.185,.060)*bedDiffuse+vec3(1.,.76,.39)*bedSpec*.20;
+    vec3 bedColor=vec3(.46,.239,.075)*bedDiffuse+vec3(1.,.76,.39)*bedSpec*.20;
     c+=bedColor*bank*.43+vec3(.24,.12,.035)*ridge*.20;
 
     float coarseZ=sqrt(max(.035,1.-dot(coarseLocal,coarseLocal)/(coarseRadius*coarseRadius)));
@@ -78,7 +78,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float coarseDiffuse=.28+.72*max(dot(coarseNormal,lightDir),0.);
     float coarseSpec=pow(max(dot(reflect(-lightDir,coarseNormal),vec3(0.,0.,1.)),0.),27.);
     vec3 coarseColor=mix(vec3(.42,.18,.040),vec3(1.18,.88,.48),.22+.78*coarseSeed);
-    vec3 coarseLit=coarseColor*coarseDiffuse+vec3(1.,.86,.58)*coarseSpec*.58;
+    vec3 coarseLit=coarseColor*coarseDiffuse+vec3(1.,.86,.58)*coarseSpec*.43;
     c=mix(c,coarseLit,coarseGrains);
 
     float fineZ=sqrt(max(.04,1.-dot(fineLocal,fineLocal)/(fineRadius*fineRadius)));

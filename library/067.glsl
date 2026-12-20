@@ -57,13 +57,13 @@ void mainImage(out vec4 color,in vec2 pixel){
  float stria=.5+.5*sin(local.x*24.+local.y*4.+seed*17.+sin(t*.15+local.y*7.)*.14);
  float caustic=pow(sat(.5+.5*sin(local.x*8.+local.y*6.+.62*sin(q.x*2.1+q.y*1.5+seed*6.)+t*.24+seed*6.)),13.);
  float faceLight=.82+.18*sat(.5+dot(normalize(local+vec2(.001)),vec2(-.45,.65)));
- vec3 glass=tint*(.30+.24*transmittance)+transmitted*.88+reflected*(.055+fres*.48);
- glass+=tint*caustic*.16+vec3(1.,.86,.66)*spec*.74;
+ vec3 glass=tint*(.30+.24*transmittance)+transmitted*1.06+reflected*(.055+fres*.48);
+ glass+=tint*caustic*.16+vec3(1.,.86,.66)*spec*(.78-.35*rough-.12*thickness);
  glass*=faceLight*(.975+.025*stria);
  float lead=1.-smoothstep(.023-aa,.042+aa,edge);
  float bevelLight=exp(-abs(edge-.057)*96.);
  float bevelShade=exp(-abs(edge-.018)*150.);
- vec3 came=mix(vec3(.008,.014,.018),vec3(.20,.118,.050),.30+.38*seed);
+ vec3 came=mix(vec3(.008,.014,.018),vec3(.255,.151,.063),.30+.38*seed);
  vec3 pane=mix(came,glass,1.-lead);
  pane+=vec3(.78,.48,.19)*bevelLight*.28;
  pane-=vec3(.030,.018,.009)*bevelShade*.52;

@@ -758,7 +758,7 @@ void mainImage(out vec4 color,in vec2 px){
         source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}";
         break;
       }
-      const mapping = item.id === 21 ? "vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));" : [34, 49, 52].includes(item.id) ? "vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);" : item.id === 5 ? "vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);" : item.id === 28 ? "vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));" : item.id === 24 ? "vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);" : item.id === 47 ? "vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);" : "vec2 st = vMaterialUV;";
+      const mapping = item.id === 21 ? "vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));" : [55, 67, 75].includes(item.id) ? "vec2 st=.5+vec2(.335*sin(6.2831853*vMaterialUV.x),.605*(vMaterialUV.y-.5))*min(uResolution.x,uResolution.y)/uResolution;" : [4, 34, 49, 52, 53].includes(item.id) ? "vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);" : item.id === 5 ? "vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);" : item.id === 28 ? "vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));" : item.id === 24 ? "vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);" : item.id === 47 ? "vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);" : "vec2 st = vMaterialUV;";
       source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\n// LL_DISPLAY_ONLY\n" + meshUV.replace("vec2 st = vMaterialUV;", mapping);
       break;
     case "paired":
@@ -905,7 +905,7 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   function update() {
     const item = active()?.item;
     const surface2 = field("surface").value;
-    const available = [1, 2, 5, 6, 8, 9, 10, 21, 24, 28, 34, 46, 47, 49, 52].includes(item?.id);
+    const available = [1, 2, 4, 5, 6, 8, 9, 10, 21, 24, 28, 34, 46, 47, 49, 52, 53, 55, 67, 75].includes(item?.id);
     field("format").querySelector("[value=three]").disabled = !available;
     if (!available && field("format").value === "three") field("format").value = "glsl";
     const projected = surface2 !== "screen";
