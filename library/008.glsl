@@ -40,7 +40,7 @@ vec3 material(vec3 p, vec3 n, vec3 v) {
     float roseFire = smoothstep(0.64, 0.88, platelets + 0.12 * cloud);
     fireColor = mix(fireColor, vec3(0.98, 0.49, 0.19), amberFire * 0.30);
     fireColor = mix(fireColor, vec3(0.88, 0.25, 0.62), roseFire * 0.16);
-    vec3 deepBody = mix(vec3(0.012, 0.040, 0.082), vec3(0.055, 0.19, 0.24), bodyMask * 0.72);
+    vec3 deepBody = mix(vec3(0.012, 0.040, 0.082), vec3(0.068, 0.225, 0.27), bodyMask * 0.72);
     vec3 playOfColor = mix(fireColor, spectral, 0.38 + 0.20 * grazing);
     vec3 base = mix(deepBody, playOfColor, 0.38 + 0.52 * fireMask);
     base = mix(base, spectral, 0.22 * grazing);
@@ -49,14 +49,14 @@ vec3 material(vec3 p, vec3 n, vec3 v) {
     vec3 tangent = lamellarAxis - n * dot(n, lamellarAxis);
     vec3 microNormal = normalize(n + tangent * cos(lamellarPhase) * 0.019);
     float microGrain = noise3(p * 28.0);
-    float rough = 0.115 + 0.12 * microGrain + 0.045 * (1.0 - fireMask);
+    float rough = 0.153 + 0.12 * microGrain + 0.045 * (1.0 - fireMask);
     vec3 lit = studio(base, 0.012, rough, microNormal, v);
 
     float crystalHash = h3(floor(p * 52.0) + vec3(13.0, 5.0, 2.0));
     float glint = smoothstep(0.976, 0.998, crystalHash) * (0.25 + 0.75 * fireMask);
     vec3 glintColor = mix(vec3(0.28, 0.82, 0.96), vec3(1.0, 0.52, 0.79), fract(cloud * 4.7));
     vec3 subsurface = fireColor * (0.025 + 0.13 * grazing) * (0.35 + 0.65 * bodyMask);
-    vec3 nacreLines = spectral * (0.014 + 0.040 * seam) * (0.30 + 0.70 * fireMask);
+    vec3 nacreLines = spectral * (0.018 + 0.087 * seam) * (0.30 + 0.70 * fireMask);
     vec3 sparkle = glintColor * glint * 0.28;
     return lit * 0.76 + subsurface + nacreLines + sparkle;
 }

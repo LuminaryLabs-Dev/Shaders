@@ -15,8 +15,8 @@ vec3 bronzeLights(vec3 base,float metal,float rough,vec3 n,vec3 v){
     vec3 key=normalize(vec3(-.65+.12*sin(drift),.68,1.));
     vec3 fill=normalize(vec3(.9,.12+.05*cos(drift*.73),.58));
     vec3 rim=normalize(vec3(.10,-.82,-.62));
-    vec3 c=brdf(base,metal,rough,n,v,key,vec3(3.65,3.0,2.2));
-    c+=brdf(base,metal,rough,n,v,fill,vec3(.88,1.28,1.72));
+    vec3 c=brdf(base,metal,rough,n,v,key,vec3(2.94,2.52,1.95));
+    c+=brdf(base,metal,rough,n,v,fill,vec3(.78,.89,1.06));
     c+=brdf(base,metal,rough,n,v,rim,vec3(2.25,1.18,.67));
     vec3 r=reflect(-v,n);
     float blur=.045+rough*.27;
@@ -25,8 +25,8 @@ vec3 bronzeLights(vec3 base,float metal,float rough,vec3 n,vec3 v){
     float top=exp(-dy*dy)*smoothstep(-.62,.16,r.z);
     float rimBand=pow(sat(dot(r,normalize(vec3(.72,.3,-.8)))),mix(22.,5.,rough));
     float sweep=exp(-pow(abs(r.x-(.18+.22*sin(drift*.8)))/(.11+rough*.24),2.))*smoothstep(-.25,.20,r.y);
-    vec3 env=vec3(.045,.052,.057)+strip*vec3(1.78,1.46,1.05)+top*vec3(.94,.98,1.06)+rimBand*vec3(.31,.40,.50)+sweep*vec3(.34,.19,.085);
-    return c+fresnel(sat(dot(n,v)),mix(vec3(.04),base,metal))*env*(1.-rough*.48)+base*(1.-metal)*.09;
+    vec3 env=vec3(.085,.082,.078)+strip*vec3(1.21,1.04,.81)+top*vec3(.94,.98,1.06)+rimBand*vec3(.31,.40,.50)+sweep*vec3(.34,.19,.085);
+    return c/(1.+.25*c)+fresnel(sat(dot(n,v)),mix(vec3(.04),base,metal))*(env+vec3(.115,.096,.078)*(1.-smoothstep(-.7,.45,r.y)))*(1.-rough*.52)+base*(1.-metal)*.09;
 }
 vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
     float rho2=dot(p.xz,p.xz),pole=smoothstep(.014,.145,rho2);
@@ -55,7 +55,7 @@ vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
     float crevice=1.-smoothstep(.30,.86,ridge);
     float corrosion=.52*A.x+.28*B.x+.13*mix(.5,C.x,fine)+.07*mix(.5,D.x,fine)+.11*crevice;
     float oxide=smoothstep(.425,.625,corrosion+.035*crevice);
-    float patina=smoothstep(.635,.795,corrosion+.12*crevice);
+    float patina=smoothstep(.56,.855,corrosion+.095*crevice);
     float patinaEdge=smoothstep(.455,.525,corrosion)*(1.-smoothstep(.615,.695,corrosion));
     float wear=smoothstep(.54,.87,ridge+.17*(1.-A.x))*(1.-patina*.68);
     float grain=mix(.5,D.x,fine);
@@ -66,7 +66,7 @@ vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
     vec3 darkOxide=vec3(.075,.033,.018);
     vec3 verdigris=mix(vec3(.012,.052,.041),vec3(.08,.315,.218),sat(.68*B.x+.32*grain));
     vec3 base=mix(mix(copper,darkOxide,oxide*.55),verdigris,patina*.88);
-    base=mix(base,darkOxide,patinaEdge*.20);
+    base=mix(base,darkOxide,patinaEdge*.115);
     // A restrained circumferential casting join breaks the perfect natural repetition.
     float join=exp(-pow(abs(p.y-.028)/.015,2.));
     float joinLip=exp(-pow(abs(abs(p.y-.028)-.022)/.010,2.));
@@ -79,8 +79,8 @@ vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
     float mineralFleck=smoothstep(.84,.96,D.x)*fine;
     base=mix(base,vec3(.095,.265,.185),mineralFleck*.075);
 
-    float metal=mix(.975,.105,patina);
-    float rough=mix(mix(.32,.175,wear),.80,patina)+.055*oxide+.085*pits+.045*scratches+.075*join;
+    float metal=mix(.955,.14,smoothstep(.04,.98,patina));
+    float rough=mix(mix(.38,.265,wear),.72,patina)+.055*oxide+.085*pits+.045*scratches+.075*join;
     vec3 gradient=.0072*dr+.0029*4.8*A.yzw+.0021*13.5*B.yzw+.00125*39.*C.yzw*fine+.00062*104.*D.yzw*fine;
     gradient+=.00018*S.yzw*vec3(148.,28.,148.)*scratchFine;
     gradient-=p*dot(gradient,p);

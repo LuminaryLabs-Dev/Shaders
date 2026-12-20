@@ -55,7 +55,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float fineRing=1.-smoothstep(.012,.025,abs(d-.405));
  float rosette=1.-smoothstep(.055,.095,abs(motif.x-motif.y)+.32*abs(motif.x+motif.y-.22));
  float inter=1.-smoothstep(.045,.09,abs(motif.x-.5)+abs(motif.y-.5));
- float gold=clamp(medallion*.88+outerRing*.78+innerRing*.84+fineRing*.52+rosette*.42+inter*.72,0.,1.);
+ float gold=clamp(medallion*.88+outerRing*.78+innerRing*.84+fineRing*.69+rosette*.42+inter*.72,0.,1.);
  vec3 warp=mix(vec3(.045,.22,.235),vec3(.86,.51,.19),gold);
  vec3 weft=mix(vec3(.060,.185,.205),vec3(1.,.77,.39),gold);
  warp=mix(warp,vec3(.43,.23,.075),outerRing*.42);
@@ -75,14 +75,14 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec3 weftYarn=jlYarn(q,cell,1.,weft,clothSlope,aa,footprint,phase);
  vec3 c=mix(mix(weftYarn,warpYarn,m0),mix(warpYarn,weftYarn,m1),overWeft);
  float crossing=m0*m1;
- c*=1.-.13*crossing*exp(-abs(z1-z0)*5.2);
+ c*=1.-.21*crossing*exp(-abs(z1-z0)*5.2);
  vec3 surfaceNormal=normalize(vec3(-clothSlope,1.));
  vec3 keyLight=normalize(vec3(-.56,.72,.92));
  float drapeLight=clamp(.64+.66*dot(surfaceNormal,keyLight),.54,1.30);
  float foldOcclusion=.90+.10*cos(fold*4.2);
  c*=drapeLight*foldOcclusion;
  float travellingSheen=pow(max(0.,cos(2.1*p.x+1.1*p.y-phase)),12.);
- c+=travellingSheen*.055*vec3(.36,.48,.43);
+ c+=travellingSheen*(.042+.056*gold)*vec3(.36,.48,.43);
  vec2 screenUv=pixel/uResolution;
  float edgeDistance=min(screenUv.x,1.-screenUv.x);
  float selvedge=1.-smoothstep(.012,.024,edgeDistance);

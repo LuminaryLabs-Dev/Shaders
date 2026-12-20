@@ -41,12 +41,19 @@ export function variantFor(item,source,variant){
  case 'uv-relief':
    if(key!=='mesh'||item.renderMode==='mesh')throw Error('Invalid relief input');
    // Use object-space lighting for the bronze and repeat narrow artworks around the circumference.
+   if(item.id===8 && source.includes('vec3 material(')){
+     source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
+       'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;p.xz=rot(uTime*.12)*p.xz;p.yz=rot(uTime*.038)*p.yz;color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);}';
+     break;
+   }
    if(item.id===9 && source.includes('vec3 bronzeMaterial(')){
      source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}';
      break;
    }
-   const mapping=item.id===5?'vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);':item.id===28?'vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));':
+   const mapping=item.id===21?'vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));':
+     [34,49,52].includes(item.id)?'vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);':
+     item.id===5?'vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);':item.id===28?'vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));':
      item.id===24?'vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);':
      item.id===47?'vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);':'vec2 st = vMaterialUV;';
    source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n// LL_DISPLAY_ONLY\n'+meshUV.replace('vec2 st = vMaterialUV;',mapping);break;

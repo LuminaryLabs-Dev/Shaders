@@ -55,7 +55,7 @@ void mainImage(out vec4 color,in vec2 px){
     float overlap=exp(-.84*(dl+dr-1.01)*(dl+dr-1.01));
     float edgeRadius=length(p*vec2(.72,.86));
     float vignette=1.-smoothstep(1.10,1.78,edgeRadius);
-    vec3 c=vec3(.0012,.0027,.007)+3.42*spectrum*spectrum*spectrum*(.10+.90*aperture)*(.68+.32*overlap)*vignette;
+    vec3 c=vec3(.0021,.0044,.012)+3.42*spectrum*spectrum*spectrum*(.133+.867*aperture)*(.68+.32*overlap)*vignette;
 
     // Radial wavefronts and their dark gaps expose the two-source geometry.
     float waveL=ilFringe(30.5*dl-1.08*t);
@@ -66,8 +66,8 @@ void mainImage(out vec4 color,in vec2 px){
 
     // A fine, subdued glass boundary gives the field a physical optical aperture.
     float plateRadius=length(p*vec2(.78,.98));
-    float rim=exp(-pow((plateRadius-.94)*66.,2.));
-    float innerRim=exp(-pow((plateRadius-.905)*90.,2.));
+    float rim=exp(-pow(abs(plateRadius-.94)*58.,2.));
+    float innerRim=exp(-pow(abs(plateRadius-.905)*76.,2.));
     c+=vec3(.012,.034,.052)*(rim+.32*innerRim);
 
     // The coherent source apertures are small, distinct, and color balanced.
@@ -75,8 +75,8 @@ void mainImage(out vec4 color,in vec2 px){
     float sourceR=exp(-dot(right,right)*760.);
     float haloL=exp(-dot(left,left)*32.);
     float haloR=exp(-dot(right,right)*32.);
-    float sourceRimL=exp(-pow(length(left)-.038,2.)*900.);
-    float sourceRimR=exp(-pow(length(right)-.038,2.)*900.);
+    float sourceRimL=exp(-pow(abs(length(left)-.044),2.)*900.);
+    float sourceRimR=exp(-pow(abs(length(right)-.044),2.)*900.);
     c+=vec3(.98,.62,.34)*(.13*sourceL+.020*haloL+.022*sourceRimL);
     c+=vec3(.34,.76,1.)*(.13*sourceR+.020*haloR+.022*sourceRimR);
 

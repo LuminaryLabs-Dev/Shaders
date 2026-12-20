@@ -32,7 +32,7 @@ float density(vec3 p){
     vec3 da=p-snA(),db=p-snB(),dc=p-snC();
     float cavity=1.-.68*exp(-dot(da,da)*14.)-.48*exp(-dot(db,db)*15.)-.23*exp(-dot(dc,dc)*11.);
     float structure=.035+1.08*clumps+1.10*folds*pillar+1.85*filaments+1.55*filamentB*clumps+1.05*dustLane;
-    return env*structure*(.56+.84*pillar)*max(.10,cavity);
+    return env*structure*(.54+.97*pillar)*max(.10,cavity);
 }
 vec3 emission(vec3 p,float d){
     vec3 a=p-snA(),b=p-snB(),c=p-snC();
@@ -46,7 +46,7 @@ vec3 emission(vec3 p,float d){
     float dust=exp(-d*.46)/(1.+d*d*.16);
     float rim=3.9*d/((1.+d)*(1.+d));
     vec3 hot=vec3(2.0,.78,.24)*l1*.62+vec3(.20,.50,1.95)*l2*.49+vec3(.52,.22,1.35)*l3*.25;
-    return dust*(gas*(.08+1.02*luminous+.42*shell+.72*l1+.48*l2+.16*l3)+hot*rim);
+    return dust*(gas*(.08+1.02*luminous+.62*shell+.72*l1+.48*l2+.16*l3)+hot*rim);
 }
 vec3 snStar(vec2 q,float scale,float seed){
     vec2 p=q*scale+seed,i=floor(p),f=fract(p)-.5;
@@ -81,7 +81,7 @@ void mainImage(out vec4 color,in vec2 px){
     vec2 q=uvp(px);float time=uTime;
     vec3 ro=vec3(.025*sin(time*.04),.018*cos(time*.034),-3.35),rd=normalize(vec3(q,2.04));
     float veil=fb(q*5.4+vec2(time*.012,-time*.016));
-    vec3 bg=vec3(.0005,.0008,.0027)+snStar(q,48.,3.)+snStar(q,96.,19.)*.48+snStar(q,158.,37.)*.20;
+    vec3 bg=vec3(.0010,.0013,.0044)+snStar(q,48.,3.)+snStar(q,96.,19.)*.48+snStar(q,158.,37.)*.20;
     bg+=vec3(.005,.0018,.012)*smoothstep(.55,.84,veil)*exp(-q.y*q.y*1.35);
     float b=dot(ro,rd),h=b*b-dot(ro,ro)+7.29;vec3 c=vec3(0.);float tr=1.;
     float pa=0.,pb=0.,pc=0.;

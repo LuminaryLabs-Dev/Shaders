@@ -29,10 +29,10 @@ void mainImage(out vec4 color,in vec2 px){
     float district=smoothstep(.48,.50,max(block.x,block.y));
     float activity=(4.*s.b+e.b+w.b+n.b+b.b)/8.;
     float trail=pow(clamp(activity,0.,1.),.65);
-    vec3 c=vec3(.0016,.0045,.009)+vec3(.004,.014,.022)*grid*.28+vec3(.004,.013,.018)*district;
-    c+=trail*vec3(.007,.029,.054)+s.b*tile*vec3(.014,.049,.075);
+    vec3 c=vec3(.0016,.0045,.009)+vec3(.004,.014,.022)*grid*.63+vec3(.012,.039,.060)*district*(.52+.48*trail);
+    c+=trail*vec3(.009,.044,.081)+s.b*tile*vec3(.028,.095,.146);
     // Neighbor connectivity follows actual live orthogonal adjacency.
-    c+=s.r*shoulder*pigment*.33;
+    c+=s.r*shoulder*pigment*.46;
     c+=s.r*tile*pigment*(.22+.21*light);
     c+=s.r*face*pigment*(.42+.30*light);
     float edge=max(0.,tile-face);
@@ -41,7 +41,7 @@ void mainImage(out vec4 color,in vec2 px){
     float pulse=.88+.12*sin(uTime*2.1+dot(id,vec2(.173,.247)));
     c+=s.r*core*mix(vec3(.20,.66,.90),vec3(.95,.65,.20),age)*pulse;
     float outline=ccMask(abs(d)-.025,aa);
-    c+=s.r*outline*pigment*(.10+.14*light);
+    c+=s.r*outline*pigment*(.14+.19*light+.045*age);
     float vignette=1.-.30*smoothstep(10.,36.,length(pos));
     color=vec4(tone(c*vignette),1.);
 }
