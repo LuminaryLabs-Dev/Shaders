@@ -1,4 +1,101 @@
-// baseline/catalog/catalog.js
+// build/sdk/viewer/three.js
+function createShowcase(THREE, renderer, bundle, geometry2) {
+  const mesh = bundle.item.variant === "mesh";
+  const camera = new THREE.Camera();
+  const uniforms = {};
+  const vec = (x = 0, y = 0) => new THREE.Vector2(x, y);
+  const defaults = {
+    uTime: 0,
+    uStep: 0,
+    uState: null,
+    uQuality: 1,
+    uResolution: vec(),
+    uStateResolution: vec(256, 256),
+    uAngles: vec(),
+    uOffset: vec(),
+    uZoom: 1,
+    uLight: 1,
+    uTiling: 1,
+    uTurn: 0,
+    uBpm: bundle.item.bpm || 120,
+    uDuration: bundle.item.duration || 32
+  };
+  for (const [key, value] of Object.entries(defaults)) uniforms[key] = { value };
+  const strip = (s) => s.replace(/^#version 300 es\s*/, "");
+  function surface(vertex, fragment2, geo) {
+    const material = new THREE.RawShaderMaterial({
+      glslVersion: THREE.GLSL3,
+      uniforms,
+      vertexShader: strip(vertex).replaceAll("aPosition", "position").replaceAll("aNormal", "normal").replaceAll("aUV", "uv"),
+      fragmentShader: strip(fragment2),
+      toneMapped: false
+    });
+    const obj = new THREE.Mesh(geo, material);
+    obj.frustumCulled = false;
+    return obj;
+  }
+  function triangle() {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3));
+    return geo;
+  }
+  if (bundle.update && !renderer.extensions.has("EXT_color_buffer_float")) throw Error("Floating point buffers required");
+  const display = surface(bundle.vertex, bundle.fragment, mesh ? geometry2 || new THREE.SphereGeometry(1, 64, 40) : triangle());
+  const update = bundle.update ? surface(bundle.updateVertex, bundle.update, triangle()) : null;
+  const targets = update ? [0, 1].map(() => new THREE.WebGLRenderTarget(256, 256, {
+    type: THREE.HalfFloatType,
+    depthBuffer: false,
+    minFilter: THREE.NearestFilter,
+    magFilter: THREE.NearestFilter,
+    wrapS: THREE.RepeatWrapping,
+    wrapT: THREE.RepeatWrapping
+  })) : [];
+  let last = null, elapsed = 0;
+  function step(t) {
+    const i = uniforms.uStep.value % 2;
+    uniforms.uState.value = targets[i].texture;
+    uniforms.uTime.value = t;
+    uniforms.uResolution.value.set(256, 256);
+    renderer.setRenderTarget(targets[1 - i]);
+    renderer.render(update, camera);
+    uniforms.uStep.value++;
+    uniforms.uState.value = targets[1 - i].texture;
+  }
+  return { uniforms, display, render(t) {
+    const target = renderer.getRenderTarget();
+    try {
+      if (update) {
+        if (last === null) step(0);
+        elapsed = Math.min(0.18, elapsed + Math.min(0.15, Math.max(0, t - (last ?? t))));
+        last = t;
+        while (elapsed >= 1 / 30) {
+          elapsed -= 1 / 30;
+          step(t - elapsed);
+        }
+      }
+      renderer.setRenderTarget(null);
+      renderer.getDrawingBufferSize(uniforms.uResolution.value);
+      uniforms.uTime.value = t;
+      uniforms.uAngles.value.x = t * 0.25;
+      renderer.render(display, camera);
+    } finally {
+      renderer.setRenderTarget(target);
+    }
+  }, dispose() {
+    if (!mesh || !geometry2) display.geometry.dispose();
+    display.material.dispose();
+    if (update) {
+      update.geometry.dispose();
+      update.material.dispose();
+    }
+    for (const rt of targets) rt.dispose();
+  } };
+}
+function threeModule(bundle) {
+  return "// const fx = create(THREE, renderer); renderer.setAnimationLoop(ms => fx.render(ms / 1000));\nexport const bundle=" + JSON.stringify(bundle) + ";\nexport const create=(THREE,renderer,geometry)=>(" + createShowcase.toString() + ")(THREE,renderer,bundle,geometry);\n";
+}
+
+// build/sdk/catalog/catalog.js
 var categories = { procedural: "Procedural", materials: "Materials & PBR", geometry: "Geometry", environments: "Environments", volumetric: "Volumetric", fractals: "Fractals", optics: "Optics", rhythmic: "Rhythmic", storytelling: "Storytelling", simulations: "Simulations" };
 function validatePair(r) {
   const { screen, mesh } = r.variants ?? {};
@@ -27,7 +124,7 @@ function resolveId(rows, explicit, cookie) {
   return rows.find((r) => String(r.id) === id)?.id ?? rows[0].id;
 }
 
-// baseline/runtime/geometry.js
+// build/sdk/runtime/geometry.js
 var meshVertex = `#version 300 es
 layout(location=0) in vec3 aPosition;
 layout(location=1) in vec3 aNormal;
@@ -79,7 +176,7 @@ function geometry(shape) {
   return data;
 }
 
-// baseline/runtime/render-core.js
+// build/sdk/runtime/render-core.js
 var vertexSource = "#version 300 es\nvoid main(){gl_Position=vec4(float((gl_VertexID<<1)&2)*2.0-1.0,float(gl_VertexID&2)*2.0-1.0,0,1);}";
 function fragmentSource(source, mode = "single-pass", update = false) {
   return `#version 300 es
@@ -360,7 +457,7 @@ async function prepareExperience(gl, item, source, signal) {
   return buildExperience(gl, item, source, program, updateProgram);
 }
 
-// baseline/mapping/project.js
+// build/sdk/mapping/project.js
 var surfaces = ["screen", "sphere", "cube", "plane", "skybox"];
 var fragment = `#version 300 es
 precision highp float;
@@ -445,7 +542,7 @@ function createProjector(gl) {
   return { draw, dispose };
 }
 
-// baseline/converter/portable.js
+// build/sdk/converter/portable.js
 var structures = {
   petals: "length(p)*K + 0.27*cos(A*atan(p.y,p.x)+t)",
   ripple: "length(p)*K + sin(p.x*A+t)*cos(p.y*A-t)",
@@ -487,7 +584,7 @@ function checkLayers(n) {
   return n;
 }
 
-// baseline/exporters/archive.js
+// build/sdk/exporters/archive.js
 function archive(files) {
   const enc = new TextEncoder(), blocks = [], directory = [];
   let offset = 0;
@@ -514,7 +611,7 @@ function archive(files) {
   return new Blob([...blocks, ...directory, bytes([101010256, 4], [0, 4], [n, 2], [n, 2], [directory.reduce((s, b) => s + b.length, 0), 4], [offset, 4], [0, 2])], { type: "application/zip" });
 }
 
-// baseline/exporters/index.js
+// build/sdk/exporters/index.js
 function webglBundle({ item, source }) {
   const mode = item.renderMode;
   return { item, vertex: mode === "mesh" ? meshVertex : vertexSource, fragment: fragmentSource(source, mode), ...mode === "multipass" || item.simulation ? { updateVertex: vertexSource, update: fragmentSource(source.split("// LL_DISPLAY_ONLY")[0], "multipass", true) } : {} };
@@ -597,7 +694,7 @@ public static class Setup${key} {
   });
 }
 
-// baseline/runtime/variants.js
+// build/sdk/runtime/variants.js
 var meshUV = `
 void mainImage(out vec4 color, in vec2 unused) {
  vec2 st = vMaterialUV;
@@ -654,7 +751,7 @@ function variantFor(item, source, variant) {
   return { item: next, source };
 }
 
-// baseline/loader/index.js
+// build/sdk/loader/index.js
 var root = new URL("../", import.meta.url);
 async function sha256(buffer) {
   const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
@@ -723,7 +820,7 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
   return { catalog, text, load, size: ids.size, clear: () => cache2.clear() };
 }
 
-// baseline/viewer/studio.js
+// build/sdk/viewer/studio.js
 function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   const form = root2.querySelector("#studio form");
   form.onsubmit = (e) => e.preventDefault();
@@ -788,14 +885,17 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   function update() {
     const item = active()?.item;
     const surface2 = field("surface").value;
+    const available = [1, 2, 6, 46].includes(item?.id);
+    field("format").querySelector("[value=three]").disabled = !available;
+    if (!available && field("format").value === "three") field("format").value = "glsl";
     const projected = surface2 !== "screen";
     if (surface2 !== previous) {
       previous = surface2;
       changeVariant(surface2);
     }
     form.querySelector("fieldset").hidden = !projected;
-    field("format").querySelector("[value=unity]").disabled = item?.id !== 1 || item?.variant === "mesh";
-    if ((item?.id !== 1 || item?.variant === "mesh") && field("format").value === "unity") field("format").value = "glsl";
+    field("format").querySelector("[value=unity]").disabled = item?.hash !== "ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472" || item?.variant === "mesh";
+    if ((item?.hash !== "ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472" || item?.variant === "mesh") && field("format").value === "unity") field("format").value = "glsl";
     for (const b of triggers.filter((b2) => b2.dataset.picker)) {
       const select = field(b.dataset.picker), label = select.selectedOptions[0].text;
       b.querySelector("span").textContent = label;
@@ -833,10 +933,10 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
     if (!asset) return;
     try {
       const mode = field("format").value;
-      const file = mode === "unity" ? unityArchive(asset, +field("speed").value) : new Blob([mode === "glsl" ? asset.source : JSON.stringify(webglBundle(asset), null, 2)], { type: "text/plain" });
+      const file = mode === "three" ? new Blob([threeModule(webglBundle(asset))], { type: "text/javascript" }) : mode === "unity" ? unityArchive(asset, +field("speed").value) : new Blob([mode === "glsl" ? asset.source : JSON.stringify(webglBundle(asset), null, 2)], { type: "text/plain" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(file);
-      a.download = (asset.item.uid || asset.item.id) + "." + { unity: "zip", glsl: "glsl", webgl: "json" }[mode];
+      a.download = (asset.item.uid || asset.item.id) + "." + { unity: "zip", glsl: "glsl", webgl: "json", three: "js" }[mode];
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 3e4);
     } catch (e) {
@@ -895,13 +995,13 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   };
 }
 
-// baseline/viewer/controls.html
-var controls_default = '<canvas id="view" aria-label="Live shader artwork"></canvas><nav aria-label="Shader navigation"><button id="prev" aria-label="Previous shader" title="Previous shader" disabled>\u2190</button><button id="next" aria-label="Next shader" title="Next shader" disabled>\u2192</button><button id="filter-toggle" type="button" aria-label="Filter and sort shaders" aria-expanded="false" aria-controls="filter-panel" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg></button></nav><section id="filter-panel" aria-label="Shader library" hidden><header><strong>Shader library</strong><span id="count"></span></header><label>Category<select id="category"></select></label><label>Tag<select id="tag"></select></label><label>Sort by<select id="sort"><option value="catalog">Catalog order</option><option value="newest">Newest</option><option value="name">Name A\u2013Z</option><option value="complexity">Complexity</option><option value="technique">Technique</option></select></label><label>Quality<select id="quality"><option value="auto">Auto</option><option value="standard">Standard</option><option value="high">High</option></select></label><p id="description"></p></section><div id="playback-controls" role="group" aria-label="Shader auto-advance"><button id="playback-slower" type="button" aria-label="Slower" title="Slower (Down Arrow)" disabled>\u2212</button><button id="playback-faster" type="button" aria-label="Faster" title="Faster (Up Arrow)" disabled>+</button><button id="playback-toggle" type="button" aria-label="Play shader slideshow" aria-pressed="false" title="Play (Space)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M8 5v14l11-7z"/><path class="pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button></div><a id="home" href="/" aria-label="Return home" title="Return home">\xD7</a><div id="studio"><form aria-label="Preview and export">\n<select hidden name="surface"><option value="screen">Screen</option><option value="sphere">Sphere</option><option value="cube">Cube</option><option value="plane">Plane</option><option value="skybox">Skybox</option></select><button type="button" data-picker="surface" aria-controls="surface-list" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 22 12 12 21 2 12Z"/></svg><span></span> \u25BE</button><div class="popup" id="surface-list" hidden></div>\n<select hidden name="format"><option value="glsl">GLSL</option><option value="webgl">WebGL</option><option value="unity">Unity URP beta</option></select><button type="button" data-picker="format" aria-controls="format-list" aria-expanded="false"><span></span> \u25BE</button><div class="popup" id="format-list" hidden></div>\n<button type="button" name="download" title="Download" aria-label="Download" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></button><button type="button" aria-controls="advanced" aria-expanded="false" title="Advanced settings" aria-label="Advanced settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.1 3.5-2 1.9.2 2.4 2.4 1.6-1.5 3.8-2.8-.5-1.7 1.6-.1 2.9-4 .6-1.2-2.6-2.2-.7-2.4 1.5-2.6-3.1 1.5-2.4-.6-2.3-2.5-1.3 1.1-4 2.9.2 1.7-1.6L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button><div class="popup" id="advanced" hidden>\n<fieldset hidden>\n<label>Zoom<input type="range" name="zoom" min=".45" max="2" step=".05" value="1"></label>\n<label>Tiling<input type="range" name="tiling" min=".25" max="5" step=".25" value="1"></label>\n<label>Rotation<input type="range" name="turn" min="-3.14" max="3.14" step=".01" value="0"></label>\n<label>Offset X<input type="range" name="x" min="-1" max="1" step=".01" value="0"></label>\n<label>Offset Y<input type="range" name="y" min="-1" max="1" step=".01" value="0"></label>\n<label>Lighting<select name="lighting"><option value="1">Studio</option><option value="2">Outdoor</option><option value="0">Unlit</option></select></label>\n<label>Auto orbit<input type="checkbox" name="rotate" value="1"></label>\n</fieldset>\n<label>Speed<input name="speed" type="range" value="1" min="0" max="3" step=".05"></label>\n<div><button name="pause" type="button">Pause</button><button type="reset">Reset view</button></div>\n</div></form></div>\n<output id="status" role="status" aria-live="polite"></output>';
+// build/sdk/viewer/controls.html
+var controls_default = '<canvas id="view" aria-label="Live shader artwork"></canvas><nav aria-label="Shader navigation"><button id="prev" aria-label="Previous shader" title="Previous shader" disabled>\u2190</button><button id="next" aria-label="Next shader" title="Next shader" disabled>\u2192</button><button id="filter-toggle" type="button" aria-label="Filter and sort shaders" aria-expanded="false" aria-controls="filter-panel" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg></button></nav><section id="filter-panel" aria-label="Shader library" hidden><header><strong>Shader library</strong><span id="count"></span></header><label>Category<select id="category"></select></label><label>Tag<select id="tag"></select></label><label>Sort by<select id="sort"><option value="catalog">Catalog order</option><option value="newest">Newest</option><option value="name">Name A\u2013Z</option><option value="complexity">Complexity</option><option value="technique">Technique</option></select></label><label>Quality<select id="quality"><option value="auto">Auto</option><option value="standard">Standard</option><option value="high">High</option></select></label><p id="description"></p></section><div id="playback-controls" role="group" aria-label="Shader auto-advance"><button id="playback-slower" type="button" aria-label="Slower" title="Slower (Down Arrow)" disabled>\u2212</button><button id="playback-faster" type="button" aria-label="Faster" title="Faster (Up Arrow)" disabled>+</button><button id="playback-toggle" type="button" aria-label="Play shader slideshow" aria-pressed="false" title="Play (Space)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M8 5v14l11-7z"/><path class="pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button></div><a id="home" href="/" aria-label="Return home" title="Return home">\xD7</a><div id="studio"><form aria-label="Preview and export">\n<select hidden name="surface"><option value="screen">Screen</option><option value="sphere">Sphere</option><option value="cube">Cube</option><option value="plane">Plane</option><option value="skybox">Skybox</option></select><button type="button" data-picker="surface" aria-controls="surface-list" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 22 12 12 21 2 12Z"/></svg><span></span> \u25BE</button><div class="popup" id="surface-list" hidden></div>\n<select hidden name="format"><option value="glsl">GLSL</option><option value="webgl">WebGL</option><option value="three">Three.js</option><option value="unity">Unity URP beta</option></select><button type="button" data-picker="format" aria-controls="format-list" aria-expanded="false"><span></span> \u25BE</button><div class="popup" id="format-list" hidden></div>\n<button type="button" name="download" title="Download" aria-label="Download" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></button><button type="button" aria-controls="advanced" aria-expanded="false" title="Advanced settings" aria-label="Advanced settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.1 3.5-2 1.9.2 2.4 2.4 1.6-1.5 3.8-2.8-.5-1.7 1.6-.1 2.9-4 .6-1.2-2.6-2.2-.7-2.4 1.5-2.6-3.1 1.5-2.4-.6-2.3-2.5-1.3 1.1-4 2.9.2 1.7-1.6L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button><div class="popup" id="advanced" hidden>\n<fieldset hidden>\n<label>Zoom<input type="range" name="zoom" min=".45" max="2" step=".05" value="1"></label>\n<label>Tiling<input type="range" name="tiling" min=".25" max="5" step=".25" value="1"></label>\n<label>Rotation<input type="range" name="turn" min="-3.14" max="3.14" step=".01" value="0"></label>\n<label>Offset X<input type="range" name="x" min="-1" max="1" step=".01" value="0"></label>\n<label>Offset Y<input type="range" name="y" min="-1" max="1" step=".01" value="0"></label>\n<label>Lighting<select name="lighting"><option value="1">Studio</option><option value="2">Outdoor</option><option value="0">Unlit</option></select></label>\n<label>Auto orbit<input type="checkbox" name="rotate" value="1"></label>\n</fieldset>\n<label>Speed<input name="speed" type="range" value="1" min="0" max="3" step=".05"></label>\n<div><button name="pause" type="button">Pause</button><button type="reset">Reset view</button></div>\n</div></form></div>\n<output id="status" role="status" aria-live="polite"></output>';
 
-// baseline/viewer/gallery.css
+// build/sdk/viewer/gallery.css
 var gallery_default = '*{box-sizing:border-box}:host{display:block;position:relative;isolation:isolate;container-type:size;margin:0;width:100%;height:100%;overflow:hidden;background:#090b15;color:white;font:16px Arial,sans-serif,sans-serif}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}nav,#home{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:1}nav{left:max(12px,env(safe-area-inset-left));display:flex;gap:4px}#home{right:max(12px,env(safe-area-inset-right))}button,#home{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:#0005;color:white;text-shadow:0 1px 4px #000;font:30px/1 Arial,sans-serif,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,#home:hover{background:#000a}button:focus-visible,#home:focus-visible{outline:2px solid white;outline-offset:2px}button:disabled{opacity:.35;cursor:default}#status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);max-width:90cqw;background:#111e;padding:8px 14px;border-radius:6px;text-align:center}#status:empty{display:none}\n#filter-panel{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:max(12px,env(safe-area-inset-left));z-index:3;width:min(280px,calc(100cqw - 24px));max-height:calc(100cqh - 80px);overflow:auto;padding:15px;background:rgba(12,15,23,.95);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:0 12px 45px #0008;backdrop-filter:blur(16px);color-scheme:dark}#filter-panel[hidden]{display:none}#filter-panel header{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:12px}#count{font-size:11px;color:#b6bdcc}#filter-panel label{display:block;font-size:12px;color:#c6cbd5;margin:10px 0}#filter-panel select{width:100%;margin-top:4px;padding:8px;border:1px solid #ffffff25;border-radius:5px;background:#222733;color:#fff;font:14px Arial,sans-serif}#filter-panel select:focus-visible{outline:2px solid white}#description{font-size:11px;line-height:1.5;color:#c4c9d7;margin:12px 0 0;overflow-wrap:anywhere}\n#playback-controls{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:flex;gap:4px}#playback-controls button{font-size:23px}#playback-toggle .pause-icon,#playback-toggle[aria-pressed="true"] .play-icon{display:none}#playback-toggle[aria-pressed="true"] .pause-icon{display:inline}\n#view{touch-action:none}\n#studio{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:3}\n#studio form{display:flex;gap:4px;font:14px Arial,sans-serif}\n#studio button{font:inherit;display:flex;align-items:center;justify-content:center;gap:6px}\n#studio [data-picker]{width:auto;padding:0 11px;white-space:nowrap}\n#studio [aria-expanded=true]{background:#000b}\n#studio .popup{position:absolute;bottom:52px;left:0;background:#10131af5;padding:6px;border-radius:10px;max-height:calc(100cqh - 90px);overflow:auto;box-shadow:0 6px 24px #0005}\n#studio .popup button{width:100%;justify-content:flex-start;background:transparent;padding:0 12px}\n#studio .popup button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffffff20}\n#studio #format-list{left:84px}\n#studio #advanced{width:min(280px,90cqw);padding:13px}\n#advanced fieldset{border:0;margin:0;padding:0}\n#advanced label,#advanced div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}\n#advanced input[type=range],#advanced select{width:55%;accent-color:white;color-scheme:dark}\n#studio #advanced button{background:#ffffff14;justify-content:center;white-space:nowrap}\n@container(max-width:560px){\n #studio form{font-size:12px}\n #studio form,#playback-controls{gap:1px}\n #studio form>button:not([data-picker]),#playback-controls button{width:34px}\n #studio [data-picker]{width:auto;padding:0 5px;gap:3px}\n #studio [data-picker] svg{width:14px}\n}\n@container(max-width:385px){\n #studio{left:4px}#playback-controls{right:4px}\n #studio [data-picker] svg{display:none}\n #studio [data-picker=format] span{max-width:48px;overflow:hidden;text-overflow:ellipsis}\n #studio form>button:not([data-picker]),#playback-controls button{max-width:25cqw}\n}\n\n:host([controls="none"]) :is(nav,#home,#studio,#playback-controls,#filter-panel){display:none}\n:host(:not([gallery])) #home{display:none}\n';
 
-// baseline/viewer/gallery.js
+// build/sdk/viewer/gallery.js
 async function open({ base, fallback, indexHash, signal }) {
   const library = await createLibrary({ base, fallback, indexHash, timeout: 5500, signal });
   const rows = await library.catalog(signal);

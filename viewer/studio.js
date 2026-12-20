@@ -1,3 +1,4 @@
+import {threeModule} from "./three.js";
 import * as bundled from '../index.js';
 export function studio(root,gl,canvas,active,refresh,signal,changeVariant){
  const form=root.querySelector('#studio form');
@@ -49,11 +50,14 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
  function update(){
   const item=active()?.item;
   const surface=field('surface').value;
+  const available=[1,2,6,46].includes(item?.id);
+  field('format').querySelector('[value=three]').disabled=!available;
+  if(!available&&field('format').value==='three')field('format').value='glsl';
   const projected=surface!=='screen';
   if(surface!==previous){previous=surface;changeVariant(surface);}
   form.querySelector('fieldset').hidden=!projected;
-  field('format').querySelector('[value=unity]').disabled=(item?.id!==1||item?.variant==='mesh');
-  if((item?.id!==1||item?.variant==='mesh')&&field('format').value==='unity')field('format').value='glsl';
+  field('format').querySelector('[value=unity]').disabled=(item?.hash!=='ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472'||item?.variant==='mesh');
+  if((item?.hash!=='ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472'||item?.variant==='mesh')&&field('format').value==='unity')field('format').value='glsl';
   for(const b of triggers.filter(b=>b.dataset.picker)){
    const select=field(b.dataset.picker),label=select.selectedOptions[0].text;
    b.querySelector('span').textContent=label;
@@ -73,9 +77,9 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
   close();const asset=active();if(!asset)return;
   try{
    const mode=field('format').value;
-   const file=mode==='unity'?bundled.unityArchive(asset,+field('speed').value):new Blob([mode==='glsl'?asset.source:JSON.stringify(bundled.webglBundle(asset),null,2)],{type:'text/plain'});
+   const file=mode==='three'?new Blob([threeModule(bundled.webglBundle(asset))],{type:'text/javascript'}):mode==='unity'?bundled.unityArchive(asset,+field('speed').value):new Blob([mode==='glsl'?asset.source:JSON.stringify(bundled.webglBundle(asset),null,2)],{type:'text/plain'});
    const a=document.createElement('a');a.href=URL.createObjectURL(file);
-   a.download=(asset.item.uid||asset.item.id)+'.'+({unity:'zip',glsl:'glsl',webgl:'json'})[mode];
+   a.download=(asset.item.uid||asset.item.id)+'.'+({unity:'zip',glsl:'glsl',webgl:'json',three:'js'})[mode];
    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }catch(e){info.textContent=e.message}
  };

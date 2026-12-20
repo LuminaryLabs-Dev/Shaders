@@ -37,7 +37,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float shock=pow(.5+.5*cos(18.*r-1.52*t+3.5*n2),17.);
     float dust=ivBand(abs(ridge-.31),.034,aa)*smoothstep(.36,.77,grain);
     float asym=.73+.27*cos(2.*a-2.*drift+.68*r);
-    float envelope=smoothstep(.018,.12,r)*exp(-1.30*r*r);
+    float envelope=smoothstep(.018,.12,r)*exp(-1.04*r*r);
     float energy=envelope/(.32+r);
 
     // Three to five offset depth slices create a soft plasma volume around the same spiral.
@@ -69,19 +69,22 @@ void mainImage(out vec4 color,in vec2 pixel){
     float armMask=1.-.50*dust;
     c+=body*energy*(.29+1.02*grain)*vec3(.34,.042,.86)*asym*armMask;
     c+=spine*energy*(.36+1.66*pow(.5+.5*cos(24.*r+1.85*t+2.25*n),7.))*vec3(.032,.50,1.38);
-    c+=sheath*energy*(.24+.92*cloud2)*vec3(.98,.065,.54);
-    c+=filaments*body*energy*vec3(.13,.36,.78)*(.24+.76*n2)*.56;
-    c+=braid*body*energy*vec3(.055,.24,.58)*.38;
+    float llPulse=.5+.5*cos(24.*r-1.35*t+2.*n);
+    c+=vec3(.016,.19,.38)*spine*energy*(.52+llPulse);
+    c+=sheath*energy*(.94+.58*llPulse)*(.24+.92*cloud2)*vec3(.98,.065,.54);
+    c+=filaments*body*energy*(1.48-.65*fineAA)*vec3(.13,.36,.78)*(.24+.76*n2)*.56;
+    c+=braid*body*energy*vec3(.065,.36,.82)*(.72-.46*braidAA);
     c+=radial*spine*energy*vec3(.20,.60,.98)*.31;
     c+=shock*body*energy*vec3(.38,.19,.50)*.17;
     float hot=spine*pow(.5+.5*cos(45.*r+3.1*t+6.8*n),19.)*smoothstep(.51,.77,grain);
     c+=hot*energy*vec3(1.22,.56,.20)*.76;
 
     // A dark nucleus, two ionized rings and a restrained scattering corona.
-    float coreRing=exp(-pow((r-.083)/.021,2.));
-    float innerRing=exp(-pow((r-.043)/.011,2.));
+    float llAA=min(.012,.52*fwidth(r));
+    float coreRing=exp(-pow(abs(r-.083)/(.021+llAA),2.));
+    float innerRing=exp(-pow(abs(r-.043)/(.011+llAA),2.));
     float corona=exp(-r*6.8)*(1.-.90*smoothstep(.021,.052,r));
-    float polarGlow=exp(-pow((r-.145)/.060,2.))*(.5+.5*cos(5.*a-2.*drift));
+    float polarGlow=exp(-pow(abs(r-.145)/.060,2.))*(.5+.5*cos(5.*a-2.*drift));
     c+=coreRing*vec3(1.12,.48,1.92)+innerRing*vec3(.18,.60,1.52);
     c+=corona*vec3(.16,.032,.29)+polarGlow*vec3(.12,.035,.28);
     c*=1.-.60*(1.-smoothstep(.019,.051,r));
@@ -92,7 +95,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         vec2 s=rot(.011*t/z)*p*scale+vec2(z*19.7,z*7.3);
         float footprint=scale/max(1.,min(uResolution.x,uResolution.y));
         float twinkle=.78+.22*sin(1.02*t+z*4.6+h2(floor(s))*6.28318);
-        c+=ivStar(s,footprint)*mix(vec3(.42,.58,1.),vec3(1.,.71,.85),z/4.)*.66/z*twinkle;
+        c+=ivStar(s,footprint)*mix(vec3(.42,.58,1.),vec3(1.,.71,.85),z/4.)*.66/z*twinkle*(1.-.56*smoothstep(.26,.74,footprint));
     }
     color=vec4(tone(c),1.);
 }
