@@ -10,7 +10,7 @@ float pbCrackle(vec2 uv,float aa){
         if(d<d1){d2=d1;d1=d;}else d2=min(d2,d);
     }
     float gap=sqrt(d2)-sqrt(d1);
-    float width=.0085+.0035*h2(id+vec2(7.,19.));
+    float width=.012+.005*h2(vec2(mod(id.x,48.),id.y)+vec2(7.,19.));
     return 1.-smoothstep(width,width+.011+aa,gap);
 }
 vec3 material(vec3 p,vec3 n,vec3 v){
@@ -34,7 +34,7 @@ vec3 material(vec3 p,vec3 n,vec3 v){
     float ring=pbMask(abs(r-.051)-.004,aa);
     float innerRing=pbMask(abs(r-.020)-.0025,aa);
     float brush=.5+.5*sin(11.*a+r*34.+1.35*noise3(p*29.));
-    float ink=flower*(.92+.08*brush);
+    float ink=flower*(.96+.04*brush);
     ink=max(ink,outer*.98);
     ink=max(ink,inner*.82);
     ink=max(ink,vein*flower*.72);
@@ -69,7 +69,7 @@ vec3 material(vec3 p,vec3 n,vec3 v){
     float poles=smoothstep(.08,.28,cos(lat));
     ink*=poles;
     vec2 uv=vec2(lon/(2.*PI)+.5,lat/PI+.5);
-    float crack=pbCrackle(uv,aa*1.6)*poles;
+    float crack=pbCrackle(uv,aa*1.6)*poles*smoothstep(64.,440.,min(uResolution.x,uResolution.y));
     float pigment=clamp(ink,0.,1.);
     float detail=mix(.58,1.,clamp(uQuality,0.,1.));
     float grain=(noise3(p*38.)-.5)*.018*detail;
@@ -77,25 +77,38 @@ vec3 material(vec3 p,vec3 n,vec3 v){
     vec3 cobaltDeep=vec3(.0025,.012,.052);
     vec3 cobaltBlue=vec3(.014,.083,.34);
     vec3 cobaltLight=vec3(.075,.205,.43);
-    vec3 cobalt=mix(cobaltDeep,cobaltBlue,sat(.40+.32*brush+.18*petalTone));
-    cobalt=mix(cobalt,cobaltLight,.12*vein);
+    vec3 cobalt=mix(cobaltDeep,cobaltBlue,sat(.16+.33*brush+.27*petalTone));
+    cobalt=mix(cobalt,cobaltDeep,.74*max(outer,inner));
+    cobalt=mix(cobalt,cobaltLight,.55*vein+.22*veinFine);
+    cobalt=mix(cobalt,ivory,.76*max(max(ring,innerRing),max(seedDots,core)));
     vec3 base=mix(ivory,cobalt,pigment);
     base*=1.-.115*crack;
     base-=vec3(.013,.010,.007)*crack;
-    float relief=.0045*crack+.001*pigment;
-    vec3 tx=normalize(dFdx(p)+vec3(1e-6)),ty=normalize(dFdy(p)+vec3(1e-6));
-    vec3 bumpN=normalize(n-5.5*(dFdx(relief)*tx+dFdy(relief)*ty));
-    float rough=.16+.105*crack+.03*pigment;
+    float relief=.00052*pigment-.00082*crack+.00022*(brush-.5)*pigment;
+#ifdef PB_MESH
+    vec3 surfacePos=vPosition;
+#else
+    vec3 surfacePos=n;
+#endif
+    vec3 dx=dFdx(surfacePos),dy=dFdy(surfacePos);
+    vec3 rx=cross(dy,n),ry=cross(n,dx);
+    float det=dot(dx,rx);
+    vec3 gradient=sign(det)*(dFdx(relief)*rx+dFdy(relief)*ry)/max(abs(det),1e-9);
+    gradient*=.14/max(.14,length(gradient));
+    vec3 T=normalize(cross(abs(n.y)<.995?vec3(0,1,0):vec3(1,0,0),n)),B=cross(n,T);
+    vec3 mapN=normalize(vec3(-dot(gradient,T),-dot(gradient,B),1.));
+    vec3 bumpN=normalize(mat3(T,B,n)*mapN);
+    float rough=clamp(.205+.225*crack+.083*pigment+.029*(brush-.5)*pigment,.19,.55);
     vec3 lit=studio(base,0.,rough,bumpN,v);
     vec3 refl=reflect(-v,bumpN);
-    vec3 key=normalize(vec3(-.55,.70,.85));
+    vec3 key=normalize(vec3(-.55+.33*sin(uTime*.56),.59,.85));
     vec3 axis=normalize(vec3(.84,0.,.54));
     vec3 crossAxis=normalize(cross(key,axis));
     float sx=dot(refl,axis),sy=dot(refl,crossAxis);
     float box=exp(-9.5*sx*sx-4.2*sy*sy)*smoothstep(.10,.78,dot(refl,key));
     float sharp=pow(sat(dot(refl,key)),58.);
     vec3 F=fresnel(sat(dot(bumpN,v)),vec3(.04));
-    lit+=F*box*vec3(1.52,1.43,1.30);
+    lit+=F*box*vec3(2.15,2.08,1.96)*(1.-rough);
     lit+=F*sharp*vec3(.30,.38,.52);
     float sweepPhase=lon*.72+lat*1.18-uTime*.22;
     float sweep=pow(max(0.,cos(sweepPhase)),16.)*(1.-smoothstep(.12,.92,abs(lat)));
@@ -114,10 +127,10 @@ void mainImage(out vec4 color,in vec2 px){
     float radius=length(q);
     vec3 bg=vec3(.0035,.0065,.015)+vec3(.021,.027,.045)*exp(-radius*radius*1.35);
     bg+=vec3(.016,.011,.008)*exp(-radius*radius*5.5);
-    float halo=exp(-pow(radius-.92,2.)*18.);
+    float halo=exp(-((radius-.92)*(radius-.92))*18.);
     bg+=vec3(.009,.015,.028)*halo;
     vec3 c=bg;
-    if(disc>-edge){
+    { // Derivatives in material() require all lanes, even on the silhouette.
         float t=-b-sqrt(max(0.,disc));
         vec3 p=normalize(ro+rd*t),n=p,obj=p;
         obj.xz=rot(uTime*.137)*obj.xz;

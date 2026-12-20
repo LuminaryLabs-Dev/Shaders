@@ -743,6 +743,17 @@ function variantFor(item, source, variant) {
         source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;p.xz=rot(uTime*.12)*p.xz;p.yz=rot(uTime*.038)*p.yz;color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);}";
         break;
       }
+      if (item.id === 10 && source.includes("vec3 material(")) {
+        source = "#define PB_MESH 1\n" + source.slice(0, source.indexOf("void mainImage(")) + `
+void mainImage(out vec4 color,in vec2 px){
+ vec2 uv=vMaterialUV;
+ float lon=2.*PI*(uv.x-.5)+uTime*.137;
+ float lat=PI*(uv.y-.5);
+ vec3 p=vec3(cos(lon)*cos(lat),sin(lat),sin(lon)*cos(lat));
+ color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);
+}`;
+        break;
+      }
       if (item.id === 9 && source.includes("vec3 bronzeMaterial(")) {
         source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}";
         break;
@@ -894,7 +905,7 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   function update() {
     const item = active()?.item;
     const surface2 = field("surface").value;
-    const available = [1, 2, 5, 6, 8, 9, 21, 24, 28, 34, 46, 47, 49, 52].includes(item?.id);
+    const available = [1, 2, 5, 6, 8, 9, 10, 21, 24, 28, 34, 46, 47, 49, 52].includes(item?.id);
     field("format").querySelector("[value=three]").disabled = !available;
     if (!available && field("format").value === "three") field("format").value = "glsl";
     const projected = surface2 !== "screen";

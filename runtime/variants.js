@@ -46,6 +46,18 @@ export function variantFor(item,source,variant){
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;p.xz=rot(uTime*.12)*p.xz;p.yz=rot(uTime*.038)*p.yz;color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);}';
      break;
    }
+   if(item.id===10 && source.includes('vec3 material(')){
+     // Evaluate glaze on the model's own surface. The original sphere is screen-only.
+     source='#define PB_MESH 1\n'+source.slice(0,source.indexOf('void mainImage('))+`
+void mainImage(out vec4 color,in vec2 px){
+ vec2 uv=vMaterialUV;
+ float lon=2.*PI*(uv.x-.5)+uTime*.137;
+ float lat=PI*(uv.y-.5);
+ vec3 p=vec3(cos(lon)*cos(lat),sin(lat),sin(lon)*cos(lat));
+ color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);
+}`;
+     break;
+   }
    if(item.id===9 && source.includes('vec3 bronzeMaterial(')){
      source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}';
