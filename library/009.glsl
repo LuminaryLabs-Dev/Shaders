@@ -24,8 +24,8 @@ vec3 bronzeLights(vec3 base,float metal,float rough,vec3 n,vec3 v){
     float dy=(r.y-(.51+.025*sin(drift)))/(.115+rough*.30);
     float top=exp(-dy*dy)*smoothstep(-.62,.16,r.z);
     float rimBand=pow(sat(dot(r,normalize(vec3(.72,.3,-.8)))),mix(22.,5.,rough));
-    float sweep=exp(-pow((r.x-(.18+.22*sin(drift*.8)))/(.11+rough*.24),2.))*smoothstep(-.25,.20,r.y);
-    vec3 env=vec3(.045,.052,.057)+strip*vec3(1.78,1.46,1.05)+top*vec3(.94,.98,1.06)+rimBand*vec3(.31,.40,.50)+sweep*vec3(.22,.13,.055);
+    float sweep=exp(-pow(abs(r.x-(.18+.22*sin(drift*.8)))/(.11+rough*.24),2.))*smoothstep(-.25,.20,r.y);
+    vec3 env=vec3(.045,.052,.057)+strip*vec3(1.78,1.46,1.05)+top*vec3(.94,.98,1.06)+rimBand*vec3(.31,.40,.50)+sweep*vec3(.34,.19,.085);
     return c+fresnel(sat(dot(n,v)),mix(vec3(.04),base,metal))*env*(1.-rough*.48)+base*(1.-metal)*.09;
 }
 vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
@@ -64,13 +64,13 @@ vec3 bronzeMaterial(vec3 p,vec3 n,vec3 v,float a){
 
     vec3 copper=mix(vec3(.265,.078,.024),vec3(.94,.55,.245),wear)*mix(.84,1.12,grain);
     vec3 darkOxide=vec3(.075,.033,.018);
-    vec3 verdigris=mix(vec3(.012,.052,.041),vec3(.072,.225,.156),sat(.68*B.x+.32*grain));
-    vec3 base=mix(mix(copper,darkOxide,oxide*.55),verdigris,patina*.76);
+    vec3 verdigris=mix(vec3(.012,.052,.041),vec3(.08,.315,.218),sat(.68*B.x+.32*grain));
+    vec3 base=mix(mix(copper,darkOxide,oxide*.55),verdigris,patina*.88);
     base=mix(base,darkOxide,patinaEdge*.20);
     // A restrained circumferential casting join breaks the perfect natural repetition.
-    float join=exp(-pow((p.y-.028)/.012,2.));
-    float joinLip=exp(-pow((abs(p.y-.028)-.022)/.008,2.));
-    base=mix(base,darkOxide,join*.34);
+    float join=exp(-pow(abs(p.y-.028)/.015,2.));
+    float joinLip=exp(-pow(abs(abs(p.y-.028)-.022)/.010,2.));
+    base=mix(base,darkOxide,join*.48);
     base=mix(base,vec3(.68,.34,.135),joinLip*.18*(1.-patina));
     base=mix(base,vec3(.045,.027,.017),pits*.38);
     base=mix(base,mix(vec3(.075,.038,.021),vec3(.90,.45,.17),wear),scratches*.22);
@@ -96,8 +96,8 @@ void mainImage(out vec4 color,in vec2 px){
     float b=dot(ro,rd),disc=b*b-dot(ro,ro)+radius*radius;
     float edge=max(.0001,.5*fwidth(disc)),coverage=smoothstep(-edge,edge,disc);
     float radial=length(q-vec2(0.,.065));
-    float halo=exp(-pow((radial-1.00)/.34,2.));
-    float haloRing=exp(-pow((radial-1.045)/.055,2.));
+    float halo=exp(-pow(abs(radial-1.00)/.34,2.));
+    float haloRing=exp(-pow(abs(radial-1.045)/.055,2.));
     float vignette=1.-.42*smoothstep(.54,1.78,length(q));
     vec3 c=vec3(.0012,.0019,.0028)
         +vec3(.006,.009,.012)*exp(-dot(q-vec2(0.,.06),q-vec2(0.,.06))*.72)
@@ -107,8 +107,8 @@ void mainImage(out vec4 color,in vec2 px){
     // A low, soft contact shadow anchors the specimen without introducing new geometry.
     vec2 shadowUv=vec2(q.x/.70,(q.y+.955)/.050);
     float shadow=exp(-dot(shadowUv,shadowUv)*1.60);
-    float floorGlow=exp(-pow((q.y+.94)/.13,2.))*exp(-q.x*q.x*1.6);
-    c=mix(c,vec3(.0007,.001,.0014),shadow*.72);
+    float floorGlow=exp(-pow(abs(q.y+.94)/.13,2.))*exp(-q.x*q.x*1.6);
+    c=mix(c,vec3(.0007,.001,.0014),shadow*.60);
     c+=vec3(.006,.0035,.0018)*floorGlow*.22;
     if(coverage>0.){
         float t=-b-sqrt(max(0.,disc));

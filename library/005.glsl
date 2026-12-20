@@ -77,12 +77,12 @@ void mainImage(out vec4 color,in vec2 px){
     c+=pow(core,2.2)*vec3(.72,.96,1.28)*(.48+1.05*pool);
     float warm=max(0.,red-.58*max(green,blue));
     float cool=max(0.,blue-.58*max(red,green));
-    c+=warm*vec3(1.02,.34,.12)+cool*vec3(.10,.42,1.12);
+    c+=warm*vec3(1.26,.39,.105)+cool*vec3(.09,.52,1.34);
     // A rotated, attenuated second optical depth adds a softer refracted layer.
     vec2 deeper=rot(.36)*water*1.5+vec2(1.62,-.86);
     vec2 gd=pcGradient(deeper,-t*.68);mat2 Hd=pcHessian(deeper,-t*.68);
     float deep=pcCaustic(deeper,-t*.68,.17,gd,Hd);
-    c+=deep*vec3(.008,.044,.082)*exp(-depth*.82);
+    c+=deep*vec3(.010,.071,.135)*exp(-depth*.66);
     vec2 microUV=rot(-.31)*water*2.25+vec2(.8,1.35);
     float microField=pcField(microUV,t*.72);
     float quality=clamp(uQuality,0.,1.);
@@ -97,7 +97,7 @@ void mainImage(out vec4 color,in vec2 px){
     float ringPhase=radius*17.0-t*.46+.28*sin(radialAngle*3.0+t*.16);
     float ringWidth=max(mix(.072,.055,quality),1.2*fwidth(ringPhase));
     float rings=exp(-abs(sin(ringPhase))/ringWidth);
-    c+=rings*vec3(.004,.024,.038)*(.25+.75*pool);
+    c+=rings*vec3(.008,.047,.083)*(.25+.75*pool)*(1.-smoothstep(.7,2.7,fwidth(ringPhase)));
     c*=exp(-depth*vec3(.78,.52,.34));
     float vignette=1.-.34*smoothstep(.62,2.15,length(p));
     c*=vignette;

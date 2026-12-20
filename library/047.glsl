@@ -58,7 +58,7 @@ vec4 stepState(vec2 uv){
     float wash=exp(-dot(d,d)*520.);
     vec3 pigment=vec3(.025,.72,1.0);
     dye+=core*pigment*.090;
-    dye+=wash*vec3(.018,.055,.14)*.022;
+    dye+=wash*vec3(.018,.055,.14)*.038;
     vec2 tangent=normalize(vec2(.51*cos(uTime*.51),-.37*sin(uTime*.37))+vec2(.0001,.0002));
     vec2 side=vec2(-tangent.y,tangent.x);
     vec2 veinDelta=wrapDelta(d-side*.017);
@@ -88,14 +88,14 @@ void mainImage(out vec4 color,in vec2 px){
     float marbling=noise2(uv*vec2(29.,41.)*quality+vec2(uTime*.026,-uTime*.019));
     float striation=pow(max(0.,1.-abs(sin((uv.x*1.7+uv.y*.92+(marbling-.5)*.12)*mix(52.,68.,uQuality)))),10.);
     vec3 deep=mix(inkColor*1.42,vec3(.002,.006,.022),core*.66);
-    vec3 rim=mix(vec3(.015,.72,1.45),vec3(1.35,.36,.055),warm);
+    vec3 rim=mix(vec3(.018,.86,1.71),vec3(1.65,.42,.046),warm);
     float vignette=1.-.075*min(dot(p,p),2.4);
     vec3 background=vec3(.0028,.0045,.014)*vignette;
     vec3 c=background+deep*body*(1.18+.08*grain);
     c+=rim*edge*body*.54;
     float contour=exp(-abs(density-.072)*72.);
-    c+=mix(vec3(.015,.42,.82),vec3(.92,.28,.035),warm)*contour*.095;
-    c+=inkColor*striation*body*.14;
+    c+=mix(vec3(.015,.42,.82),vec3(.92,.28,.035),warm)*contour*.146;
+    c+=inkColor*striation*body*.235*(1.-smoothstep(.08,.45,fwidth(uv.x)*68.));
     c+=vec3(.003,.006,.013)*(grain-.5)*.20;
     c*=1.+.055*(marbling-.5)*body;
     color=vec4(tone(c),1.);

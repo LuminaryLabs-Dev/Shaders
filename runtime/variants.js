@@ -40,7 +40,16 @@ export function variantFor(item,source,variant){
    source='vec3 vObject,vPosition,vNormal;\n'+source.replace(/void\s+mainImage\s*\(/,'void llMaterial(')+flat;break;
  case 'uv-relief':
    if(key!=='mesh'||item.renderMode==='mesh')throw Error('Invalid relief input');
-   source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n// LL_DISPLAY_ONLY\n'+meshUV;break;
+   // Use object-space lighting for the bronze and repeat narrow artworks around the circumference.
+   if(item.id===9 && source.includes('vec3 bronzeMaterial(')){
+     source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
+       'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}';
+     break;
+   }
+   const mapping=item.id===5?'vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);':item.id===28?'vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));':
+     item.id===24?'vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);':
+     item.id===47?'vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);':'vec2 st = vMaterialUV;';
+   source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n// LL_DISPLAY_ONLY\n'+meshUV.replace('vec2 st = vMaterialUV;',mapping);break;
  case 'paired':
    if(!source.includes('LL_MESH'))throw Error('Missing branch');
    source='#define LL_MESH '+(key==='mesh'?1:0)+'\n'+source;break;

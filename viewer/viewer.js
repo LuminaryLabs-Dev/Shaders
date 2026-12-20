@@ -739,7 +739,12 @@ function variantFor(item, source, variant) {
       break;
     case "uv-relief":
       if (key !== "mesh" || item.renderMode === "mesh") throw Error("Invalid relief input");
-      source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\n// LL_DISPLAY_ONLY\n" + meshUV;
+      if (item.id === 9 && source.includes("vec3 bronzeMaterial(")) {
+        source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}";
+        break;
+      }
+      const mapping = item.id === 5 ? "vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);" : item.id === 28 ? "vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));" : item.id === 24 ? "vec2 st=vec2(3.*vMaterialUV.x,vMaterialUV.y);" : item.id === 47 ? "vec2 st=vec2(3.*vMaterialUV.x+.75,2.*vMaterialUV.y+.12);" : "vec2 st = vMaterialUV;";
+      source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\n// LL_DISPLAY_ONLY\n" + meshUV.replace("vec2 st = vMaterialUV;", mapping);
       break;
     case "paired":
       if (!source.includes("LL_MESH")) throw Error("Missing branch");
@@ -885,7 +890,7 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   function update() {
     const item = active()?.item;
     const surface2 = field("surface").value;
-    const available = [1, 2, 6, 46].includes(item?.id);
+    const available = [1, 2, 5, 6, 9, 24, 28, 46, 47].includes(item?.id);
     field("format").querySelector("[value=three]").disabled = !available;
     if (!available && field("format").value === "three") field("format").value = "glsl";
     const projected = surface2 !== "screen";

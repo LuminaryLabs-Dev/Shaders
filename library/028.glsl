@@ -35,14 +35,14 @@ vec3 surfaceColor(vec3 p,vec3 n,vec3 v){
     vec3 obsidian=vec3(.009,.015,.04);
     vec3 ultramarine=vec3(.025,.065,.20);
     vec3 cyan=vec3(.055,.31,.43);
-    vec3 brass=vec3(.35,.17,.055);
+    vec3 brass=vec3(.45,.212,.056);
     vec3 base=mix(obsidian,ultramarine,smoothstep(.12,.86,band));
     base=mix(base,cyan,smoothstep(.55,.96,facet)*.42);
-    base=mix(base,brass,pow(sat(1.-band),8.)*.20);
+    base=mix(base,brass,pow(sat(1.-band),8.)*.32);
     float seam=1.-smoothstep(.008,.06,trap);
     float rim=pow(1.-sat(dot(n,v)),4.);
     vec3 c=studio(base,.74,.20,n,v);
-    c+=seam*vec3(.025,.34,.70)*.58;
+    c+=seam*vec3(.035,.39,.79)*(.68+.115*cos(radial*11.-uTime*.73));
     c+=rim*vec3(.09,.24,.62)*.78;
     return c;
 }
@@ -50,6 +50,6 @@ void mainImage(out vec4 color,in vec2 px){
     float a=uTime*.043;
     vec3 ro=vec3(3.25*cos(a),1.55+.08*sin(uTime*.08),3.25*sin(a));
     vec3 rd=camera(ro,vec3(0.,.02,0.),uvp(px),2.15);
-    vec3 bg=vec3(.0025,.005,.016)+sky(rd)*.085;
+    vec3 bg=vec3(.0025,.005,.016)+sky(rd)*.118;
     color=vec4(tone(traceScene(ro,rd,bg)),1.);
 }

@@ -26,16 +26,16 @@ float density(vec3 p){
     float veil=exp(-22.*veilDistance*veilDistance);
     float filaments=pow(.5+.5*cos(phase*2.08+6.9*n),5.);
     float envelope=smoothstep(0.,.105,h)*(1.-smoothstep(.89,1.,h));
-    return envelope*skirt*(4.65*shell*(.14+.86*ridges)+2.45*core+.65*smoothstep(.25,.68,n)+1.40*veil*filaments);
+    return envelope*skirt*(4.65*shell*(.14+.86*ridges)+2.45*core+.65*smoothstep(.25,.68,n)+1.94*veil*filaments*(.84+.16*ridge));
 }
 vec3 emission(vec3 p,float d){
     float h=sat((p.y+1.2)/2.4);
     float hot=sat(d*.39);
     vec3 blue=mix(vec3(.006,.024,.25),vec3(.12,.95,4.2),hot);
-    vec3 violet=mix(vec3(.16,.008,.39),vec3(1.55,.45,2.9),hot);
+    vec3 violet=mix(vec3(.16,.008,.39),vec3(1.94,.49,3.35),hot);
     vec3 amber=mix(vec3(1.38,.078,.010),vec3(5.8,2.15,.32),hot);
     vec3 cool=mix(blue,violet,smoothstep(.20,.53,h));
-    return mix(cool,amber,smoothstep(.49,.81,h));
+    return mix(cool,amber,smoothstep(.52,.83,h));
 }
 void mainImage(out vec4 color,in vec2 px){
     vec2 q=uvp(px);
@@ -45,6 +45,6 @@ void mainImage(out vec4 color,in vec2 px){
     vec3 ro=vec3(0,0,-3.0),rd=normalize(vec3(view,1.95));
     float halo=exp(-2.25*dot(view,view));
     vec3 bg=vec3(.0025,.0045,.014)+star(q*63.)*.12;
-    bg+=vec3(.008,.015,.048)*halo;
+    bg+=vec3(.016,.023,.075)*halo;
     color=vec4(tone(integrateVolume(ro,rd,bg)),1.);
 }
