@@ -12,7 +12,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec3 paper=vec3(.92,.86,.735),ink=vec3(.055,.065,.071),red=vec3(.79,.17,.105),blue=vec3(.055,.27,.48),ochre=vec3(.94,.64,.13),cream=vec3(.97,.92,.81);vec3 c=paper;
  float grain=h2(floor(pixel*.82))-.5;c+=vec3(grain*.024);
  float diskR=mix(.49,.32,portrait)*(1.+.022*(s2*.9393727+c2*.3428978));
- vec2 diskPos=mix(vec2(-.48,.19),vec2(-.18,.42),portrait)+vec2(.055*s,.032*(ct*.7960848-s*.6051864));
+ vec2 diskPos=mix(vec2(-.438,.19),vec2(-.18,.42),portrait)+vec2(.055*s,.032*(ct*.7960848-s*.6051864));
  float diskShadow=kbFill(kbCircle(p-diskPos-vec2(.022,-.027),diskR+.006),aa*2.5);c=mix(c,ink,.15*diskShadow);
  float disk=kbFill(kbCircle(p-diskPos,diskR),aa);c=mix(c,red,disk);
  // Cream registration seal: a quiet secondary focal point inside the vermilion disc.
@@ -30,11 +30,11 @@ void mainImage(out vec4 color,in vec2 pixel){
  float blueShadow=kbFill(kbRoundBox(bq-vec2(.018,-.024),blueSize+vec2(.004),.02),aa*2.5);c=mix(c,ink,.18*blueShadow);c=mix(c,blue,kbFill(blueD,aa));
  float blueInset=kbStroke(kbRoundBox(bq,blueSize-vec2(.025),.012),.004,aa);c=mix(c,cream,.42*blueInset);
  vec2 dotRegion=bq-vec2(blueSize.x*.43,-blueSize.y*.36);float dotRegionMask=kbFill(kbRoundBox(dotRegion,vec2(blueSize.x*.30,blueSize.y*.20),.012),aa);vec2 dotGrid=dotRegion*vec2(34.,27.);vec2 dotCell=fract(dotGrid)-.5;float dotRadius=.075+.035*(grain+.5);float halftone=1.-smoothstep(dotRadius,dotRadius+.035,length(dotCell));c=mix(c,cream,.36*dotRegionMask*halftone);
- vec2 markerLocal=vec2(blueSize.x*.46*(s*.4794255+ct*.8775826),-blueSize.y*.48);float markerRail=kbLine(bq,vec2(-blueSize.x*.58,-blueSize.y*.48),vec2(blueSize.x*.58,-blueSize.y*.48),.0025,aa);c=mix(c,cream,.36*markerRail);float marker=kbFill(kbCircle(bq-markerLocal,.014),aa);c=mix(c,ochre,marker);
+ vec2 markerLocal=vec2(blueSize.x*.46*(s*.4794255+ct*.8775826),-blueSize.y*.48);float markerRail=kbLine(bq,vec2(-blueSize.x*.58,-blueSize.y*.48),vec2(blueSize.x*.58,-blueSize.y*.48),.0025,aa);c=mix(c,cream,.54*markerRail);float marker=kbFill(kbCircle(bq-markerLocal,.014),aa);c=mix(c,ochre,marker);
  // Gold structural beam, with a fine etched lower edge.
  vec2 barPos=mix(vec2(-.22,-.55),vec2(-.035,-.56),portrait)+vec2(.035*(ct*(-.5048461)-s*.8632094),.028*(s*.3623578+ct*.9320391));vec2 barSize=mix(vec2(.57,.083),vec2(.39,.068),portrait);float barAngle=mix(-.43,-.24,portrait)+.105*(s*(-.666276)+ct*.7457052);vec2 b2=rot(-barAngle)*(p-barPos);float barD=kbRoundBox(b2,barSize,.009);
  float barShadow=kbFill(kbRoundBox(b2-vec2(.015,-.023),barSize+vec2(.005),.01),aa*2.3);c=mix(c,ink,.19*barShadow);c=mix(c,ochre,kbFill(barD,aa));
- float barEdge=kbStroke(b2.y+barSize.y*.62,.0035,aa)*kbFill(kbRoundBox(b2,barSize,.009),aa);c=mix(c,cream,.32*barEdge);float barEtch=kbLine(b2,vec2(-barSize.x*.72,-barSize.y*.48),vec2(barSize.x*.72,-barSize.y*.48),.0022,aa);c=mix(c,ink,.38*barEtch);
+ float barEdge=kbStroke(b2.y+barSize.y*.62,.0035,aa)*kbFill(kbRoundBox(b2,barSize,.009),aa);c=mix(c,cream,.32*barEdge);float barEtch=kbLine(b2,vec2(-barSize.x*.72,-barSize.y*.48),vec2(barSize.x*.72,-barSize.y*.48),.0022,aa);c=mix(c,ink,.55*barEtch);
  // A clipped engraving and orbiting accent preserve the original cutout-print signature.
  vec2 hatchP=rot(.63)*(p-diskPos);float hatchPhase=fract(hatchP.x*14.+hatchP.y*1.7+t/6.2831853);float hatchLine=1.-smoothstep(.085,.145,abs(hatchPhase-.5));float hatchClip=kbFill(length(hatchP-vec2(.10,-.11))-diskR*.46,aa);c=mix(c,ink,.82*hatchLine*hatchClip*disk);
  // A small triangle and diamond complete the primary-form vocabulary.

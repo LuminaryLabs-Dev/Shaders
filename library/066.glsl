@@ -57,14 +57,14 @@ void mainImage(out vec4 color,in vec2 pixel){
     float ink=1.-smoothstep(-.09-aa,.09+aa,field);
     float edge=exp(-abs(field)*28.);
     float vein=1.-smoothstep(.021,.071+aa,abs(sin(phase*4.25+.23*sin(spiralA-spiralB))));
-    float contour=1.-smoothstep(.014,.048+aa,abs(sin(ringA*1.9+.20*sin(ringB))));
+    float contour=1.-smoothstep(.014,.048+aa,abs(sin(ringA*2.0+.20*sin(ringB))));
     float micro=(1.-smoothstep(.031,.096+aa,abs(sin(phase*8.0+.25*sin(ringC+spiralA)))))*mix(.78,1.,quality);
     float hair=(1.-smoothstep(.012,.041+aa,abs(sin(phase*11.8+.18*sin(ringB+ringC)))))*mix(.38,1.,quality);
 
     // Paper grain remains fixed while pigment and current continue to move.
     float paperGrain=noise2(pixel*.29);
     float pigment=noise2(q*19.0+vec2(t*.002,-t*.0015));
-    vec3 paper=vec3(.949,.904,.821)+(paperGrain-.5)*.036;
+    vec3 paper=vec3(.949,.904,.821)+(paperGrain-.5)*.027;
     vec3 sumi=vec3(.006,.016,.026);
     vec3 indigo=vec3(.018,.059,.087);
     vec3 blueBlack=vec3(.010,.035,.049);
@@ -72,7 +72,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     inkTone=mix(inkTone,blueBlack,.10+.13*(1.-pigment));
     inkTone*=.92+.11*pigment;
     vec3 c=mix(paper,inkTone,ink);
-    c=mix(c,vec3(.15,.43,.42),vein*ink*.73);
+    c=mix(c,vec3(.15,.43,.42),vein*ink*.81);
     c=mix(c,vec3(.36,.61,.57),contour*ink*.32);
     c=mix(c,vec3(.45,.66,.61),micro*ink*.20);
     c=mix(c,vec3(.68,.50,.31),edge*.15);

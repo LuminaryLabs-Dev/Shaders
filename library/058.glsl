@@ -13,7 +13,7 @@ vec3 lamps(vec2 p){
  }
  // A broad warm streetlamp anchors the same rain-and-bokeh subject in both orientations.
  vec2 a=(p-vec2(.36,.11))/vec2(.23,.19);float d=length(a);
- c+=vec3(1.,.42,.09)*(.72*(1.-smoothstep(.57,1.25,d))+.12*exp(-d*d*.18));
+ c+=vec3(1.,.42,.09)*(.72*(1.-smoothstep(.57,1.25,d))+.15*exp(-d*d*.23));
  return c;
 }
 // An elliptical cap has height (1-r^2)^2; use its analytic slope for refraction.
@@ -38,7 +38,7 @@ void wetLens(vec2 p,float scale,float layer,inout vec2 offset,inout float mask,i
  mask=max(mask,body*.14+tail*.095);
  float highlight=pow(max(0.,dot(n,normalize(vec3(-.45,.62,.72)))),28.);
  float glancing=pow(sat(1.-n.z),3.);
- spec+=body*(.64*highlight+.045*glancing)*(1.-.60*layer)+tail*.055;
+ spec+=body*(.64*highlight+.079*glancing)*(1.-.60*layer)+tail*.076;
  edge+=present*boundary*(1.-smoothstep(aa*.7,aa*2.8,abs(d-1.)))*(.008+.085*sat(-e.y*.5+.5));
 }
 void mainImage(out vec4 color,in vec2 pixel){

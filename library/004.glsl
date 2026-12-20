@@ -19,7 +19,7 @@ float chromeStrip(vec3 r,vec3 axis,float center,float width){
 void mainImage(out vec4 color,in vec2 px){
     vec2 p=uvp(px);float t=uTime*.34;
     float h=chromeHeight(p,t);
-    vec2 slope=vec2(dFdx(h),dFdy(h))*(.5*min(uResolution.x,uResolution.y));
+    vec2 slope=vec2(chromeHeight(p+vec2(.002,0.),t)-chromeHeight(p-vec2(.002,0.),t),chromeHeight(p+vec2(0.,.002),t)-chromeHeight(p-vec2(0.,.002),t))/.004;
     vec3 n=normalize(vec3(-slope*(1.12-.105*smoothstep(.35,1.65,length(slope))),1.));
     vec3 v=normalize(vec3(-p*.082,1.));
     vec3 r=reflect(-v,n);
@@ -31,10 +31,10 @@ void mainImage(out vec4 color,in vec2 px){
     float broad=chromeStrip(r,normalize(vec3(.8,.18,-.35)),.14,.105+blur);
     float tall=chromeStrip(r,normalize(vec3(-.25,.82,.52)),-.12,.074+blur);
     float warm=chromeStrip(r,normalize(vec3(.08,.98,.12)),-.70,.105+blur);
-    float edge=chromeStrip(r,normalize(vec3(-.78,.22,.58)),.34,.038+blur*.65);
+    float edge=chromeStrip(r,normalize(vec3(-.78,.22,.58)),.34,.041+blur*.74);
     float low=chromeStrip(r,normalize(vec3(.48,-.64,.60)),-.20,.15+blur);
     float dark=chromeStrip(r,normalize(vec3(.05,-.10,-.99)),-.02,.17+blur);
-    env*=1.-.22*dark;
+    env*=1.-.18*dark;
     env+=vec3(1.45,1.52,1.60)*broad*smoothstep(-.25,.72,r.y);
     env+=vec3(.54,.82,1.12)*tall;
     env+=vec3(.64,.46,.33)*warm;

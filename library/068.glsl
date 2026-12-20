@@ -64,9 +64,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     vec3 reflected=reflect(-view,n);
     float warmStrip=pow(max(dot(reflected,normalize(vec3(-.72,.46,.52))),0.),17.);
     float coolStrip=pow(max(dot(reflected,normalize(vec3(.64,.16,.75))),0.),24.);
-    c+=vec3(.82,.43,.21)*warmStrip+vec3(.13,.37,.54)*coolStrip;
+    c+=vec3(.82,.43,.21)*warmStrip+vec3(.15,.41,.59)*coolStrip;
     c+=base*(.08+.085*max(n.z,0.));
-    c+=vec3(1.18,.76,.46)*peak9*.29;
+    c+=vec3(1.18,.76,.46)*peak9*.24;
     c+=vec3(.13,.21,.26)*pow(1.-max(0.,n.z),2.6);
     c+=vec3(.43,.24,.13)*peak5*.12;
     c+=vec3(.018,.027,.035)*(grain-.5);
@@ -90,6 +90,6 @@ void mainImage(out vec4 color,in vec2 pixel){
     float haloDelta=(r-.79)/.038;
     float halo=exp(-haloDelta*haloDelta);
     vec3 bg=vec3(.0055,.011,.02)+.024*exp(-r*r*1.12);
-    bg+=vec3(.019,.052,.072)*fringe+vec3(.075,.043,.022)*halo+vec3(.014,.028,.036)*radialFilament;
+    bg+=vec3(.019,.052,.072)*fringe+vec3(.085,.043,.022)*halo+vec3(.014,.028,.036)*radialFilament;
     color=vec4(mix(bg,tone(c),mask),1.);
 }

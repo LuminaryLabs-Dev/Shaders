@@ -15,7 +15,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float sun=exp(-dot(sunDelta,sunDelta)*3.15);
     float axisA=p.x-(sunPos.x+(sunPos.y-p.y)*.31);
     float cloud=noise2(p*vec2(1.5,2.0)+vec2(0.,t*.014));
-    float shaft=exp(-axisA*axisA*8.0)*smoothstep(-.48,.88,p.y)*(.62+.38*cloud);
+    float shaft=exp(-axisA*axisA*6.7)*smoothstep(-.48,.88,p.y)*(.62+.38*cloud);
     vec3 deep=vec3(.0035,.014,.021);
     vec3 forest=vec3(.010,.047,.040);
     vec3 c=mix(deep,forest,sat(.30+.30*(p.y+1.)+.08*(cloud-.5)));
@@ -57,10 +57,10 @@ void mainImage(out vec4 color,in vec2 pixel){
                 float core=exp(-r2*6.2);
                 float glint=(1.-smoothstep(0.,.10,r2))*hero;
                 float depth=mix(.72,.46,z/3.);
-                float bodyWeight=mix(.12,.035,z/3.);
+                float bodyWeight=mix(.145,.035,z/3.);
                 float coreWeight=mix(.36,.58,z/3.);
                 vec3 pollen=mix(vec3(1.08,.40,.075),vec3(1.18,.93,.58),sat(.22+.86*seed));
-                c+=pollen*life*depth*(body*bodyWeight+core*coreWeight+glint*.18);
+                c+=pollen*life*depth*(body*bodyWeight+core*coreWeight+glint*.24);
             }
         }
     }
