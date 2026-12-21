@@ -2,11 +2,11 @@
 vec3 llPattern(vec3 p,float t){
  vec3 f=llQuill(p*1.7000,t);
  vec3 q=p.zxy*1.2400+vec3(.3,.77,.32);
- vec3 g=llInlay(q*1.3,-.71*t);
+ vec3 g=llInlay(q*1.08+vec3(.06*f.y,0.,.04*f.x),-.71*t);
  return mix(f,g,.24+.57*f.y);
 }
 void mainImage(out vec4 color,in vec2 px){
- float t=uTime*0.5120;
+ float t=(uTime+.24*sin(.74*uTime))*0.82*0.5120;
 #if LL_MESH
  vec3 p=vObject,n=normalize(vNormal),pos=vPosition,v=normalize(vec3(0,0,3.5)-pos);
  float light=uLight;
@@ -18,9 +18,15 @@ void mainImage(out vec4 color,in vec2 px){
  p.xy=rot(.23*sin(t*.63))*p.xy;
 #endif
  vec3 f=llPattern(p,t);
- vec3 c=llFinish(p,pos,n,v,f,vec3(0.0400,0.0068,0.0292),vec3(0.6400,0.2048,0.3163),vec3(1.3600,0.7752,1.0846),0.7520,0.4550,0.5820,light,t);
+ f.y=mix(.5,f.y,0.79);
+ f.x=smoothstep(.07,.94,f.x);
+ vec3 c=llFinish(p,pos,n,v,f,vec3(0.0400,0.0068,0.0292),vec3(0.87,0.235,0.39),vec3(1.3600,0.7752,1.0846),0.7520,0.4550,0.5820,light,t);
 #if !LL_MESH
  c*=1.-.29*smoothstep(.35,1.9,length(uv));
 #endif
+ // Focus the traveling reflection on the raised borders.
+ float rim=smoothstep(.22,.94,f.z);
+ float sweep=pow(.5+.5*cos(4.2*p.x+2.6*p.y-1.6*t),4.);
+ c+=(vec3(1.,.54,.35)*rim*sweep)*(1.-clamp(c,0.,1.));
  color=vec4(c,1.);
 }
