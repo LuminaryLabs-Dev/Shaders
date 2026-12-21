@@ -45,15 +45,15 @@ void mainImage(out vec4 color,in vec2 pixel){
  float dotRadius=mix(.065,.455,1.-reliefTone);
  float aa=max(fwidth(cellDistance)*.72,.0022);
  float dots=1.-smoothstep(dotRadius-aa,dotRadius+aa,cellDistance);
- vec3 paper=vec3(.947,.888,.755),navy=vec3(.065,.105,.16),copper=vec3(.66,.235,.125);
+ vec3 paper=vec3(.947,.888,.755),navy=vec3(.042,.08,.158),copper=vec3(.66,.235,.125);
  float paperGrain=(noise2(pixel*.47)-.5)*.016;
- float paperEdge=1.-.035*smoothstep(.76,1.05,length((2.*pixel-uResolution)/uResolution));
+ float paperEdge=1.-.067*smoothstep(.76,1.05,length((2.*pixel-uResolution)/uResolution));
  vec3 result=paper*paperEdge+paperGrain;
  result=mix(result,navy,dots*edge);
  float contours=1.-smoothstep(.024,.088,abs(fract(maria*10.5)-.5));
  float craterRims=smoothstep(.24,.82,crater.w);
  float terminatorEtch=exp(-(ndl*ndl)/.005625);
- float copperLine=max(contours*.30,craterRims*.72);
+ float copperLine=max(contours*.43,craterRims*.72);
  copperLine=max(copperLine,terminatorEtch*.20)*edge*smoothstep(-.22,.48,ndl);
  result=mix(result,copper,copperLine*.78);
  float limbDelta=(r-.779)/.0042;float limb=exp(-limbDelta*limbDelta);

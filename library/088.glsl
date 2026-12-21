@@ -36,7 +36,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float haze=exp(-abs(p.x+.02)*4.8)*exp(-abs(p.y)*.78);
     float vertical=clamp(p.y*.5+.5,0.,1.);
     vec3 c=mix(vec3(.0012,.003,.011),vec3(.0035,.008,.024),vertical);
-    c+=vec3(.004,.010,.030)*cloud;
+    c+=vec3(.006,.016,.045)*cloud;
     c+=vec3(.009,.023,.082)*haze*(.22+.78*cloud);
 
     float d=abs(p.x-arcPath(p.y,t,3.));
@@ -47,9 +47,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     float halo=1./(1.+d*22.+d*d*600.);
     float sheath=exp(-d*70.);
     float core=exp(-d*315.);
-    c+=vec3(.018,.052,.29)*corona*envelope*surge;
+    c+=vec3(.021,.075,.38)*corona*envelope*surge;
     c+=vec3(.055,.20,.86)*halo*envelope*surge;
-    c+=vec3(.34,.30,1.28)*sheath*envelope*surge;
+    c+=vec3(.49,.54,1.18)*sheath*envelope*surge;
     c+=vec3(1.72,1.82,2.08)*core*envelope*surge;
 
     for(int i=0;i<5;i++){

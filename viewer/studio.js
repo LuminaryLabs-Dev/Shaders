@@ -50,7 +50,7 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
  function update(){
   const item=active()?.item;
   const surface=field('surface').value;
-  const available=[1,2,4,5,6,8,9,10,21,24,28,34,46,47,49,52,53,55,58,63,66,67,68,75,85].includes(item?.id);
+  const available=[1,2,4,5,6,8,9,10,21,24,28,34,46,47,49,52,53,55,58,63,66,67,68,69,70,75,76,85,88,96].includes(item?.id);
   field('format').querySelector('[value=three]').disabled=!available;
   if(!available&&field('format').value==='three')field('format').value='glsl';
   const projected=surface!=='screen';
