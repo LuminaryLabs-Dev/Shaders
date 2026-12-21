@@ -905,7 +905,7 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
   function update() {
     const item = active()?.item;
     const surface2 = field("surface").value;
-    const available = [1, 2, 4, 5, 6, 8, 9, 10, 11, 21, 22, 24, 28, 32, 34, 46, 47, 49, 51, 52, 53, 55, 58, 60, 63, 66, 67, 68, 69, 70, 75, 76, 85, 88, 96, 922, 937, 941, 942, 943, 944, 968, 981, 999].includes(item?.id);
+    const available = [1, 2, 4, 5, 6, 8, 9, 10, 11, 21, 22, 24, 28, 32, 34, 46, 47, 49, 51, 52, 53, 55, 58, 60, 63, 66, 67, 68, 69, 70, 75, 76, 85, 88, 96, 922, 937, 941, 942, 943, 944, 945, 968, 981, 999].includes(item?.id);
     field("format").querySelector("[value=three]").disabled = !available;
     if (!available && field("format").value === "three") field("format").value = "glsl";
     const projected = surface2 !== "screen";
