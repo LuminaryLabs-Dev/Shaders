@@ -62,13 +62,13 @@ vec3 surfaceColor(vec3 p,vec3 n,vec3 v){
     float micro=.5+.5*sin(41.*p.x+4.*sin(17.*p.y))*cos(37.*p.y+3.*sin(13.*p.z));
 
     vec3 base=mix(vec3(.075,.027,.012),vec3(.43,.225,.082),.20+.43*veins+.10*grain);
-    base=mix(base,vec3(.025,.145,.145),patina*.76);
+    base=mix(base,vec3(.022,.187,.173),patina*.83);
     base=mix(base,vec3(.19,.092,.036),rib*.72);
     base=mix(base,vec3(.49,.255,.083),pier*.32);
     base=mix(base,vec3(.085,.041,.021),floorMask*.86);
     base=mix(base,vec3(.84,.54,.20),trim);
 
-    float rough=mix(.42,.18,trim)*mix(.92,1.04,micro);
+    float rough=mix(.45,.245,trim)*mix(.92,1.04,micro);
     rough=mix(rough,.55,patina*.72);
     float metal=mix(.62,.86,trim);
     metal=mix(metal,.16,patina*.8);
@@ -80,7 +80,7 @@ vec3 surfaceColor(vec3 p,vec3 n,vec3 v){
     vec3 inward=normalize(vec3(-p.x,-p.y+.12,.4));
     vec3 lamp=normalize(vec3(-p.x*.42,-p.y*.28,2.25*cos(p.z*GC_K/3.+phase)));
     vec3 lit=brdf(base,metal,rough,n,v,lamp,vec3(13.5,7.4,2.65)*pulse);
-    lit+=brdf(base,metal,rough,n,v,normalize(vec3(.2,1.,-.5)),vec3(.65,2.65,4.7));
+    lit+=brdf(base,metal,rough,n,v,normalize(vec3(.2,1.,-.5)),vec3(.83,3.18,5.32));
     lit+=brdf(base,metal,rough,n,v,normalize(vec3(-.3,-.7,-.6)),vec3(1.8,.7,.25));
     lit+=base*(.065+.12*sat(dot(n,inward)));
     lit+=vec3(.035,.16,.16)*patina*.18;

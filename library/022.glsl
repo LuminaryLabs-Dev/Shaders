@@ -22,22 +22,22 @@ float density(vec3 p){
     vec3 w=p+vec3(uTime*.045,0.,uTime*.015);
     float n=fb3(w*2.8+vec3(2.,5.,1.));
     float fine=noise3(w*13.);
-    float edge=body+(n-.46)*.95+(fine-.5)*.13;
+    float edge=body+(n-.46)*.95+(fine-.5)*.195;
     return 5.8*smoothstep(-.03,.34,edge);
 }
 float thFlash(){
     float phase=mod(uTime+.75,8.6);
-    float a=(phase-2.7)/.16;float first=exp(-a*a);
+    float a=(phase-2.7)/.285;float first=exp(-a*a);
     float b=(phase-3.03)/.24;float echo=.36*exp(-b*b);
-    return min(1.,first+echo);
+    return min(1.,.78*first+echo);
 }
 vec3 emission(vec3 p,float d){
     vec3 l=normalize(vec3(-.65,.78,-.42));
-    float optical=thCoarse(p+l*.50)*.83+d*.16;
+    float optical=thCoarse(p+l*.50)*.72+d*.19;
     float sun=exp(-optical);
     float fill=exp(-d*.36);
     float pulse=thFlash()*exp(-dot(p-vec3(.25,.0,-.18),p-vec3(.25,.0,-.18))*3.2);
-    return vec3(.009,.015,.035)+vec3(.045,.085,.16)*fill+vec3(.48,.61,.88)*sun*mix(.37,1.,smoothstep(-.85,.9,p.y))+vec3(.55,.78,1.55)*pulse;
+    return vec3(.009,.015,.035)+vec3(.053,.107,.204)*fill+vec3(.48,.61,.88)*sun*mix(.37,1.,smoothstep(-.85,.9,p.y))+vec3(.55,.78,1.55)*pulse;
 }
 vec3 thIntegrate(vec3 ro,vec3 rd,vec3 bg){
     // All nonzero density is within this depth slab; forward camera only.

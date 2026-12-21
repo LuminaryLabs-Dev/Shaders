@@ -79,15 +79,15 @@ void mainImage(out vec4 color,in vec2 pixel){
     vec3 lightDir=normalize(vec3(-.48+.055*sin(uTime*.12),.70+.035*cos(uTime*.10),.96));
     vec3 viewDir=vec3(0.,0.,1.);
     vec3 halfDir=normalize(lightDir+viewDir);
-    vec3 normal=normalize(vec3(-dFdx(height)*9.5,-dFdy(height)*9.5,.80));
+    vec3 normal=normalize(vec3(-vec2(dFdx(height),dFdy(height))*clamp(.016*min(uResolution.x,uResolution.y),4.,22.),.80));
     float ndl=max(dot(normal,lightDir),0.);
     float diffuse=.39+.61*ndl;
     float specWide=pow(max(dot(normal,halfDir),0.),22.);
     float specTight=pow(max(dot(normal,halfDir),0.),104.);
     float fres=.04+.21*pow(1.-max(normal.z,0.),5.);
     float meniscus=1.-smoothstep(.002,.029,min(min(abs(dPetal),abs(dInner)),min(abs(dCorner),abs(dSide))));
-    float glaze=.5+.5*cos(5.3*r-2.4*a+uTime*.16);
-    float iridescence=.5+.5*cos(17.*r+2.2*a-uTime*.055);
+    float glaze=.5+.5*cos(5.3*r-2.*a+uTime*.16);
+    float iridescence=.5+.5*cos(17.*r+2.*a-uTime*.055);
     enamel*=diffuse*(.985+.07*grain)*tileTone;
     enamel+=vec3(.20,.27,.30)*specWide*.29+vec3(.80,.86,.84)*specTight*.26;
     enamel+=enamel*fres*.31;
@@ -107,7 +107,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float metalBroad=pow(metalReflected,18.);
     vec3 gold=mix(vec3(.105,.031,.006),vec3(.86,.49,.13),metalDiffuse);
     gold+=vec3(.22,.12,.035)*metalBroad*.28+vec3(1.,.80,.49)*metalSpec*.72;
-    gold=mix(gold,vec3(1.,.94,.75),core*.72+edge*.34);
+    gold=mix(gold,vec3(1.,.94,.75),core*.60+edge*.27);
     vec3 c=enamel*(1.-shadow*.58);
     c=mix(c,gold,wire);
     c+=vec3(.052,.020,.005)*shadow*(1.-wire);

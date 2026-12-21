@@ -42,7 +42,7 @@ void mainImage(out vec4 color,in vec2 px){
     float phase=a-orbit;
     vec2 flow=vec2(cos(phase),sin(phase));
     float logR=log(max(dr,inner)/inner);
-    vec2 diskUV=vec2(a*2.1-orbit*.12,logR*5.0+orbit*.03);
+    vec2 diskUV=vec2(2.1*cos(a-orbit*.057)+logR*2.4,2.1*sin(a-orbit*.057)+logR*4.4);
     vec2 warp=vec2(
         noise2(diskUV*1.7+vec2(t*.022,-t*.011)),
         noise2(diskUV*2.1+vec2(-t*.015,t*.018))
@@ -52,7 +52,7 @@ void mainImage(out vec4 color,in vec2 px){
     if(uQuality>.5)field=.72*field+.28*noise2(diskUV*7.1+warp*3.1+vec2(t*.06,-t*.035));
     float filamentPhase=78.*dr+5.2*field+2.2*sin(phase+warp.x*1.8);
     float filaments=.5+.5*sin(filamentPhase);
-    float spiral=.5+.5*sin(13.*logR-2.05*a+4.2*field+2.0*warp.y);
+    float spiral=.5+.5*sin(13.*logR-2.*a+4.2*field+2.0*warp.y);
     float tex=.18+.38*field+.20*filaments+.16*spiral+.12*eddies;
 
     float edgeTerm=1.-sqrt(inner/max(dr,inner));
@@ -82,14 +82,14 @@ void mainImage(out vec4 color,in vec2 px){
     float theta=atan(p.y,p.x+1e-6);
     float arcR=.348+.102*max(0.,p.y/max(r,.001));
     float arc=exp(-glSq((r-arcR)/.027))*smoothstep(-.022,.105,p.y);
-    float arcTexture=.60+.40*field;
+    float arcTexture=.50+.42*field+.15*filaments;
     float arcBeaming=.62+.55*max(0.,p.x/max(r,.001));
     c+=arc*vec3(2.20,.64,.12)*arcTexture*arcBeaming;
 
     // Bright critical curve, compact photon ring and a restrained warm halo.
     float ringSide=.62+.38*smoothstep(-.9,.85,p.x/max(r,.001));
     float photon=exp(-glSq((r-.327)/max(.0048,aa*.82)));
-    float photonCore=exp(-glSq((r-.334)/max(.0035,aa*.58)));
+    float photonCore=exp(-glSq((r-.334)/max(.0043,aa*.78)));
     float halo=exp(-glSq((r-.353)/max(.010,aa*2.5)));
     c+=photon*vec3(1.95,.72,.20)*ringSide*(1.-.97*nearSide*ann);
     c+=photonCore*vec3(1.18,.78,.42)*(.55+.45*ringSide);

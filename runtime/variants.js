@@ -63,7 +63,10 @@ void mainImage(out vec4 color,in vec2 px){
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}';
      break;
    }
-   const mapping=item.id===21?'vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));':
+   // Chart and illustration studies meet continuously around the back and at both poles.
+   const mapping=[11,22,32,51,60].includes(item.id)?
+     'vec2 llAngle=(vMaterialUV-.5)*vec2(6.283185307,3.141592654);vec2 st=.5+.485*vec2(sin(llAngle.x)*cos(llAngle.y),sin(llAngle.y))*min(uResolution.x,uResolution.y)/uResolution;':
+     item.id===21?'vec2 st=vec2(.5+.32*sin(12.5663706*vMaterialUV.x),.5+.68*(vMaterialUV.y-.5));':
      [55,58,63,66,67,68,69,70,75,76,85,88,96].includes(item.id)?'vec2 st=.5+vec2(.335*sin(6.2831853*vMaterialUV.x),.605*(vMaterialUV.y-.5))*min(uResolution.x,uResolution.y)/uResolution;':
      [4,34,49,52,53].includes(item.id)?'vec2 st=vec2(.5-.499*cos(6.2831853*vMaterialUV.x),vMaterialUV.y);':
      item.id===5?'vec2 st=vec2(.5+.45*sin(6.2831853*vMaterialUV.x),vMaterialUV.y);':item.id===28?'vec2 st=vec2(.5+.30*cos(12.5663706*vMaterialUV.x),.5+.72*(vMaterialUV.y-.5));':
