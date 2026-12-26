@@ -89,9 +89,9 @@ void mainImage(out vec4 color, in vec2 pixel){
     float mineralVein = pow(max(0.0, cos(ridgePhase * 1.30)), 18.0) * exp(-orbit * 1.7);
     basalt += vec3(0.20, 0.075, 0.022) * mineralVein * 0.22;
 
-    float goldRim = exp(-pow((logD - log2(0.00014)) * 1.12, 2.0));
-    float foam = exp(-pow((logD - log2(0.000042)) * 1.75, 2.0));
-    float shelf = exp(-pow((logD - log2(0.00062)) * 0.82, 2.0));
+    float goldRim = exp(-llSquare((logD - log2(0.00014)) * 1.12));
+    float foam = exp(-llSquare((logD - log2(0.000042)) * 1.75));
+    float shelf = exp(-llSquare((logD - log2(0.00062)) * 0.82));
     float foamBreakup = mix(0.52, 1.0, fb(p * 13.0 + vec2(t * 0.010, -t * 0.006)));
     float glint = pow(max(0.0, dot(shoreNormal, normalize(vec2(-0.72, 0.69)))), 5.0);
     float landMask = 1.0 - smoothstep(log2(0.000025), log2(0.000095), logD);

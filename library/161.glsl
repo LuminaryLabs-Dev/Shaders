@@ -109,8 +109,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=inside*innerRing*ice*(0.055+0.045*q);
     c+=centerStar*mix(cyan,copper,0.5+0.5*sin(phase))*0.34;
 
-    float outerRim=exp(-pow((r-R)/0.0025,2.0));
-    float innerLip=exp(-pow((r-(R-0.022))/0.004,2.0));
+    float outerRim=exp(-llSquare((r-R)/0.0025));
+    float innerLip=exp(-llSquare((r-(R-0.022))/0.004));
     float lowerBevel=exp(-abs(r-(R-0.012))*142.0);
     float outerHalo=exp(-abs(r-(R+0.012))*26.0);
     float glint=pow(max(0.0,cos(a*2.15+0.52-phase*0.055)),38.0)+0.58*pow(max(0.0,cos(a*4.6-1.08+phase*0.032)),26.0);
@@ -134,8 +134,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     // A soft resonant wave leaves the glass edge and fades into the dark field.
     float outside=smoothstep(R+0.002,R+0.018,r);
     float waveDistance=max(0.0,r-R);
-    float waveA=exp(-pow(sin(waveDistance*76.0-phase*0.68)*4.5,2.0))*exp(-waveDistance*7.0);
-    float waveB=exp(-pow(sin(waveDistance*43.0-phase*0.37+0.8)*3.8,2.0))*exp(-waveDistance*4.5);
+    float waveA=exp(-llSquare(sin(waveDistance*76.0-phase*0.68)*4.5))*exp(-waveDistance*7.0);
+    float waveB=exp(-llSquare(sin(waveDistance*43.0-phase*0.37+0.8)*3.8))*exp(-waveDistance*4.5);
     c+=outside*(waveA*0.050+waveB*0.022)*vec3(0.18,0.58,1.0)*(0.35+0.65*strike);
 
     // Fine calibration marks make the circular resonator read as an instrument.
@@ -146,7 +146,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float majorTick=1.0-step(0.5,mod(sector,4.0));
     float tickLength=mix(0.008,0.021,majorTick);
     float tickRadius=R+0.026+tickLength*0.5;
-    float tick=exp(-pow((r-tickRadius)/0.0024,2.0))*(1.0-smoothstep(0.0018,0.0042,angularOffset));
+    float tick=exp(-llSquare((r-tickRadius)/0.0024))*(1.0-smoothstep(0.0018,0.0042,angularOffset));
     float track=exp(-abs(r-(R+0.032))*170.0)+0.42*exp(-abs(r-(R+0.069))*92.0);
     c+=tick*vec3(0.20,0.34,0.48);
     c+=track*vec3(0.020,0.052,0.084);
@@ -163,7 +163,7 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     // A slow radial pulse travels through the glass without resetting at a beat boundary.
     float pulseRadius=0.34+0.25*(0.5+0.5*sin(phase*0.5-0.7));
-    float pulseRing=exp(-pow((r-pulseRadius)/0.013,2.0));
+    float pulseRing=exp(-llSquare((r-pulseRadius)/0.013));
     c+=inside*pulseRing*mix(ice,cyan,0.35)*(0.060+0.105*strike);
 
     color=vec4(tone(c),1.0);

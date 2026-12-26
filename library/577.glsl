@@ -9,5 +9,5 @@ void mainImage(out vec4 color,in vec2 pixel){
  float arrival=.58+.42*smoothstep(-.12,.20,.48+.50*sin(t)-r);deposit*=arrival;deposit*=.78+.40*grain;
  vec3 c=vec3(.89,.83,.72)*(.87+.12*n+.05*grain);c=mix(c,vec3(.24,.085,.035),sat(deposit));
  c=mix(c,vec3(.37,.25,.15),.2*exp(-abs(r-.13)*36.));
- float dust=step(.92,h2(floor(p*210.)))*exp(-pow((r-edge)/.11,2.));c=mix(c,vec3(.39,.19,.09),dust*.55);c*=1.-.13*smoothstep(.75,1.85,length(p));color=vec4(clamp(c,0.,1.),1.);
+ float dust=step(.92,h2(floor(p*210.)))*exp(-llSquare((r-edge)/.11));c=mix(c,vec3(.39,.19,.09),dust*.55);c*=1.-.13*smoothstep(.75,1.85,length(p));color=vec4(clamp(c,0.,1.),1.);
 }

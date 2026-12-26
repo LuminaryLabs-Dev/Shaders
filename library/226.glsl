@@ -2,7 +2,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec2 p=uvp(pixel); float t=uTime*.45, aa=2./min(uResolution.x,uResolution.y);
  vec2 q=p*1.10; float r=length(q),a=atan(q.y,q.x+1e-6);
  float rim=1.-smoothstep(.83-aa,.83+aa,r);
- float ridge=.14+.22*exp(-pow((q.x+.18)*3.,2.))+.09*sin(q.x*8.)+.035*sin(q.x*19.);
+ float ridge=.14+.22*exp(-llSquare((q.x+.18)*3.))+.09*sin(q.x*8.)+.035*sin(q.x*19.);
  float ridge2=-.11+.14*sin(q.x*4.+1.)+.065*cos(q.x*12.);
  float pine=0.;
  for(int i=0;i<13;i++){float k=float(i);float x=(k-6.)*.123;float h=.17+.16*h2(vec2(k,4.));float y=q.y-ridge2+.02;float w=.052*(1.-sat(y/h));float tree=(1.-smoothstep(w-aa,w+aa,abs(q.x-x)))*step(0.,y)*step(y,h);pine=max(pine,tree);}

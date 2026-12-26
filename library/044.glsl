@@ -18,11 +18,11 @@ vec3 microWorld(vec2 p,float t){
         if(d<f1){f2=f1;f1=d;}else if(d<f2){f2=d;}
     }
     float membrane=1.-smoothstep(.012,.086,f2-f1);
-    float nucleus=exp(-pow(f1*7.8,2.));
-    float organelle=exp(-pow((f1-.225)*18.,2.));
+    float nucleus=exp(-llSquare(f1*7.8));
+    float organelle=exp(-llSquare((f1-.225)*18.));
     float grain=fbTier(q*4.2+vec2(t*.035,-t*.024));
     float focus=exp(-r*r*2.7);
-    float lensRim=exp(-pow((r-.52)*13.,2.));
+    float lensRim=exp(-llSquare((r-.52)*13.));
     vec3 deep=vec3(.003,.009,.024);
     vec3 cell=mix(vec3(.014,.075,.12),vec3(.028,.28,.30),grain);
     vec3 c=mix(deep,cell,.46+.23*organelle);

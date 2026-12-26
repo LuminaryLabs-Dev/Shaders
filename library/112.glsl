@@ -123,14 +123,14 @@ void mainImage(out vec4 color,in vec2 pixel){
         float coreIndex=floor((.625-p.y)/.355);
         float coreY=.625-coreIndex*.355+.020*sin(phase*1.3+coreIndex*1.7+cycle)+.005*sin(coreIndex*2.3+phase*.7);
         float coreKy=p.y-coreY;
-        float coreInfluence=exp(-pow(coreKy/.052,2.));
+        float coreInfluence=exp(-llSquare(coreKy/.052));
         float coreRadius=radius*(1.+.62*coreInfluence);
         float coreMask=ledgerLine(abs(qx),coreRadius,aa)*ropeRange;
         float coreSide=clamp(qx/coreRadius,-1.,1.);
         float coreDepth=sqrt(max(0.,1.-coreSide*coreSide));
         float coreLight=.48+.37*coreDepth+.12*max(0.,-coreSide);
-        float coreRidge=exp(-pow((abs(coreKy)-.026)/.007,2.));
-        float coreGroove=exp(-pow(coreKy/.007,2.));
+        float coreRidge=exp(-llSquare((abs(coreKy)-.026)/.007));
+        float coreGroove=exp(-llSquare(coreKy/.007));
         vec3 coreColor=yarn*(coreLight+.10*coreRidge-.08*coreGroove);
         coreColor+=vec3(.11,.072,.030)*pow(max(0.,1.-abs(coreSide+.3)),12.);
         c=mix(c,coreColor,coreMask);

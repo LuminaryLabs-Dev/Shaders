@@ -82,15 +82,15 @@ void mrTri(vec2 p,vec3 a,vec3 b,vec3 c,vec3 angles,vec3 widths,bool edgeAtB,inou
     vec3 gold=tone(studio(vec3(.92,.52,.18),.58,.17,n,vdir)*1.70);
     gold=mix(gold,vec3(1.0,.72,.36),.52)+vec3(.15,.075,.022);
     shaded=mix(shaded,gold,rail*.99);
-    float innerInlay=exp(-pow((edgeDist-.027)/.0045,2.));
+    float innerInlay=exp(-llSquare((edgeDist-.027)/.0045));
     shaded=mix(shaded,vec3(.30,.83,.79),innerInlay*.42);
-    float spine=exp(-pow(s/.007,2.));
+    float spine=exp(-llSquare(s/.007));
     shaded=mix(shaded,vec3(.34,.86,.82),spine*.30);
     // A single seam-compatible filament crosses the ribbon as its local
     // transverse direction turns through the half-twist.
     float twistPath=s-.112*cos(.5*t);
-    float filamentGlow=exp(-pow(twistPath/.026,2.));
-    float filament=exp(-pow(twistPath/.0085,2.));
+    float filamentGlow=exp(-llSquare(twistPath/.026));
+    float filament=exp(-llSquare(twistPath/.0085));
     shaded+=filamentGlow*vec3(.018,.060,.078);
     shaded=mix(shaded,vec3(.76,.91,.94),filament*.68);
     // The Mobius boundary is one 4pi loop: the two transverse edges
@@ -99,10 +99,10 @@ void mrTri(vec2 p,vec3 a,vec3 b,vec3 c,vec3 angles,vec3 widths,bool edgeAtB,inou
     float boundaryCoord=t+(s<0.?2.*PI:0.);
     float da=abs(boundaryCoord-boundaryPhase);
     da=min(da,4.*PI-da);
-    float across=exp(-pow((abs(s)-.18)/.021,2.));
-    float marker=exp(-pow(da/.092,2.))*across;
-    float tail=exp(-pow((da-.17)/.145,2.))*across;
-    float halo=exp(-pow(da/.31,2.))*across;
+    float across=exp(-llSquare((abs(s)-.18)/.021));
+    float marker=exp(-llSquare(da/.092))*across;
+    float tail=exp(-llSquare((da-.17)/.145))*across;
+    float halo=exp(-llSquare(da/.31))*across;
     shaded+=halo*vec3(.060,.036,.014);
     shaded+=marker*vec3(1.05,.72,.38)+tail*vec3(.19,.115,.045);
     col=mix(col,shaded,coverage);
@@ -112,7 +112,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float radius=length(p);
     float vignette=1.-.27*smoothstep(.32,1.50,radius);
     vec3 c=vec3(.020,.031,.049)+vec3(.070,.105,.132)*exp(-radius*radius*1.55);
-    c+=exp(-pow((radius-.60)/.36,2.))*vec3(.014,.034,.043);
+    c+=exp(-llSquare((radius-.60)/.36))*vec3(.014,.034,.043);
     c+=exp(-dot(p*vec2(.92,1.08),p*vec2(.92,1.08))*2.8)*vec3(.006,.016,.022);
     vec2 shadowP=(p-vec2(.015,-.72))*vec2(1.55,7.2);
     c*=1.-.30*exp(-dot(shadowP,shadowP));

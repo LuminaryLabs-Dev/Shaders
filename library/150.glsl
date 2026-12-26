@@ -35,7 +35,7 @@ void tgCable(vec2 p,vec3 a,vec3 b,float radius,float seed,inout vec3 color,inout
         float halo=exp(-d*d/max(r*r*20.,.000001));
         float pulse=pow(.5+.5*cos(worldH*6.28318-uTime*1.25+seed),12.);
         float pulsePos=fract(uTime*.12+seed*.19);
-        float pulseDot=exp(-pow((worldH-pulsePos)*18.,2.));
+        float pulseDot=exp(-llSquare((worldH-pulsePos)*18.));
         color+=vec3(.003,.024,.033)*halo*(.55+.85*pulseDot);
         if(cover>0.){
             vec3 n=tgCylinderNormal(offset,normalize(v),r);
@@ -117,11 +117,11 @@ void mainImage(out vec4 fragColor,in vec2 pixel){
     float gy=1.-smoothstep(.0,.018,min(gridF.y,1.-gridF.y));
     float grid=max(gx,gy)*floorMask;
     color+=vec3(.003,.009,.012)*grid*.22;
-    float horizon=exp(-pow((p.y+.48)*11.,2.));
+    float horizon=exp(-llSquare((p.y+.48)*11.));
     color+=vec3(.002,.006,.008)*horizon*.34;
     float radius=length(p*vec2(.92,1.02));
-    float reticle=exp(-pow((radius-.94)*46.,2.));
-    float reticleFine=exp(-pow((radius-1.015)*90.,2.));
+    float reticle=exp(-llSquare((radius-.94)*46.));
+    float reticleFine=exp(-llSquare((radius-1.015)*90.));
     color+=vec3(.002,.008,.010)*(reticle*.36+reticleFine*.18);
     float sweepLight=.5+.5*sin(uTime*.42+p.x*2.4);
     color+=vec3(.0010,.0030,.0042)*sweepLight*exp(-dot(back*vec2(1.0,.65),back*vec2(1.0,.65))*1.8);

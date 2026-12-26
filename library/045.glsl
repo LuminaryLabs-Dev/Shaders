@@ -10,7 +10,7 @@ vec4 seasonWeights(float y){
 }
 vec3 seasonal(vec4 w,vec3 spring,vec3 summer,vec3 autumn,vec3 winter){return spring*w.x+summer*w.y+autumn*w.z+winter*w.w;}
 float stroke(vec2 p,vec2 a,vec2 b,float r,float aa){return 1.-smoothstep(r-aa,r+aa,seg(p,a,b));}
-float ridgeFar(float x){return -.105+.145*exp(-pow((x+.56)*2.7,2.))+.115*exp(-pow((x-.42)*3.0,2.))+.035*sin(x*8.0+.7);}
+float ridgeFar(float x){return -.105+.145*exp(-llSquare((x+.56)*2.7))+.115*exp(-llSquare((x-.42)*3.0))+.035*sin(x*8.0+.7);}
 float ridgeMid(float x){return -.235+.052*sin(x*3.1-1.1)+.025*sin(x*7.3+.4);}
 float ridgeFront(float x){return -.485+.055*sin(x*3.0-1.15)+.022*sin(x*8.0+.65);}
 void mainImage(out vec4 color,in vec2 px){

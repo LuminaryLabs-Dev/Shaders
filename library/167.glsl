@@ -79,7 +79,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=mix(cool,warm,step(0.0,signedVorticity))*vorticityGlow*.032;
     // Sparse, low-energy tracer beads drift downstream; they never form a competing grid.
     float beadPhase=fract(p.x*7.0-t*.42+psi*.16);
-    float bead=exp(-pow(beadPhase-.5,2.0)*260.0)*wake;
+    float bead=exp(-llSquare(beadPhase-.5)*260.0)*wake;
     c+=vec3(.20,.56,.72)*bead*.055;
     // The obstacle's pressure wake and surface edge connect the cylinder to the first shed pair.
     vec2 body=p-vec2(-.73,0.0);

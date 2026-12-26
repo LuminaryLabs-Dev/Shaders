@@ -24,7 +24,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec3 low=vec3(.385,.155,.245),mid=vec3(.245,.135,.305),high=vec3(.024,.038,.102);
  float skyHeight=smoothstep(-.96,.12,p.y);
  vec3 c=mix(low,mid,skyHeight);c=mix(c,high,smoothstep(-.02,.93,p.y));
- float horizonGlow=exp(-pow((p.y+.48)/.34,2.))*exp(-pow(p.x*.32,2.));
+ float horizonGlow=exp(-llSquare((p.y+.48)/.34))*exp(-llSquare(p.x*.32));
  c+=horizonGlow*vec3(.245,.092,.048);
  // Domain-warped multi-scale cloud field: broad billows drift east while their edges shear in the wind.
  vec2 cloudP=vec2(p.x*1.15+t*.010,p.y*2.55+.18*sin(p.x*1.3+t*.012));
@@ -46,8 +46,8 @@ void mainImage(out vec4 color,in vec2 pixel){
  float cirrus=smoothstep(.58,.78,highField+.10*sin(p.y*18.+p.x*2.2+t*.018))*smoothstep(.05,.78,p.y);
  c=mix(c,vec3(.22,.225,.385),cirrus*.16);
  float hazeBreak=.84+.16*sin(p.x*3.0+t*.012+p.y*2.1);
- float hazeA=exp(-pow((p.y+.405+.035*sin(p.x*1.25+t*.014))/.12,2.))*hazeBreak;
- float hazeB=exp(-pow((p.y+.59+.020*sin(p.x*1.8-t*.010))/.075,2.));
+ float hazeA=exp(-llSquare((p.y+.405+.035*sin(p.x*1.25+t*.014))/.12))*hazeBreak;
+ float hazeB=exp(-llSquare((p.y+.59+.020*sin(p.x*1.8-t*.010))/.075));
  c=mix(c,vec3(.72,.39,.43),hazeA*.30);c=mix(c,vec3(.49,.29,.38),hazeB*.19);
  float farRidge=ridge(p.x*.90,.25),midRidge=ridge(p.x*1.03,1.15)-.085,nearRidge=ridge(p.x*1.15,2.20)-.155;
  c=mix(c,vec3(.155,.125,.215),1.-smoothstep(-aa,aa,p.y-farRidge));

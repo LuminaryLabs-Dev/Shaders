@@ -1,5 +1,5 @@
 // A two-mirror corner returns parallel rays toward their source.
-float rayGlow(vec2 p,vec2 a,vec2 b,float w){return exp(-pow(seg(p,a,b)/w,2.));}
+float rayGlow(vec2 p,vec2 a,vec2 b,float w){return exp(-llSquare(seg(p,a,b)/w));}
 void mainImage(out vec4 color,in vec2 pixel){
  vec2 p=uvp(pixel);p.x*=max(1.,1.3*uResolution.y/uResolution.x);float t=uTime*.41;
  vec3 c=vec3(.015,.025,.04)+.04*exp(-dot(p,p));float grid=min(abs(fract(p.x*8.)-.5),abs(fract(p.y*8.)-.5));c+=vec3(.018,.025,.035)*(1.-smoothstep(.008,.04,grid));

@@ -17,14 +17,14 @@ void mainImage(out vec4 color,in vec2 pixel){
     // Layered blue-hour sky, moonlight and sparse stars.
     float skyMix=smoothstep(-.18,.92,p.y);
     vec3 c=mix(vec3(.24,.105,.12),vec3(.012,.024,.065),skyMix);
-    c+=vec3(.20,.075,.045)*exp(-pow((p.y+.02)*4.6,2.));
+    c+=vec3(.20,.075,.045)*exp(-llSquare((p.y+.02)*4.6));
     float cloud=mvCloud(p*vec2(1.35,2.1)+vec2(.12*sin(phase),.035*cos(phase)));
     float cloudVeil=smoothstep(.43,.68,cloud)*smoothstep(-.10,.62,p.y)*(1.-smoothstep(.68,.94,p.y));
     float cloudEdge=smoothstep(.58,.80,cloud)*smoothstep(.10,.82,p.y);
     c+=vec3(.068,.052,.075)*cloudVeil;
     c+=vec3(.022,.035,.066)*smoothstep(.56,.78,cloud)*smoothstep(.05,.70,p.y);
     c+=vec3(.030,.038,.062)*cloudEdge*.34;
-    float horizonHaze=exp(-pow((p.y+.045)*5.2,2.))*smoothstep(-.34,.08,p.y);
+    float horizonHaze=exp(-llSquare((p.y+.045)*5.2))*smoothstep(-.34,.08,p.y);
     c=mix(c,vec3(.255,.145,.135),horizonHaze*.23);
     float stars=star(p*vec2(43.,35.)+vec2(4.1,1.7));
     if(uQuality>.5)stars+=.34*star(p*vec2(91.,74.)+vec2(18.2,8.4));
@@ -51,7 +51,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     c=mix(c,vec3(.075,.105,.16),1.-smoothstep(ridgeB-aa,ridgeB+aa,p.y));
     c+=vec3(.035,.045,.065)*exp(-abs(p.y+.34)*8.);
     float valleyFog=cloud;
-    float mistBand=exp(-pow((p.y+.30+.018*sin(p.x*2.3))*9.,2.))*smoothstep(.25,.72,valleyFog);
+    float mistBand=exp(-llSquare((p.y+.30+.018*sin(p.x*2.3))*9.))*smoothstep(.25,.72,valleyFog);
     c+=vec3(.040,.052,.075)*mistBand*.58;
     vec2 cityCell=floor(vec2(p.x*19.,p.y*34.));
     vec2 cityLocal=fract(vec2(p.x*19.,p.y*34.))-.5;
@@ -189,7 +189,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=vec3(.035,.045,.060)*steam;
     float head=length(vec2(q.x-1.065,q.y+.006));
     c+=vec3(1.0,.66,.30)*mvGlow(head,.045)*consist*.85;
-    float headBeam=exp(-pow((q.y+.012)/.032,2.)-max(0.,1.2-q.x)*1.8)*step(.95,q.x);
+    float headBeam=exp(-llSquare((q.y+.012)/.032)-max(0.,1.2-q.x)*1.8)*step(.95,q.x);
     c+=vec3(.19,.105,.04)*headBeam*consist;
     float lampX=abs(mod(p.x+.215,.43)-.215);
     float lamps=(1.-smoothstep(.009,.014,lampX))*(1.-smoothstep(0.,aa,abs(p.y+.232)-.013));
@@ -220,7 +220,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float lampStreak=exp(-lampCell*9.-abs(p.y-waterLine+.19)*4.2);
     waterCol+=vec3(.28,.125,.045)*lampReflection*.62;
     waterCol+=vec3(.075,.055,.040)*lampStreak*.48;
-    float moonPath=exp(-pow((p.x-moonP.x)/.105,2.))*exp(-abs(p.y-waterLine+.14)*5.2);
+    float moonPath=exp(-llSquare((p.x-moonP.x)/.105))*exp(-abs(p.y-waterLine+.14)*5.2);
     float moonFlicker=.48+.52*sat(sin(p.x*31.+p.y*17.+phase*4.0));
     waterCol+=vec3(.25,.22,.16)*moonPath*moonFlicker*.31;
     float wavePhase=p.y*78.+sin(p.x*6.2+phase)*2.4+phase*7.0;

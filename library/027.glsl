@@ -66,8 +66,8 @@ vec3 jcBackground(vec3 ro,vec3 rd,vec2 uv){
         float t=(-1.8-ro.y)/rd.y;
         if(t>0.&&t<32.){
             vec3 q=ro+rd*t;float r=length(q.xz);
-            float ring=exp(-pow((r-2.25)*13.,2.));
-            float halo=exp(-pow((r-2.72)*18.,2.));
+            float ring=exp(-llSquare((r-2.25)*13.));
+            float halo=exp(-llSquare((r-2.72)*18.));
             bg+=vec3(.018,.10,.15)*ring+vec3(.055,.032,.12)*halo;
         }
     }

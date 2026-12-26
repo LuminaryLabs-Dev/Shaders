@@ -34,7 +34,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float opticalDepth=.42+depth*1.65;
  float transWater=exp(-opticalDepth*.52);
  vec3 water=mix(vec3(.0011,.004,.012),vec3(.004,.024,.036),pow(upper,1.05));
- water+=vec3(.009,.034,.046)*exp(-pow((q.x+.11*widthScale)*1.05,2.))*pow(upper,1.55);
+ water+=vec3(.009,.034,.046)*exp(-llSquare((q.x+.11*widthScale)*1.05))*pow(upper,1.55);
  water+=vec3(.044,.17,.18)*broad*(.18+.82*pow(upper,1.15))*(.84+.16*flow);
  water+=vec3(.12,.36,.32)*core*(.10+.90*pow(upper,1.3));
  water+=vec3(.027,.11,.12)*causticBand*broad*(.16+.84*upper)*(.58+.42*caustic);
@@ -105,11 +105,16 @@ void mainImage(out vec4 color,in vec2 pixel){
  result=mix(result,vec3(.003,.020,.028),fanMask*.94);
  result+=vec3(.020,.091,.081)*pow(fanA,1.20);
  result+=vec3(.010,.047,.052)*pow(sponge,1.15);
- float fanTips=exp(-dot(q-vec2(.36*widthScale,-.485),q-vec2(.36*widthScale,-.485))*1150.)+exp(-dot(q-vec2(.255*widthScale,-.505),q-vec2(.255*widthScale,-.505))*1050.)+exp(-dot(q-vec2(.21*widthScale,-.445),q-vec2(.21*widthScale,-.445))*1000.)+exp(-dot(q-vec2(.475*widthScale,-.475),q-vec2(.475*widthScale,-.475))*1050.)+exp(-dot(q-vec2(.54*widthScale,-.415),q-vec2(.54*widthScale,-.415))*1000.)+exp(-dot(q-vec2(.155*widthScale,-.455),q-vec2(.155*widthScale,-.455))*950.);
+ float fanTips=exp(-dot(q-vec2(.36*widthScale,-.485),q-vec2(.36*widthScale,-.485))*1150.)
+     +exp(-dot(q-vec2(.255*widthScale,-.505),q-vec2(.255*widthScale,-.505))*1050.)
+     +exp(-dot(q-vec2(.21*widthScale,-.445),q-vec2(.21*widthScale,-.445))*1000.)
+     +exp(-dot(q-vec2(.475*widthScale,-.475),q-vec2(.475*widthScale,-.475))*1050.)
+     +exp(-dot(q-vec2(.54*widthScale,-.415),q-vec2(.54*widthScale,-.415))*1000.)
+     +exp(-dot(q-vec2(.155*widthScale,-.455),q-vec2(.155*widthScale,-.455))*950.);
  float tipGlow=exp(-dot(q-vec2(.53*widthScale,-.42),q-vec2(.53*widthScale,-.42))*380.)+exp(-dot(q-vec2(-.50*widthScale,-.46),q-vec2(-.50*widthScale,-.46))*330.);
  float bio=fanTips+tipGlow+exp(-dot(q-vec2(.10*widthScale,-.66),q-vec2(.10*widthScale,-.66))*480.);
  result+=vec3(.038,.21,.17)*bio*.44;
- float pool=exp(-pow((q.x+.27*widthScale)*2.45,2.)-pow((q.y-floorY-.024)*8.,2.))*floorMask;
+ float pool=exp(-llSquare((q.x+.27*widthScale)*2.45)-llSquare((q.y-floorY-.024)*8.))*floorMask;
  result+=vec3(.013,.055,.060)*pool;
  float vignette=1.-.17*smoothstep(.58,1.50,length(q*vec2(.76,.88)));
  result*=vignette;

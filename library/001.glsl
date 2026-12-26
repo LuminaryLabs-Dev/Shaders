@@ -40,7 +40,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float envelope=smoothstep(.018,.12,r)*exp(-1.04*r*r);
     float energy=envelope/(.32+r);
 
-    // Three to five offset depth slices create a soft plasma volume around the same spiral.
+    // Two or three offset depth slices create a soft plasma volume around the same spiral.
     float volume=0.,volumeBlue=0.,volumeWarm=0.;
     for(int i=0;i<5;i++){
         if(uQuality<.5&&i>=2)continue;

@@ -16,7 +16,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float broadCrest=pow(sat(.5+.5*wave),4.2);
     float sharpCrest=pow(sat(.5+.5*(.72*wt+.28*wd)),12.);
     float trough=pow(sat(.5-.5*wave),2.0);
-    float cusp=exp(-pow((ax-halfWidth)*52.,2.))*smoothstep(.10,.24,s);
+    float cusp=exp(-llSquare((ax-halfWidth)*52.))*smoothstep(.10,.24,s);
     vec2 waterUV=p*vec2(5.2,8.0)+vec2(t*.018,-t*.026);
     float swell=fb(waterUV);
     float detail=noise2(p*vec2(27.,39.)+vec2(t*.035,-t*.055));

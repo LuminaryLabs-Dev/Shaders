@@ -18,8 +18,8 @@ void mainImage(out vec4 color,in vec2 pixel){
  float d=10.;float hole=10.;
  for(int i=-1;i<=1;i++){float cx=float(i)*.67;vec2 q=vec2(x-cx,y);d=min(d,csDist(vec2(q.x,(fract(q.y*4.+.5)-.5)*.25)));hole=min(hole,length(vec2(q.x+.075,(fract(q.y*4.+.5)-.5)*.25-.105)));}
  base*=mix(.4,1.,smoothstep(.012,.032,hole));
- base*=1.-.28*exp(-pow(d/.047,2.))*(1.-leather);
- float m=(1.-smoothstep(.019-aa,.019+aa,d))*(1.-leather);float bump=sqrt(max(0.,1.-pow(d/.020,2.)));float lit=.5+.5*sin(x*5.+uTime*.48);
+ base*=1.-.28*exp(-llSquare(d/.047))*(1.-leather);
+ float m=(1.-smoothstep(.019-aa,.019+aa,d))*(1.-leather);float bump=sqrt(max(0.,1.-llSquare(d/.020)));float lit=.5+.5*sin(x*5.+uTime*.48);
  vec3 thread=vec3(.97,.66,.30)*(.42+1.02*bump)*(.79+.21*cos(y*210.+x*120.));
  vec3 c=mix(base*(.69+.62*lit),thread,m);c*=.82+.18*exp(-dot(p,p));
  color=vec4(tone(mix(bg,c,object)),1.);

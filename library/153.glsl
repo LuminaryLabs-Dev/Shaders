@@ -14,7 +14,7 @@ vec3 kilnCell(vec2 p){
 vec3 kilnLight(vec3 base,float rough,vec3 n,vec3 v,vec3 l,vec3 radiance){
     vec3 h=normalize(v+l+vec3(.00001));float nl=max(dot(n,l),0.),nv=max(dot(n,v),.001),nh=max(dot(n,h),0.),vh=max(dot(v,h),0.);
     float a=max(.045,rough*rough),a2=a*a,d=nh*nh*(a2-1.)+1.;float D=a2/max(PI*d*d,.0001);
-    float k=pow(rough+1.,2.)*.125,Gv=nv/(nv*(1.-k)+k),Gl=nl/(nl*(1.-k)+k),F=kilnFresnel(vh);
+    float k=llSquare(rough+1.)*.125,Gv=nv/(nv*(1.-k)+k),Gl=nl/(nl*(1.-k)+k),F=kilnFresnel(vh);
     vec3 spec=vec3(D*Gv*Gl*F/max(4.*nv*max(nl,.001),.001));
     return (base*(1.-F)/PI+spec)*radiance*nl;
 }
@@ -31,7 +31,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float aa=max(fwidth(edge)*1.3,.00065);
     float crackWidth=.009+.008*fract(id*17.17+cell.x*7.13);
     float crack=1.-smoothstep(crackWidth-aa,crackWidth+aa,edge);
-    float meniscus=exp(-pow((edge-(crackWidth*2.0+.021))/.018,2.));
+    float meniscus=exp(-llSquare((edge-(crackWidth*2.0+.021))/.018));
     float pool=exp(-edge*25.);float interior=smoothstep(crackWidth*2.4,.15,edge);
 
     float mineral=.5+warp.x;

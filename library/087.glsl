@@ -147,8 +147,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     vec3 lens=vec3(.0025,.011,.020)+vec3(.020,.079,.112)*exp(-r*4.2);
     lens+=vec3(.018,.052,.072)*glass*exp(-r*2.6);
     lens+=(film-.5)*vec3(.012,.034,.044)*exp(-r*1.45);
-    float reflectionA=exp(-pow((p.y-.13+p.x*.24+.025*sin(phase*.5))*24.,2.))*exp(-r*1.55);
-    float reflectionB=exp(-pow((p.y+.21-p.x*.58-.018*cos(phase*.7))*34.,2.))*exp(-r*2.1);
+    float reflectionA=exp(-llSquare((p.y-.13+p.x*.24+.025*sin(phase*.5))*24.))*exp(-r*1.55);
+    float reflectionB=exp(-llSquare((p.y+.21-p.x*.58-.018*cos(phase*.7))*34.))*exp(-r*2.1);
     lens+=vec3(.22,.48,.58)*reflectionA*.32+vec3(.09,.23,.29)*reflectionB*.22;
     float fresnelEdge=pow(sat(lensR/max(aperture,.001)),5.);
     lens+=vec3(.014,.048,.061)*fresnelEdge;
@@ -162,7 +162,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     // Soft separation and a low-contrast optical bench beyond the housing.
     col+=exp(-abs(r-.972)*42.)*vec3(.032,.052,.072);
     col+=irisRing(r,1.112,.0012)*vec3(.018,.028,.035)*.55;
-    float vignette=smoothstep(1.48,.30,r);
+    float vignette=1.0-smoothstep(.30,1.48,r);
     col*=.80+.20*vignette;
     color=vec4(clamp(col,0.,1.),1.);
 }

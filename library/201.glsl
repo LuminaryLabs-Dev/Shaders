@@ -19,7 +19,7 @@ float filmThickness(vec2 p,float t,float radius){
     float stream=.020*sin(8.4*p.x+2.8*sin(4.2*p.y-.34*t)+1.15*sin(3.*p.x+2.*p.y)*angular-1.02*t);
     float capillary=.012*sin(38.*edge+1.65*sin(4.*p.x+3.*p.y)*angular-1.52*t)*exp(-max(edge,0.)*6.2);
     float micro=.0045*sin(17.*p.x+13.*p.y+.35*t)*sin(21.*p.y-8.*p.x-.22*t);
-    float meniscus=.132*exp(-pow(edge/.022,2.));
+    float meniscus=.132*exp(-llSquare(edge/.022));
     return max(.010,h+stream+capillary+micro+meniscus);
 }
 void mainImage(out vec4 color,in vec2 px){
@@ -47,7 +47,7 @@ void mainImage(out vec4 color,in vec2 px){
     vec3 n=normalize(vec3(-.29*slopeX-.17*p.x,-.29*slopeY-.17*p.y,1.));
     vec3 v=vec3(0.,0.,1.);
     float viewCos=max(.36,sat(dot(n,v)));
-    float radialCos=sqrt(sat(1.-pow(r/radius,2.)));
+    float radialCos=sqrt(sat(1.-llSquare(r/radius)));
     float cosTheta=mix(.56,1.,radialCos)*viewCos;
     vec3 wavelengths=vec3(.650,.510,.462);
     vec3 phase=6.2831853*(2.*1.335*h*cosTheta)/wavelengths+vec3(3.14159265);
@@ -64,19 +64,19 @@ void mainImage(out vec4 color,in vec2 px){
     float specB=pow(sat(dot(n,halfFill)),34.);
     film*=diffuse;
     film+=vec3(.94,.97,1.)*(specA*.20+specB*.055);
-    float softboxA=exp(-pow((p.x+.34+.25*p.y)/.19,2.)-pow((p.y-.27)/.026,2.));
-    float softboxB=exp(-pow((p.x-.47+.14*p.y)/.105,2.)-pow((p.y+.38)/.032,2.));
-    float softboxC=exp(-pow((p.x+.58-.18*p.y)/.12,2.)-pow((p.y+.02)/.020,2.));
+    float softboxA=exp(-llSquare((p.x+.34+.25*p.y)/.19)-llSquare((p.y-.27)/.026));
+    float softboxB=exp(-llSquare((p.x-.47+.14*p.y)/.105)-llSquare((p.y+.38)/.032));
+    float softboxC=exp(-llSquare((p.x+.58-.18*p.y)/.12)-llSquare((p.y+.02)/.020));
     film+=vec3(.82,.93,1.)*(softboxA*.34+softboxB*.19+softboxC*.095)*(.38+1.45*fresnel);
     film=mix(film,vec3(.62,.75,.90),fresnel*.13);
-    float edgeGlow=exp(-pow(inside/.0065,2.));
-    float outerHalo=exp(-pow((r-radius-.018)/.028,2.));
+    float edgeGlow=exp(-llSquare(inside/.0065));
+    float outerHalo=exp(-llSquare((r-radius-.018)/.028));
     vec3 bg=vec3(.0045,.008,.016)+vec3(.014,.024,.043)*exp(-dot(p*vec2(.88,1.),p*vec2(.88,1.))*.62);
     bg+=vec3(.014,.026,.046)*outerHalo;
-    bg+=vec3(.006,.012,.022)*exp(-pow((p.x+.36*p.y)*2.1,2.))*exp(-pow((p.y-.02)*1.2,2.));
+    bg+=vec3(.006,.012,.022)*exp(-llSquare((p.x+.36*p.y)*2.1))*exp(-llSquare((p.y-.02)*1.2));
     vec3 c=mix(bg,film,mask);
     c+=vec3(.43,.67,.92)*edgeGlow*.48;
-    float rimSheen=exp(-pow(inside/.019,2.))*fresnel;
+    float rimSheen=exp(-llSquare(inside/.019))*fresnel;
     c+=vec3(.34,.52,.72)*rimSheen*.28;
     c=max(c,0.);
     c=c/(1.+c*.22);

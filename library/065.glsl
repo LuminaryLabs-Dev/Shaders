@@ -73,9 +73,9 @@ vec3 daCell(vec2 p,float k,float time){
     vec2 normal=normalize(p+vec2(.00001));
     float keyLight=pow(max(0.,dot(normal,normalize(vec2(-.54,.84)))),10.);
     float fillLight=pow(max(0.,dot(normal,normalize(vec2(.86,-.50)))),7.);
-    float sweep=exp(-pow(sin(a-time*.34-phase)*7.,2.));
+    float sweep=exp(-llSquare(sin(a-time*.34-phase)*7.));
     float caustic=pow(.5+.5*cos(r*54.-a*3.+time*.22+phase),16.)*body;
-    float edgeFresnel=pow(1.-smoothstep(.0,.11,abs(edge)),2.);
+    float edgeFresnel=llSquare(1.-smoothstep(.0,.11,abs(edge)));
     color+=silica*wall*(.38*keyLight+.22*fillLight+.20*sweep);
     color+=silica*caustic*.085;
     color+=spectral*bevel*.08;
@@ -112,7 +112,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         vec2 q=rot(k*.31+.042*sin(uTime*.18+k))*(p-at)/scale;
         float rq=length(q);
         if(rq<.52){
-            float glow=exp(-pow(rq-.335,2.)*150.);
+            float glow=exp(-llSquare(rq-.335)*150.);
             vec3 tint=daPigment(k);
             c+=tint*glow*.020;
             if(rq<.47)c+=daCell(q,k,uTime);

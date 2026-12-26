@@ -96,7 +96,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     }
 
     // A narrow, ball-following lubricant glint makes both contact lines move coherently.
-    float ballFootprint=exp(-pow(da/0.17,2.0));
+    float ballFootprint=exp(-llSquare(da/0.17));
     float contactOuter=exp(-abs(r-0.745)*210.0);
     float contactInner=exp(-abs(r-0.475)*210.0);
     c+=vec3(0.045,0.070,0.092)*(contactOuter+contactInner)*ballFootprint;
@@ -123,7 +123,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         float brushing=0.988+0.012*cos(atan(localN.y,localN.x)*18.0+centerIndex*0.13);
         ball*=brushing*(1.0-0.085*seam);
         ball+=vec3(0.035,0.045,0.055)*seamRim;
-        float shoulder=exp(-pow((d-0.91)*24.0,2.0));
+        float shoulder=exp(-llSquare((d-0.91)*24.0));
         ball*=1.0-0.045*shoulder;
         c=mix(c,tone(ball),ballMask);
     }

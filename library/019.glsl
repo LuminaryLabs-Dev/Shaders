@@ -10,8 +10,8 @@ float heightField(vec2 p){
     float ridgeA=1.-abs(sin(p.x*.145+noise2(vec2(p.x*.062,p.y*.027)+vec2(2.3,5.1))*3.1));
     float ridgeB=1.-abs(sin(p.x*.36+noise2(vec2(p.x*.145,p.y*.078)+vec2(8.2,2.7))*2.2));
     float peaks=pow(ridgeA,1.25)*.62+pow(ridgeB,1.55)*.38;
-    float rangeA=exp(-pow((p.y-24.5)*.082,2.));
-    float rangeB=exp(-pow((p.y-35.5)*.105,2.));
+    float rangeA=exp(-llSquare((p.y-24.5)*.082));
+    float rangeB=exp(-llSquare((p.y-35.5)*.105));
     float mountains=rangeA*(.55+5.7*peaks)+rangeB*(.28+2.7*peaks);
     float crag=(noise2(p*1.05)-.5)*rangeA*.34+(mid-.5)*.045;
     return .43+drifts+mountains+crag;
@@ -46,8 +46,8 @@ vec3 frozenSky(vec3 rd,vec2 q){
     float halo=pow(sat(dot(rd,moonDir)),58.);
     c+=vec3(1.0,.90,.78)*moon*1.25+vec3(.16,.30,.45)*halo*.075;
     float line=.68+.095*sin(q.x*2.05+uTime*.055)+.042*sin(q.x*6.8-uTime*.082);
-    float band=exp(-pow((q.y-line)*7.2,2.));
-    float band2=exp(-pow((q.y-(line+.15+.025*sin(q.x*4.7+uTime*.04)))*9.8,2.));
+    float band=exp(-llSquare((q.y-line)*7.2));
+    float band2=exp(-llSquare((q.y-(line+.15+.025*sin(q.x*4.7+uTime*.04)))*9.8));
     float rays=pow(.5+.5*sin(q.x*13.+2.1*sin(q.x*2.3+uTime*.04)),5.);
     float hue=.5+.5*sin(q.x*1.55+uTime*.025);
     vec3 aurora=mix(vec3(.008,.48,.34),vec3(.16,.28,.78),hue);

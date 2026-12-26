@@ -86,8 +86,8 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec2 screenUv=pixel/uResolution;
  float edgeDistance=min(screenUv.x,1.-screenUv.x);
  float selvedge=1.-smoothstep(.012,.024,edgeDistance);
- float goldCord=exp(-pow((edgeDistance-.030)/.0028,2.));
- float tealCord=exp(-pow((edgeDistance-.039)/.0035,2.));
+ float goldCord=exp(-llSquare((edgeDistance-.030)/.0028));
+ float tealCord=exp(-llSquare((edgeDistance-.039)/.0035));
  float stitch=1.-smoothstep(.12,.42,abs(fract(p.y*32.+.12*sin(phase))-.5));
  c=mix(c,c*vec3(.66,.74,.70),selvedge*.34);
  c+=goldCord*vec3(.17,.095,.032)+tealCord*vec3(.025,.10,.09);

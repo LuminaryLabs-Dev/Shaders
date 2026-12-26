@@ -56,6 +56,13 @@ const settings=()=>Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,k=
   const projected=surface!=='screen';
   if(surface!==previous){previous=surface;changeVariant(surface);}
   form.querySelector('fieldset').hidden=!projected;
+  // The generic relief pass has one lamp. Authored materials may own their light.
+  const lighting=field('lighting');
+  const paired=item?.variants?.mesh==='paired';
+  const relief=item?.variants?.mesh==='uv-relief'&&!item.meshMaterial;
+  lighting.closest('label').hidden=surface==='skybox'||!(paired||relief);
+  lighting.querySelector('[value="2"]').disabled=!paired;
+  if(!paired&&lighting.value==='2')lighting.value='1';
   field('format').querySelector('[value=unity]').disabled=(item?.hash!=='ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472'||item?.variant==='mesh');
   if((item?.hash!=='ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472'||item?.variant==='mesh')&&field('format').value==='unity')field('format').value='glsl';
   for(const b of triggers.filter(b=>b.dataset.picker)){

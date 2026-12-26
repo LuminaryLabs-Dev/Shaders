@@ -27,9 +27,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     vec3 skyColor=mix(horizon,dusk,smoothstep(-.55,.12,q.y));
     skyColor=mix(skyColor,upperSky,smoothstep(-.02,.66,q.y));
     skyColor=mix(skyColor,zenith,smoothstep(.52,1.16,q.y));
-    float horizonBand=exp(-pow((q.y+.515)/.19,2.0));
+    float horizonBand=exp(-llSquare((q.y+.515)/.19));
     skyColor+=vec3(.070,.024,.011)*horizonBand;
-    float highAir=exp(-pow((q.y-.20)/.78,2.0));
+    float highAir=exp(-llSquare((q.y-.20)/.78));
     skyColor+=vec3(.008,.008,.024)*highAir;
 
     vec2 starCoord=q*61.0;
@@ -79,7 +79,7 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     float seedRadius=.705;
     float seedAngle=abs(angle-baseAngle);
-    float seedD2=pow(radialDistance-seedRadius,2.0)+seedRadius*seedRadius*seedAngle*seedAngle;
+    float seedD2=llSquare(radialDistance-seedRadius)+seedRadius*seedRadius*seedAngle*seedAngle;
     float seedFade=max(1.0-smoothstep(.025,.15,phase),smoothstep(.918,.992,phase));
     float seedHalo=exp(-seedD2/.0022);
     float seedDisc=1.0-smoothstep(.000361,.000961,seedD2);
@@ -90,7 +90,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float midRidge=-.585+.044*sin(q.x*3.25+.4)+.018*sin(q.x*10.5);
     c=mix(c,vec3(.043,.050,.079),1.0-smoothstep(farRidge-.006,farRidge+.006,q.y));
     c=mix(c,vec3(.019,.026,.047),1.0-smoothstep(midRidge-.005,midRidge+.005,q.y));
-    float cityHaze=exp(-pow((q.y+.59)/.11,2.0))*(.78+.22*sin(q.x*5.0+1.1));
+    float cityHaze=exp(-llSquare((q.y+.59)/.11))*(.78+.22*sin(q.x*5.0+1.1));
     c+=vec3(.025,.009,.004)*cityHaze;
 
     float cityBase=-.685+.012*sin(q.x*3.1);
@@ -115,11 +115,11 @@ void mainImage(out vec4 color,in vec2 pixel){
     float windowSeed=h2(floor(vec2((q.x-cityX+width)/.034,(q.y-cityBase+.018)/.046))+vec2(cityId*4.1,9.0));
     float lit=step(.64,windowSeed)*step(cityBase+.02,q.y)*step(q.y,cityTop-.015);
     c+=vec3(1.0,.38,.105)*body*windowShape*lit*(.20+.16*starTwinkle);
-    float roofEdge=exp(-pow((q.y-cityTop)/.0035,2.0))*bx;
+    float roofEdge=exp(-llSquare((q.y-cityTop)/.0035))*bx;
     c+=vec3(.13,.085,.052)*roofEdge*.14;
-    float antenna=landmark*exp(-pow((q.x-cityX)/.002,2.0))*step(cityTop,q.y)*step(q.y,cityTop+.055);
+    float antenna=landmark*exp(-llSquare((q.x-cityX)/.002))*step(cityTop,q.y)*step(q.y,cityTop+.055);
     c=mix(c,vec3(.010,.017,.032),antenna);
-    float lamp=landmark*exp(-pow((q.x-cityX)/.006,2.0)-pow((q.y-cityTop-.055)/.006,2.0));
+    float lamp=landmark*exp(-llSquare((q.x-cityX)/.006)-llSquare((q.y-cityTop-.055)/.006));
     c+=vec3(.92,.24,.065)*lamp*.38;
 
     float towerBody=(1.0-smoothstep(.043,.047,abs(q.x+.46)))
@@ -136,18 +136,18 @@ void mainImage(out vec4 color,in vec2 pixel){
     float towerSlit=(1.0-smoothstep(.006,.009,abs(q.x+.46)))
                    *(1.0-smoothstep(.012,.016,abs(q.y+.51)));
     c+=vec3(.42,.17,.055)*towerSlit*.48;
-    float mast=exp(-pow(seg(q,vec2(-.46,-.17),vec2(-.46,-.105))/.002,2.0));
+    float mast=exp(-llSquare(seg(q,vec2(-.46,-.17),vec2(-.46,-.105))/.002));
     c+=vec3(.08,.10,.13)*mast*.8;
-    float beaconD2=pow(q.x+.46,2.0)+pow(q.y+.105,2.0);
+    float beaconD2=llSquare(q.x+.46)+llSquare(q.y+.105);
     c+=vec3(.95,.19,.045)*exp(-beaconD2/.00018)*(.36+.14*sin(uTime*1.7));
 
     float roofLine=-.865+.008*sin(q.x*4.0);
     float roofMask=1.0-smoothstep(roofLine-.004,roofLine+.004,q.y);
     c=mix(c,vec3(.006,.011,.022),roofMask);
-    float parapet=exp(-pow((q.y-roofLine)/.003,2.0));
+    float parapet=exp(-llSquare((q.y-roofLine)/.003));
     c+=vec3(.032,.047,.068)*parapet*.20;
     float markerX=abs(fract((q.x+1.5)/.5)-.5);
-    float marker=exp(-pow((markerX-.0)/.018,2.0)-pow((q.y-roofLine-.025)/.005,2.0));
+    float marker=exp(-llSquare((markerX-.0)/.018)-llSquare((q.y-roofLine-.025)/.005));
     c+=vec3(.19,.10,.045)*marker*.24;
 
     float vignette=1.0-.10*smoothstep(.72,2.35,length(q*vec2(.56,.72)));

@@ -43,10 +43,10 @@ void mainImage(out vec4 color,in vec2 pixel){
  float seamX=-.105+.094*sin(p.y*.82+.2)+.020*sin(p.y*2.85+.7);
  float seam=p.x-seamX,across=abs(seam);
  float groove=exp(-across*across*2180.);
- float innerWelt=exp(-pow((across-.027)*31.,2.));
- float welt=exp(-pow((across-.052)*24.,2.));
- float outerFold=exp(-pow((across-.082)*22.,2.));
- float edgeBurnish=exp(-pow((across-.111)*12.,2.));
+ float innerWelt=exp(-llSquare((across-.027)*31.));
+ float welt=exp(-llSquare((across-.052)*24.));
+ float outerFold=exp(-llSquare((across-.082)*22.));
+ float edgeBurnish=exp(-llSquare((across-.111)*12.));
  float left=stitchDistance(vec2(seam,p.y),-.055,0.,.014);
  float right=stitchDistance(vec2(seam,p.y),.055,.5,-.014);
  float threadDist=min(left,right);

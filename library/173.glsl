@@ -82,7 +82,7 @@ vec3 coCity(vec2 p,float phase,float aspect){
     float cloudE=.5+.5*sin(p.x*3.15-p.y*2.05+phase*2.);
     float cloudField=cloudA*.24+cloudB*.20+cloudC*.16+cloudD*.25+cloudE*.15;
     float cloud=smoothstep(.38,.70,cloudField);
-    float cloudBand=exp(-pow((p.y-.16-.045*sin(p.x*2.2+phase))*3.1,2.));
+    float cloudBand=exp(-llSquare((p.y-.16-.045*sin(p.x*2.2+phase))*3.1));
     float cloudWisps=smoothstep(.54,.76,cloudD*.68+cloudE*.32);
     c+=vec3(.145,.094,.082)*cloud*smoothstep(-.22,.76,p.y);
     c+=vec3(.085,.060,.064)*cloudWisps*smoothstep(-.02,.82,p.y)*.34;
@@ -102,7 +102,7 @@ vec3 coCity(vec2 p,float phase,float aspect){
     c+=mix(vec3(.48,.51,.54),vec3(.94,.84,.69),crater)*moon*.88;
     c+=vec3(.24,.15,.095)*exp(-moonD*17.)*.22;
     c+=vec3(.15,.092,.064)*exp(-moonD*7.)*.11;
-    float horizonGlow=exp(-pow((p.y+.04)*3.0,2.))*(.75+.25*sin(p.x*2.1+phase));
+    float horizonGlow=exp(-llSquare((p.y+.04)*3.0))*(.75+.25*sin(p.x*2.1+phase));
     c+=vec3(.105,.055,.032)*horizonGlow*.58;
     coBuilding(c,p,phase,0.,aspect);
     coBuilding(c,p,phase,2.,aspect);
@@ -188,7 +188,7 @@ void mainImage(out vec4 color,in vec2 px){
         projected+=vec3(.022,.003,-.019)*edgeTint;
         float fresnelEdge=pow(clamp(max(abs(panel.x),abs(panel.y)),0.,1.),5.);
         float glassSheen=pow(max(0.,panel.x*.48-panel.y*.68+.16),18.)*.032;
-        float reflectionBand=exp(-pow((panel.x+panel.y*.34-.38)*8.,2.))*.012;
+        float reflectionBand=exp(-llSquare((panel.x+panel.y*.34-.38)*8.))*.012;
         projected+=vec3(.58,.64,.68)*(glassSheen+reflectionBand);
         projected+=vec3(.026,.014,.008)*fresnelEdge*.42;
         float dustSeed=coHash2(floor(panel*vec2(41.,29.)));

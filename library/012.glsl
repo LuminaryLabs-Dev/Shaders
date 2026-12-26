@@ -1,10 +1,21 @@
 // Recursive Machinery — four independently driven concentric ring gears.
 float rmRoundBox(vec3 p,vec3 b,float k){return sdBox(p,b)-k;}
 float rmBox2(vec2 p,vec2 b,float k){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.)-k;}
-float rmTrapezoid(vec2 p,float r1,float r2,float h){vec2 k1=vec2(r2,h),k2=vec2(r2-r1,2.*h);p.x=abs(p.x);vec2 ca=vec2(p.x-min(p.x,p.y<0.?r1:r2),abs(p.y)-h);vec2 cb=p-k1+k2*clamp(dot(k1-p,k2)/dot(k2,k2),0.,1.);float s=(cb.x<0.&&ca.y<0.)?-1.:1.;return s*sqrt(min(dot(ca,ca),dot(cb,cb)));}
+float rmTrapezoid(vec2 p,float r1,float r2,float h){
+    vec2 k1=vec2(r2,h),k2=vec2(r2-r1,2.*h);
+    p.x=abs(p.x);
+    vec2 ca=vec2(p.x-min(p.x,p.y<0.?r1:r2),abs(p.y)-h);
+    vec2 cb=p-k1+k2*clamp(dot(k1-p,k2)/dot(k2,k2),0.,1.);
+    float s=(cb.x<0.&&ca.y<0.)?-1.:1.;
+    return s*sqrt(min(dot(ca,ca),dot(cb,cb)));
+}
 float rmExtrude(float d,float z,float h){vec2 w=vec2(d,abs(z)-h);return min(max(w.x,w.y),0.)+length(max(w,0.));}
 float rmGearPhase(float t,float teeth,float index){float direction=mod(index,2.)<.5?1.:-1.;return direction*t*4.0/teeth+index*.17;}
-vec2 rmSector(float rho,float a,float n,float phase){float sector=2.*PI/n;float local=mod(a+phase+.5*sector,sector)-.5*sector;return rho*vec2(cos(local),sin(local));}
+vec2 rmSector(float rho,float a,float n,float phase){
+    float sector=2.*PI/n;
+    float local=mod(a+phase+.5*sector,sector)-.5*sector;
+    return rho*vec2(cos(local),sin(local));
+}
 float rmRing(float rho,float a,float z,float r,float n,float phase,float best){
     float bound=rmBox2(vec2(rho-r,z),vec2(.27,.15),0.);
     if(bound>best)return best;
@@ -21,9 +32,16 @@ float scene(vec3 p){
     float rho=length(p.xy),a=rho>1e-5?atan(p.y,p.x):0.;
     float d=rmBox2(vec2(rho,p.z),vec2(.17,.62),.025);
     d=min(d,rmBox2(vec2(rho-.245,p.z-.43),vec2(.07,.09),.02));
-    if(rmBox2(vec2(rho-.2,p.z-.54),vec2(.17,.074),0.)<d){vec2 hub=rmSector(rho,a,6.,uTime*.3333333);d=min(d,rmRoundBox(vec3(hub.x-.18,hub.y,p.z-.54),vec3(.13,.077,.055),.018));}
+    if(rmBox2(vec2(rho-.2,p.z-.54),vec2(.17,.074),0.)<d){
+        vec2 hub=rmSector(rho,a,6.,uTime*.3333333);
+        d=min(d,rmRoundBox(vec3(hub.x-.18,hub.y,p.z-.54),vec3(.13,.077,.055),.018));
+    }
     float carrier=rmBox2(vec2(rho-.91,p.z+.48),vec2(.76,.045),.025);
-    if(carrier<d){vec2 web=rmSector(rho,a,8.,-.08*uTime);float cut=rmRoundBox(vec3(web.x-1.06,web.y,p.z+.48),vec3(.41,.19,.15),.06);d=min(d,max(carrier,-cut));}
+    if(carrier<d){
+        vec2 web=rmSector(rho,a,8.,-.08*uTime);
+        float cut=rmRoundBox(vec3(web.x-1.06,web.y,p.z+.48),vec3(.41,.19,.15),.06);
+        d=min(d,max(carrier,-cut));
+    }
     if(abs(rho-2.13)<.19)d=min(d,rmBox2(vec2(rho-2.13,p.z+.52),vec2(.065,.09),.018));
     for(int i=0;i<4;i++){float f=float(i),r=.48+.42*f,n=12.+8.*f;float phase=rmGearPhase(uTime,n,f);d=rmRing(rho,a,p.z-.24*f+.32,r,n,phase,d);}
     return d;
@@ -94,7 +112,25 @@ vec3 surfaceColor(vec3 p,vec3 n,vec3 v){
 vec3 rmTrace(vec3 ro,vec3 rd,vec3 bg){
     float b=dot(ro,rd),h=b*b-dot(ro,ro)+5.1;if(h<0.)return bg;
     float t=max(0.,-b-sqrt(h)),end=-b+sqrt(h);
-    for(int j=0;j<112;j++){if(j>=int(mix(80.,112.,uQuality))||t>end)break;vec3 p=ro+rd*t;float d=scene(p);if(d<.0009){vec3 n=rmNormal(p);return surfaceColor(p,n,-rd);}t+=max(.0007,d*.88);}
+    for(int j=0;j<112;j++){
+        if(j>=int(mix(80.,112.,uQuality))||t>end)break;
+        vec3 p=ro+rd*t;
+        float d=scene(p);
+        if(d<.0009){
+            vec3 n=rmNormal(p);
+            return surfaceColor(p,n,-rd);
+        }
+        t+=max(.0007,d*.88);
+    }
     return bg;
 }
-void mainImage(out vec4 color,in vec2 px){vec2 uv=uvp(px);vec3 ro=vec3(2.35+.30*sin(uTime*.13),2.45+.22*cos(uTime*.11),4.65),rd=camera(ro,vec3(0,0,-.08),uv,2.35);float r2=dot(uv,uv);float halo=exp(-dot(uv-vec2(-.18,.10),uv-vec2(-.18,.10))*2.4);vec3 bg=mix(vec3(.004,.008,.015),vec3(.032,.052,.073),exp(-r2*.34));bg+=vec3(.018,.009,.003)*halo;bg*=.78+.22*exp(-r2*.22);color=vec4(tone(rmTrace(ro,rd,bg)),1.);}
+void mainImage(out vec4 color,in vec2 px){
+    vec2 uv=uvp(px);
+    vec3 ro=vec3(2.35+.30*sin(uTime*.13),2.45+.22*cos(uTime*.11),4.65),rd=camera(ro,vec3(0,0,-.08),uv,2.35);
+    float r2=dot(uv,uv);
+    float halo=exp(-dot(uv-vec2(-.18,.10),uv-vec2(-.18,.10))*2.4);
+    vec3 bg=mix(vec3(.004,.008,.015),vec3(.032,.052,.073),exp(-r2*.34));
+    bg+=vec3(.018,.009,.003)*halo;
+    bg*=.78+.22*exp(-r2*.22);
+    color=vec4(tone(rmTrace(ro,rd,bg)),1.);
+}

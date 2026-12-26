@@ -51,7 +51,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float tickLen=tickIndex<.5?.055:.022;
     float ticks=(1.-smoothstep(.045,.13,tickDist))*(1.-smoothstep(tickLen,tickLen+.012,abs(r-.93)));
     diskCol+=ticks*vec3(.43,.32,.20)*.58;
-    float glint=exp(-pow(atan(sin(a-t*.12),cos(a-t*.12))/.055,2.))*exp(-abs(r-.90)*70.);
+    float glint=exp(-llSquare(atan(sin(a-t*.12),cos(a-t*.12))/.055))*exp(-abs(r-.90)*70.);
     diskCol+=glint*vec3(.78,.58,.31)*.55;
     col=mix(col,diskCol,disk);
     col+=vec3(.025,.10,.15)*exp(-abs(r-1.04)*18.)*(1.-disk);

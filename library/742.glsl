@@ -17,6 +17,6 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec3 c=mix(vec3(.018,.035,.066),vec3(.055,.115,.15),exp(-r*r*1.4));
  float halo=exp(-best*21.); c+=halo*vec3(.045,.25,.43);
  float ring=abs(r-.87); c+=vec3(.10,.16,.18)*exp(-ring*180.);
- float spokes=pow(abs(sin(atan(p.y,p.x+1e-8)*18.)),24.);c+=vec3(.10,.18,.22)*spokes*exp(-pow((r-.91)/.025,2.));c+=vec3(.35,.17,.035)*exp(-pow((best-aa*2.5)/(aa*1.5),2.));c=mix(c,vec3(1.,.83,.43),core);
+ float spokes=pow(abs(sin(atan(p.y,p.x+1e-8)*18.)),24.);c+=vec3(.10,.18,.22)*spokes*exp(-llSquare((r-.91)/.025));c+=vec3(.35,.17,.035)*exp(-llSquare((best-aa*2.5)/(aa*1.5)));c=mix(c,vec3(1.,.83,.43),core);
  c+=vec3(.07,.095,.10)*exp(-abs(r-.96)*220.);c+=.012*(noise2(pixel*.38)-.5);color=vec4(clamp(c,0.,1.),1.);
 }

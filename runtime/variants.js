@@ -40,15 +40,24 @@ export function variantFor(item,source,variant){
    source='vec3 vObject,vPosition,vNormal;\n'+source.replace(/void\s+mainImage\s*\(/,'void llMaterial(')+flat;break;
  case 'uv-relief':
    if(key!=='mesh'||item.renderMode==='mesh')throw Error('Invalid relief input');
-   // Use object-space lighting for the bronze and repeat narrow artworks around the circumference.
-   if(item.id===8 && source.includes('vec3 material(')){
+   // Match declarations, ignoring comments and harmless whitespace. Never fall back silently.
+   const material=item.meshMaterial??({8:'opaline',9:'bronze',10:'porcelain'})[item.id];
+   let entry;
+   if(material){
+     const code=source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,comment=>' '.repeat(comment.length));
+     entry=code.search(/\bvoid\s+mainImage\s*\(/);
+     const valid=material==='bronze'?/\bvec3\s+bronzeMaterial\s*\(/.test(code):
+       ['opaline','porcelain'].includes(material)&&/\bvec3\s+material\s*\(/.test(code);
+     if(!valid||entry<0)throw Error('Missing mesh material entry for '+item.id);
+   }
+   if(material==='opaline'){
      source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;p.xz=rot(uTime*.12)*p.xz;p.yz=rot(uTime*.038)*p.yz;color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);}';
      break;
    }
-   if(item.id===10 && source.includes('vec3 material(')){
+   if(material==='porcelain'){
      // Evaluate glaze on the model's own surface. The original sphere is screen-only.
-     source='#define PB_MESH 1\n'+source.slice(0,source.indexOf('void mainImage('))+`
+     source='#define PB_MESH 1\n'+source.slice(0,entry)+`
 void mainImage(out vec4 color,in vec2 px){
  vec2 uv=vMaterialUV;
  float lon=2.*PI*(uv.x-.5)+uTime*.137;
@@ -58,7 +67,7 @@ void mainImage(out vec4 color,in vec2 px){
 }`;
      break;
    }
-   if(item.id===9 && source.includes('vec3 bronzeMaterial(')){
+   if(material==='bronze'){
      source=source.replace(/void\s+mainImage\s*\(/,'void llArtwork(')+'\n'+
        'void mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}';
      break;

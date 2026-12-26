@@ -49,11 +49,11 @@ void mainImage(out vec4 color,in vec2 pixel){
     float interior=1.-smoothstep(0.,aa,innerS);
 
     float vignette=exp(-dot(p*vec2(.76,.88),p*vec2(.76,.88))*.72);
-    float halo=exp(-p.x*p.x*2.8-pow((p.y+.02)*1.25,2.));
+    float halo=exp(-p.x*p.x*2.8-llSquare((p.y+.02)*1.25));
     vec3 c=vec3(.0025,.0035,.009)+vec3(.018,.005,.009)*vignette;
     c+=vec3(.024,.004,.008)*halo;
-    c+=vec3(.042,.007,.009)*exp(-p.x*p.x*2.4-pow((p.y+.10)*1.45,2.));
-    c+=vec3(.30,.045,.010)*exp(-p.x*p.x*8.-pow((p.y+.84)*15.,2.));
+    c+=vec3(.042,.007,.009)*exp(-p.x*p.x*2.4-llSquare((p.y+.10)*1.45));
+    c+=vec3(.30,.045,.010)*exp(-p.x*p.x*8.-llSquare((p.y+.84)*15.));
 
     float heat=sat(1.-(p.y+.38)*.72);
     float convection=.5+.5*sin(t*.18+p.y*4.2+sin(p.x*7.));
@@ -80,7 +80,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float marbleB=.5+.5*sin(marbleA*6.283+p.x*8.0-t*.12);
     float bands=.5+.5*sin(p.y*30.+3.8*marbleA+sin(p.x*11.-t*.26)*1.4);
     float veins=smoothstep(.88,.985,bands)*wax;
-    float hotCore=exp(-p.x*p.x*30.-pow((p.y+.36)*2.5,2.))*heat;
+    float hotCore=exp(-p.x*p.x*30.-llSquare((p.y+.36)*2.5))*heat;
     vec3 waxBase=mix(vec3(.22,.012,.004),vec3(.82,.23,.024),sat(.22+.50*marbleA+.18*heat));
     waxBase=mix(waxBase,vec3(1.0,.60,.15),smoothstep(.60,.92,marbleB)*.40);
     vec3 waxColor=waxBase*(.36+.64*diffuse);
@@ -91,13 +91,13 @@ void mainImage(out vec4 color,in vec2 pixel){
     waxColor+=vec3(.19,.050,.008)*veins;
     waxColor+=vec3(.26,.058,.007)*hotCore;
     waxColor=mix(waxColor,vec3(.15,.008,.003),core*.45);
-    float contourGlow=exp(-pow((field-.78)*11.,2.));
+    float contourGlow=exp(-llSquare((field-.78)*11.));
     waxColor+=vec3(.92,.29,.045)*contourGlow*.26;
 
     chamber=mix(chamber,waxColor,wax);
     chamber+=vec3(.080,.015,.004)*smoothstep(.22,.58,field)*(1.-wax);
     float streamX=.028*sin(p.y*5.0-t*.20)+.010*sin(p.y*13.0+t*.13);
-    float stream=exp(-pow((p.x-streamX)*38.,2.))*smoothstep(-.48,.32,p.y);
+    float stream=exp(-llSquare((p.x-streamX)*38.))*smoothstep(-.48,.32,p.y);
     chamber+=vec3(.040,.012,.004)*stream;
 
     // Small entrained bubbles rise independently of the larger wax lobes.
@@ -110,7 +110,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         float bx=.105*sin(t*.19+k*2.4+phase*2.2);
         float radius=.009+.003*(.5+.5*sin(k*4.1+t*.3));
         float d=length(p-vec2(bx,by));
-        bubbles+=exp(-pow((d-radius)*360.,2.))*fade;
+        bubbles+=exp(-llSquare((d-radius)*360.))*fade;
         bubbles+=.24*exp(-d*d*1700.)*fade;
     }
     chamber+=vec3(.28,.10,.026)*bubbles;
@@ -118,14 +118,14 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     // A soft meniscus separates the heated reservoir from the rising columns.
     float meniscusY=-.548+.018*cos(p.x*8.-t*.16)+.006*sin(p.x*19.+t*.11);
-    float meniscus=exp(-pow((p.y-meniscusY)*145.,2.))*step(abs(p.x),w-.012);
+    float meniscus=exp(-llSquare((p.y-meniscusY)*145.))*step(abs(p.x),w-.012);
     c+=vec3(.32,.105,.024)*meniscus*interior;
 
     float bend=.008*sin(p.y*8.-t*.18)+.004*sin(p.y*17.+t*.12);
-    float leftRail=exp(-pow((p.x+w*.82+.010*sin(p.y*5.+t*.08)+bend)*82.,2.));
-    float rightRail=exp(-pow((p.x-w*.82-.008*sin(p.y*4.-t*.06)-bend)*95.,2.));
-    float frontReflection=exp(-pow((p.x+.025*sin(p.y*8.+t*.09))*17.,2.))*exp(-p.y*p.y*.35);
-    float glint=exp(-pow((p.x+w*.58+.006*sin(p.y*8.))*170.,2.))*smoothstep(-.48,.45,p.y);
+    float leftRail=exp(-llSquare((p.x+w*.82+.010*sin(p.y*5.+t*.08)+bend)*82.));
+    float rightRail=exp(-llSquare((p.x-w*.82-.008*sin(p.y*4.-t*.06)-bend)*95.));
+    float frontReflection=exp(-llSquare((p.x+.025*sin(p.y*8.+t*.09))*17.))*exp(-p.y*p.y*.35);
+    float glint=exp(-llSquare((p.x+w*.58+.006*sin(p.y*8.))*170.))*smoothstep(-.48,.45,p.y);
     c+=vec3(.23,.115,.105)*leftRail*glass+vec3(.12,.075,.14)*rightRail*glass;
     c+=vec3(.066,.050,.058)*frontReflection*glass+vec3(.36,.22,.12)*glint*glass;
     c+=vec3(.14,.042,.023)*exp(-abs(vesselS)*75.)*glass;
@@ -135,13 +135,13 @@ void mainImage(out vec4 color,in vec2 pixel){
     float capW=mix(.255,.178,step(0.,p.y));
     float groove=.5+.5*cos(p.y*250.);
     float brushed=.5+.5*sin(p.x*280.+p.y*13.);
-    vec3 metal=vec3(.058,.071,.088)+vec3(.33,.30,.24)*exp(-pow((p.x+.025)*8.5,2.));
+    vec3 metal=vec3(.058,.071,.088)+vec3(.33,.30,.24)*exp(-llSquare((p.x+.025)*8.5));
     metal*=.89+.11*groove+.022*brushed;
     metal+=vec3(.23,.17,.10)*pow(max(0.,1.-abs(p.x+.04)*3.8),7.);
-    metal+=vec3(.15,.14,.12)*exp(-pow((abs(p.y)-.65)*145.,2.));
+    metal+=vec3(.15,.14,.12)*exp(-llSquare((abs(p.y)-.65)*145.));
     float capMask=max(capTop,capBottom)*(1.-smoothstep(capW-.008,capW+.006,abs(p.x)));
     c=mix(c,metal,capMask);
-    c+=vec3(.16,.12,.075)*exp(-pow((abs(p.y)-.65)*95.,2.))*step(abs(p.x),w+.008);
+    c+=vec3(.16,.12,.075)*exp(-llSquare((abs(p.y)-.65)*95.))*step(abs(p.x),w+.008);
     c*=.92+.08*vignette;
     color=vec4(clamp(c,0.,1.),1.);
 }

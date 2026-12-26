@@ -69,7 +69,7 @@ void mainImage(out vec4 color, in vec2 pixel) {
         0.38 + 0.30 * noise2(p * 3.0));
     float vignette = 1.0 - smoothstep(0.48, 1.62, length(p));
     background *= 0.76 + 0.24 * vignette;
-    float halo = exp(-pow((r - 0.902) * 30.0, 2.0));
+    float halo = exp(-llSquare((r - 0.902) * 30.0));
     background += vec3(0.030, 0.043, 0.039) * halo;
     float sedimentNoise = noise2(p * 5.6 + vec2(0.0, t * 0.0012));
     float sedimentStrata = 0.5 + 0.5 * sin(p.y * 39.0 + p.x * 7.0 + 1.7 * sedimentNoise);
@@ -108,14 +108,14 @@ void mainImage(out vec4 color, in vec2 pixel) {
 
     // A dark umbilical pit is ringed by a polished inner whorl.
     float umbilicus = 1.0 - smoothstep(0.038, 0.071, r);
-    float innerWhorl = exp(-pow((r - 0.078) / 0.014, 2.0));
+    float innerWhorl = exp(-llSquare((r - 0.078) / 0.014));
     mineral = mix(mineral, vec3(0.040, 0.027, 0.018), umbilicus * 0.94);
     mineral += vec3(0.31, 0.22, 0.13) * innerWhorl * 0.25;
 
     // The siphuncle follows the ventral edge of the chamber series.
     float siphuncleRadius = shellEdge - 0.086 - 0.009 * sin(a * 3.0 + spiralPhase);
-    float siphuncle = exp(-pow((r - siphuncleRadius) / 0.0065, 2.0)) * apertureSector;
-    float siphuncleLip = exp(-pow((r - (siphuncleRadius + 0.010)) / 0.009, 2.0)) * apertureSector;
+    float siphuncle = exp(-llSquare((r - siphuncleRadius) / 0.0065)) * apertureSector;
+    float siphuncleLip = exp(-llSquare((r - (siphuncleRadius + 0.010)) / 0.009)) * apertureSector;
     mineral = mix(mineral, vec3(0.072, 0.046, 0.027), siphuncle * 0.80);
     mineral += vec3(0.35, 0.24, 0.13) * siphuncleLip * 0.18;
 
@@ -141,9 +141,9 @@ void mainImage(out vec4 color, in vec2 pixel) {
     mineral += vec3(0.022, 0.034, 0.032) * nacrePulse * crystalPockets * 0.42;
 
     // A fine outer bevel and open aperture lip catch the moving museum light.
-    float rim = exp(-pow((r - shellEdge) / max(aa * 2.0, 0.002), 2.0));
-    float outerLip = exp(-pow((r - (shellEdge - 0.018)) / max(aa * 2.7, 0.003), 2.0));
-    float apertureLip = exp(-pow((apertureAngle - 0.44) / 0.038, 2.0))
+    float rim = exp(-llSquare((r - shellEdge) / max(aa * 2.0, 0.002)));
+    float outerLip = exp(-llSquare((r - (shellEdge - 0.018)) / max(aa * 2.7, 0.003)));
+    float apertureLip = exp(-llSquare((apertureAngle - 0.44) / 0.038))
         * smoothstep(0.53, 0.69, r) * bodyChamber;
     vec3 specimen = mineral + vec3(0.49, 0.37, 0.21) * rim * 0.36;
     specimen += vec3(0.20, 0.15, 0.085) * outerLip * 0.19;

@@ -89,7 +89,26 @@ function buildExperience(gl,item,source,program,updateProgram=null){
  }catch(e){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);dispose();throw e;}
  function uniforms(p,w,h,time,quality){gl.useProgram(p.p);const u=p.uniforms;gl.uniform2f(u.uResolution,w,h);gl.uniform2f(u.uStateResolution,resource.size||1,resource.size||1);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uQuality,quality);gl.uniform1f(u.uBpm,item.bpm||120);gl.uniform1f(u.uDuration,item.duration||32);gl.uniform1i(u.uStep,resource.step);gl.uniform1i(u.uState,0);}
  function advance(time,quality){const a=resource.targets[resource.read],b=resource.targets[1-resource.read];gl.bindFramebuffer(gl.FRAMEBUFFER,b.fbo);gl.viewport(0,0,resource.size,resource.size);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,a.texture);uniforms(resource.update,resource.size,resource.size,time,quality);gl.drawArrays(gl.TRIANGLES,0,3);resource.read=1-resource.read;resource.step++;}
- resource.draw=(w,h,time,quality,freeze=false,settings={})=>{gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);if(mode==='multipass'||item.simulation){const delta=resource.lastTime===null?0:Math.max(0,Math.min(.15,time-resource.lastTime));resource.lastTime=time;if(resource.step===0){advance(0,quality);if(freeze)for(let i=0;i<24;i++)advance((i+1)/30,quality);}if(!freeze){const interval=item.id===49?1/12:1/30;resource.accumulator=Math.min(.18,resource.accumulator+delta);for(let k=0;k<5&&resource.accumulator>=interval;k++){resource.accumulator-=interval;advance(time-resource.accumulator,quality);}}gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,resource.targets[resource.read].texture);}
+ const stepSeconds=1/(item.updateHz??30);
+ resource.draw=(w,h,time,quality,freeze=false,settings={})=>{
+  gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
+  if(mode==='multipass'||item.simulation){
+   const delta=resource.lastTime===null?0:Math.max(0,Math.min(.15,time-resource.lastTime));
+   resource.lastTime=time;
+   if(resource.step===0){
+    advance(0,quality);
+    if(freeze)for(let i=1;i<=24;i++)advance(i*stepSeconds,quality);
+   }
+   if(!freeze){
+    resource.accumulator=Math.min(.18,resource.accumulator+delta);
+    for(let k=0;k<5&&resource.accumulator>=stepSeconds;k++){
+     resource.accumulator-=stepSeconds;
+     advance(time-resource.accumulator,quality);
+    }
+   }
+   gl.activeTexture(gl.TEXTURE0);
+   gl.bindTexture(gl.TEXTURE_2D,resource.targets[resource.read].texture);
+  }
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);uniforms(resource.program,w,h,time,quality);if(mode==='mesh'){const {surface='sphere',yaw=time*.25,pitch=0,zoom=1,tiling=1,turn=0,lighting=1,x=0,y=0}=settings;
    resource.shape(surface);
    const u=resource.program.uniforms;

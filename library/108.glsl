@@ -31,8 +31,8 @@ void addColumn(inout vec3 c,vec2 p,vec2 id,float x,float yBase,float depth,float
     float stoneGrain=0.78+0.30*grain;
     vec3 side=base*keyLight*stoneGrain*(0.90+0.17*stria)
              *(0.95+0.07*cooling)*(0.78+0.30*flute)*(0.92+0.12*pits);
-    float leftRidge=exp(-pow((q.x+width*0.48)*55.0,2.0));
-    float rightRidge=exp(-pow((q.x-width*0.64)*76.0,2.0));
+    float leftRidge=exp(-llSquare((q.x+width*0.48)*55.0));
+    float rightRidge=exp(-llSquare((q.x-width*0.64)*76.0));
     side+=vec3(0.060,0.079,0.080)*leftRidge*(0.40+0.40*depth);
     side+=vec3(0.045,0.060,0.063)*rightRidge*(0.25+0.30*depth);
     float outerEdge=exp(-abs(abs(q.x)-width)*105.0);
@@ -92,11 +92,11 @@ void mainImage(out vec4 color,in vec2 pixel){
     bool ultra=aspect>1.85;
     float sky=sat((p.y+1.08)*0.46);
     vec3 c=mix(vec3(0.020,0.033,0.041),vec3(0.105,0.155,0.162),sky);
-    float backHaze=exp(-pow((p.y+0.54)*2.65,2.0))*exp(-pow(p.x*0.82,2.0));
+    float backHaze=exp(-llSquare((p.y+0.54)*2.65))*exp(-llSquare(p.x*0.82));
     c+=vec3(0.042,0.063,0.064)*backHaze;
-    float highRim=exp(-pow((p.y-0.66)*2.1,2.0))*exp(-pow(p.x*0.75,2.0));
+    float highRim=exp(-llSquare((p.y-0.66)*2.1))*exp(-llSquare(p.x*0.75));
     c+=vec3(0.012,0.023,0.027)*highRim;
-    c+=vec3(0.010,0.018,0.020)*exp(-abs(p.x)*1.55)*exp(-pow((p.y-0.08)*1.7,2.0));
+    c+=vec3(0.010,0.018,0.020)*exp(-abs(p.x)*1.55)*exp(-llSquare((p.y-0.08)*1.7));
     float aa=1.25/max(1.0,min(uResolution.x,uResolution.y));
     float floorShadow=exp(-pow(abs(p.x)/1.18,4.0)-pow(abs(p.y+0.91)/0.16,2.0));
     c*=1.0-0.34*floorShadow;

@@ -9,8 +9,28 @@ void mainImage(out vec4 color,in vec2 pixel){
  float a=1.-exp(-fog*stepLen);vec3 light=vec3(.03,.10,.12)+shaft*vec3(6.2,4.7,1.25);
  sum+=trans*a*light;trans*=1.-a;}
  vec3 c=sum+background*trans;
- for(int j=0;j<9;j++){float k=float(j);float x=(k-4.)*.35+.15*(h2(vec2(k,3.))-.5);float trunk=abs(p.x-x-.035*sin(p.y*2.+k));float width=.013+.015*h2(vec2(k,4.));float tree=1.-smoothstep(width,width+.008,trunk);float top=1.-smoothstep(.50,.95,p.y);c=mix(c,vec3(.011,.023,.021),tree*top*.76);}
- float leaves=fb(vec2(p.x*4.,p.y*5.));c=mix(c,vec3(.018,.04,.027),(smoothstep(.46,.66,leaves)*smoothstep(.35,.90,p.y))*.94);float distant=0.;for(int j=0;j<13;j++){float k=float(j);float x=(k-6.)*.23+.10*h2(vec2(k,9.));float w=.006+.008*h2(vec2(k,7.));distant=max(distant,(1.-smoothstep(w,w+.007,abs(p.x-x-.019*sin(p.y*4.+k))))*smoothstep(-.9,-.50,p.y)*(1.-smoothstep(.4,.78,p.y)));}c=mix(c,vec3(.035,.09,.075),distant*.48);
- float ground=(1.-smoothstep(-.85,-.22,p.y));c*=1.-.62*ground;float fern=abs(sin(p.x*18.+sin(p.y*11.)));c=mix(c,vec3(.005,.017,.013),ground*smoothstep(.45,.9,fern)*(1.-smoothstep(-.96,-.65,p.y)));
+ for(int j=0;j<9;j++){
+     float k=float(j);
+     float x=(k-4.)*.35+.15*(h2(vec2(k,3.))-.5);
+     float trunk=abs(p.x-x-.035*sin(p.y*2.+k));
+     float width=.013+.015*h2(vec2(k,4.));
+     float tree=1.-smoothstep(width,width+.008,trunk);
+     float top=1.-smoothstep(.50,.95,p.y);
+     c=mix(c,vec3(.011,.023,.021),tree*top*.76);
+ }
+ float leaves=fb(vec2(p.x*4.,p.y*5.));
+ c=mix(c,vec3(.018,.04,.027),(smoothstep(.46,.66,leaves)*smoothstep(.35,.90,p.y))*.94);
+ float distant=0.;
+ for(int j=0;j<13;j++){
+     float k=float(j);
+     float x=(k-6.)*.23+.10*h2(vec2(k,9.));
+     float w=.006+.008*h2(vec2(k,7.));
+     distant=max(distant,(1.-smoothstep(w,w+.007,abs(p.x-x-.019*sin(p.y*4.+k))))*smoothstep(-.9,-.50,p.y)*(1.-smoothstep(.4,.78,p.y)));
+ }
+ c=mix(c,vec3(.035,.09,.075),distant*.48);
+ float ground=(1.-smoothstep(-.85,-.22,p.y));
+ c*=1.-.62*ground;
+ float fern=abs(sin(p.x*18.+sin(p.y*11.)));
+ c=mix(c,vec3(.005,.017,.013),ground*smoothstep(.45,.9,fern)*(1.-smoothstep(-.96,-.65,p.y)));
  color=vec4(tone(c),1.);
 }

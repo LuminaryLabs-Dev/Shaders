@@ -1,2 +1,39 @@
 // Four-slot Geneva indexer, analytic pin-driven indexing with dwell.
-void mainImage(out vec4 color,in vec2 pixel){vec2 p=uvp(pixel)*1.13;float phase=mod(uTime*.8,2.*PI);float c=.76,r=c*.70710678;vec2 drive=vec2(.38,0.),wheel=vec2(-.38,0.);vec2 pin=drive+r*vec2(cos(phase),sin(phase));float angle=phase<.75*PI?PI*.25:phase>1.25*PI?-PI*.25:atan(pin.y-wheel.y,pin.x-wheel.x);vec2 q=rot(-angle)*(p-wheel);float rad=length(q),slot=min(abs(q.x),abs(q.y));float aa=2./min(uResolution.x,uResolution.y);float disk=1.-smoothstep(.50-aa,.50+aa,rad);float cut=(1.-smoothstep(.044,.044+aa,slot))*smoothstep(.17,.19,rad);float mask=disk*(1.-cut);vec3 col=vec3(.025,.045,.061)+vec3(.025,.04,.05)*exp(-dot(p,p)*1.3);float dial=length(p-drive);col+=vec3(.10,.21,.23)*exp(-abs(dial-r)*65.);float ticks=1.-smoothstep(.04,.11,abs(sin(atan(p.y-drive.y,p.x-drive.x+.000001)*24.)));col+=vec3(.17,.25,.27)*ticks*(1.-smoothstep(.018,.03,abs(dial-r-.045)));vec3 metal=mix(vec3(.06,.23,.27),vec3(.38,.77,.75),.5+.5*sin(5.*(p.x-wheel.x)+4.*p.y));metal+=vec3(.12)*exp(-abs(rad-.475)*90.);col=mix(col,metal,mask);col=mix(col,vec3(.09,.16,.18),1.-smoothstep(.12,.12+aa,rad));col+=vec3(.23,.43,.45)*exp(-abs(rad-.105)*90.);float engaged=smoothstep(.75*PI,.75*PI+.08,phase)*(1.-smoothstep(1.25*PI-.08,1.25*PI,phase));float theta=atan(p.y-drive.y,p.x-drive.x+.000001);float arc=1.-smoothstep(.25*PI-.03,.25*PI+.03,abs(abs(theta)-PI));col+=vec3(.18,.45,.33)*exp(-abs(dial-r)*60.)*arc*(.35+.65*engaged);float disc=1.-smoothstep(.16,.16+aa,dial);col=mix(col,vec3(.13,.18,.20)+vec3(.12,.11,.08)*sat((p.y+.15)/.3),disc);col+=vec3(.12,.15,.16)*exp(-abs(dial-.145)*100.);float arm=seg(p,drive,pin);col=mix(col,vec3(.78,.49,.19),1.-smoothstep(.035,.04,arm));float d=length(p-pin);col=mix(col,mix(vec3(.96,.72,.30),vec3(.75,1.,.82),engaged),1.-smoothstep(.031,.035,d));col=mix(col,vec3(.48,.56,.58),1.-smoothstep(.075,.08,length(p-drive)));col*=1.-.2*sat(dot(p,p)*.22);color=vec4(clamp(col,0.,1.),1.);}
+void mainImage(out vec4 color,in vec2 pixel){
+    vec2 p=uvp(pixel)*1.13;
+    float phase=mod(uTime*.8,2.*PI);
+    float c=.76,r=c*.70710678;
+    vec2 drive=vec2(.38,0.),wheel=vec2(-.38,0.);
+    vec2 pin=drive+r*vec2(cos(phase),sin(phase));
+    float angle=phase<.75*PI?PI*.25:phase>1.25*PI?-PI*.25:atan(pin.y-wheel.y,pin.x-wheel.x);
+    vec2 q=rot(-angle)*(p-wheel);
+    float rad=length(q),slot=min(abs(q.x),abs(q.y));
+    float aa=2./min(uResolution.x,uResolution.y);
+    float disk=1.-smoothstep(.50-aa,.50+aa,rad);
+    float cut=(1.-smoothstep(.044,.044+aa,slot))*smoothstep(.17,.19,rad);
+    float mask=disk*(1.-cut);
+    vec3 col=vec3(.025,.045,.061)+vec3(.025,.04,.05)*exp(-dot(p,p)*1.3);
+    float dial=length(p-drive);
+    col+=vec3(.10,.21,.23)*exp(-abs(dial-r)*65.);
+    float ticks=1.-smoothstep(.04,.11,abs(sin(atan(p.y-drive.y,p.x-drive.x+.000001)*24.)));
+    col+=vec3(.17,.25,.27)*ticks*(1.-smoothstep(.018,.03,abs(dial-r-.045)));
+    vec3 metal=mix(vec3(.06,.23,.27),vec3(.38,.77,.75),.5+.5*sin(5.*(p.x-wheel.x)+4.*p.y));
+    metal+=vec3(.12)*exp(-abs(rad-.475)*90.);
+    col=mix(col,metal,mask);
+    col=mix(col,vec3(.09,.16,.18),1.-smoothstep(.12,.12+aa,rad));
+    col+=vec3(.23,.43,.45)*exp(-abs(rad-.105)*90.);
+    float engaged=smoothstep(.75*PI,.75*PI+.08,phase)*(1.-smoothstep(1.25*PI-.08,1.25*PI,phase));
+    float theta=atan(p.y-drive.y,p.x-drive.x+.000001);
+    float arc=1.-smoothstep(.25*PI-.03,.25*PI+.03,abs(abs(theta)-PI));
+    col+=vec3(.18,.45,.33)*exp(-abs(dial-r)*60.)*arc*(.35+.65*engaged);
+    float disc=1.-smoothstep(.16,.16+aa,dial);
+    col=mix(col,vec3(.13,.18,.20)+vec3(.12,.11,.08)*sat((p.y+.15)/.3),disc);
+    col+=vec3(.12,.15,.16)*exp(-abs(dial-.145)*100.);
+    float arm=seg(p,drive,pin);
+    col=mix(col,vec3(.78,.49,.19),1.-smoothstep(.035,.04,arm));
+    float d=length(p-pin);
+    col=mix(col,mix(vec3(.96,.72,.30),vec3(.75,1.,.82),engaged),1.-smoothstep(.031,.035,d));
+    col=mix(col,vec3(.48,.56,.58),1.-smoothstep(.075,.08,length(p-drive)));
+    col*=1.-.2*sat(dot(p,p)*.22);
+    color=vec4(clamp(col,0.,1.),1.);
+}

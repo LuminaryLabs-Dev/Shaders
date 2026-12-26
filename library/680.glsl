@@ -234,4 +234,36 @@ vec4(-0.60396,0.06675,0.00138,0.66854),
 vec4(0.25260,-0.71275,0.02054,0.75660),
 vec4(0.27005,0.04765,0.52927,1.21598));
 vec3 rlProject(vec3 p,float t){p.xz=rot(t)*p.xz;p.yz=rot(.55)*p.yz;return p;}
-void mainImage(out vec4 color,in vec2 pixel){vec2 p=uvp(pixel)*1.10;float t=uTime*.16,aa=2.4/min(uResolution.x,uResolution.y);vec3 c=vec3(.002,.007,.015)+vec3(.008,.015,.024)*exp(-dot(p,p));for(int g=0;g<21;g++){vec4 bound=rlBounds[g];vec2 center=rlProject(bound.xyz,t).xy;float radius=bound.w+.086;if(dot(p-center,p-center)>radius*radius)continue;int base=g*10;vec3 a=rlProject(rlPts[base],t);for(int j=1;j<=10;j++){int i=base+j;if(i>=210)break;vec3 b=rlProject(rlPts[i],t);vec2 lo=min(a.xy,b.xy)-.06,hi=max(a.xy,b.xy)+.06; if(any(lessThan(p,lo))||any(greaterThan(p,hi))){a=b;continue;}float d=seg(p,a.xy,b.xy);float z=sat(.55+.55*(a.z+b.z));vec3 ink=mix(vec3(.13,.4,.82),vec3(1.,.46,.13),z);float w=aa*(.9+z);float pulse=exp(-pow(abs(fract(float(i)/210.-uTime*.065+.5)-.5)*15.,2.));c+=ink*(.8+pulse*.85)* (1.35*exp(-d*d/(w*w))+.15*exp(-d*60.));a=b;}}float grid=min(abs(fract(p.x*5.)-.5),abs(fract(p.y*5.)-.5));c+=vec3(.005,.012,.02)*(1.-smoothstep(.005,.025,grid));color=vec4(tone(c),1.);}
+void mainImage(out vec4 color,in vec2 pixel){
+    vec2 p=uvp(pixel)*1.10;
+    float t=uTime*.16,aa=2.4/min(uResolution.x,uResolution.y);
+    vec3 c=vec3(.002,.007,.015)+vec3(.008,.015,.024)*exp(-dot(p,p));
+    for(int g=0;g<21;g++){
+        vec4 bound=rlBounds[g];
+        vec2 center=rlProject(bound.xyz,t).xy;
+        float radius=bound.w+.086;
+        if(dot(p-center,p-center)>radius*radius)continue;
+        int base=g*10;
+        vec3 a=rlProject(rlPts[base],t);
+        for(int j=1;j<=10;j++){
+            int i=base+j;
+            if(i>=210)break;
+            vec3 b=rlProject(rlPts[i],t);
+            vec2 lo=min(a.xy,b.xy)-.06,hi=max(a.xy,b.xy)+.06;
+            if(any(lessThan(p,lo))||any(greaterThan(p,hi))){
+                a=b;
+                continue;
+            }
+            float d=seg(p,a.xy,b.xy);
+            float z=sat(.55+.55*(a.z+b.z));
+            vec3 ink=mix(vec3(.13,.4,.82),vec3(1.,.46,.13),z);
+            float w=aa*(.9+z);
+            float pulse=exp(-pow(abs(fract(float(i)/210.-uTime*.065+.5)-.5)*15.,2.));
+            c+=ink*(.8+pulse*.85)* (1.35*exp(-d*d/(w*w))+.15*exp(-d*60.));
+            a=b;
+        }
+    }
+    float grid=min(abs(fract(p.x*5.)-.5),abs(fract(p.y*5.)-.5));
+    c+=vec3(.005,.012,.02)*(1.-smoothstep(.005,.025,grid));
+    color=vec4(tone(c),1.);
+}

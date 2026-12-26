@@ -5,12 +5,12 @@ vec3 atgBacklight(vec2 p,float t){
  float warm=exp(-dot(p-warmPos,p-warmPos)*2.35);
  float cool=exp(-dot(p-coolPos,p-coolPos)*3.65);
  float ribbonY=.13*sin(p.x*2.05+t*.10)+.07;
- float ribbon=exp(-pow((p.y-ribbonY)*18.,2.));
+ float ribbon=exp(-llSquare((p.y-ribbonY)*18.));
  float sweepX=.76*sin(t*.105+.8);
- float sweep=exp(-pow((p.x-sweepX)*5.5,2.))*exp(-pow((p.y+.17)*2.4,2.));
+ float sweep=exp(-llSquare((p.x-sweepX)*5.5))*exp(-llSquare((p.y+.17)*2.4));
  float transitX=.84*sin(t*.155+.4);
- float movingCore=exp(-pow((p.x-transitX)*5.4,2.))*exp(-pow((p.y-.17)*5.2,2.));
- float horizon=exp(-pow((p.y+.68)*5.5,2.));
+ float movingCore=exp(-llSquare((p.x-transitX)*5.4))*exp(-llSquare((p.y-.17)*5.2));
+ float horizon=exp(-llSquare((p.y+.68)*5.5));
  vec3 c=vec3(.006,.014,.019);
  c+=vec3(1.48,.61,.17)*warm+vec3(.045,.34,.50)*cool;
  c+=vec3(.19,.105,.042)*ribbon+vec3(.86,.43,.14)*sweep+vec3(.055,.085,.105)*horizon;
@@ -70,7 +70,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  pane*=.92+.08*smoothstep(.018,.15,edge);
  float r=length(p),outside=smoothstep(.91,1.18,r);
  pane=mix(pane,pane*.32,outside);
- float frameShadow=exp(-pow((r-.884)*125.,2.));
+ float frameShadow=exp(-llSquare((r-.884)*125.));
  pane*=1.-.12*frameShadow;
  float frameBody=smoothstep(.765,.779,r)*(1.-smoothstep(.873,.888,r));
  float innerLip=exp(-abs(r-.779)*235.);
@@ -95,7 +95,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float screwDist=length(vec2(radial,tangential));
  float screwHead=1.-smoothstep(.007,.012,screwDist);
  float screwRim=exp(-abs(screwDist-.011)*620.);
- float screwSlot=exp(-pow(radial*255.,2.))*exp(-pow(tangential*690.,2.));
+ float screwSlot=exp(-llSquare(radial*255.))*exp(-llSquare(tangential*690.));
  pane=mix(pane,vec3(.16,.080,.025),screwHead*.78);
  pane+=vec3(1.,.72,.34)*screwRim*.58;
  pane-=vec3(.018,.010,.004)*screwSlot*.90;
@@ -108,7 +108,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  pane-=vec3(.020,.012,.007)*(innerGasket*.65+outerGasket*.8);
  pane+=vec3(.90,.53,.18)*exp(-abs(r-.758)*300.)*.12;
  pane+=vec3(.82,.44,.13)*exp(-abs(r-.896)*280.)*.10;
- float innerGlow=exp(-pow((r-.752)*68.,2.));
+ float innerGlow=exp(-llSquare((r-.752)*68.));
  pane+=vec3(.17,.075,.018)*innerGlow*(.72+.28*sin(t*.12));
  float vignette=1.-.16*smoothstep(.45,1.55,length(p));
  pane*=vignette;

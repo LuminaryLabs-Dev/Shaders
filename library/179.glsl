@@ -19,8 +19,8 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     // Cold abyss, filtered surface light and restrained moving caustics.
     vec3 col=mix(vec3(.0012,.005,.012),vec3(.003,.022,.034),smoothstep(-.95,1.05,p.y));
-    float beam1=exp(-pow((p.x+.72+.11*sin(p.y*2.1+t*.035))*3.2,2.));
-    float beam2=exp(-pow((p.x-.92+.07*sin(p.y*2.7-t*.028))*4.0,2.));
+    float beam1=exp(-llSquare((p.x+.72+.11*sin(p.y*2.1+t*.035))*3.2));
+    float beam2=exp(-llSquare((p.x-.92+.07*sin(p.y*2.7-t*.028))*4.0));
     col+=vec3(.007,.037,.050)*(beam1*.36+beam2*.17)*smoothstep(-.05,.98,p.y);
     float caustic=.5+.5*cos(p.x*7.4+sin(p.y*4.2+t*.075)*1.7);
     caustic*=.5+.5*cos(p.x*11.7-sin(p.y*5.4-t*.06)*1.2);
@@ -59,7 +59,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float plumeAxis=.043*sin(h*4.3-t*.72)+.026*sin(h*8.6+t*.38);
     float plumeWidth=.048+.226*smoothstep(-.02,1.0,h);
     float plumeTop=1.19+.105*sin(p.x*5.1-t*.31)+.055*sin(p.x*12.3+t*.57);
-    float plumeMask=exp(-pow((p.x-plumeAxis)/plumeWidth,2.)*.58)*smoothstep(-.02,.14,h)*(1.-smoothstep(plumeTop,plumeTop+.27,h));
+    float plumeMask=exp(-llSquare((p.x-plumeAxis)/plumeWidth)*.58)*smoothstep(-.02,.14,h)*(1.-smoothstep(plumeTop,plumeTop+.27,h));
     float filamentPhase=sin((p.x-plumeAxis)*22.+sin(p.y*5.2-t*.45)*2.1+t*.72);
     float filamentLight=pow(max(0.,.5+.5*filamentPhase),10.);
     float filamentShadow=pow(max(0.,.5-.5*filamentPhase),12.);
@@ -70,7 +70,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float sideH=p.y+.52;
     float sideCenter=-.29+.024*sin(sideH*5.2-t*.48);
     float sideWidth=.045+.095*smoothstep(.0,.48,sideH);
-    float sideBody=exp(-pow((p.x-sideCenter)/sideWidth,2.));
+    float sideBody=exp(-llSquare((p.x-sideCenter)/sideWidth));
     float sideEnvelope=smoothstep(-.025,.12,sideH)*(1.-smoothstep(.42,.76,sideH));
     col+=vec3(.38,.18,.060)*sideBody*sideEnvelope*.42;
 
@@ -115,14 +115,14 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     // Sulfur-bright outlet lip, dark throat and heat bleeding into the stone.
     float mouthR=length(vec2(p.x/.148,(p.y+.304)/.033));
-    float rim=exp(-pow((mouthR-1.)*5.5,2.));
+    float rim=exp(-llSquare((mouthR-1.)*5.5));
     float opening=1.-smoothstep(.62,.94,mouthR);
     col=mix(col,vec3(.0018,.005,.008),opening*chimney);
     col+=vec3(.92,.25,.038)*rim*(.36+.25*sin(t*2.1));
     col+=vec3(.14,.060,.015)*exp(-length((p-vec2(0.,-.49))*vec2(1.15,2.35))*18.);
 
     // Sparse rising bubbles stay close to the active water column.
-    float bubbleRegion=exp(-pow((p.x-.025*sin(p.y*3.0-t*.25))/(.16+.17*smoothstep(-.3,.85,p.y)),2.));
+    float bubbleRegion=exp(-llSquare((p.x-.025*sin(p.y*3.0-t*.25))/(.16+.17*smoothstep(-.3,.85,p.y))));
     bubbleRegion*=smoothstep(-.58,-.18,p.y);
     float bubbles=ventBubble(p,14.,.12,4.3,t)*bubbleRegion;
     col+=vec3(.19,.56,.60)*bubbles*.82;

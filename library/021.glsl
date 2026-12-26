@@ -68,8 +68,8 @@ vec3 snDisk(vec3 ro,vec3 rd,vec3 center,vec3 tint,float radius,float angle,float
     float r=length(vec2(p.x,p.y*.34));
     float edge=radius*(1.+.065*sin(az*2.+uTime*.32)+.028*sin(az*5.-uTime*.42));
     float width=max(.0045,radius*.18);
-    float ring=exp(-pow((r-edge)/width,2.));
-    float inner=exp(-pow((r-radius*.48)/max(.003,radius*.14),2.));
+    float ring=exp(-llSquare((r-edge)/width));
+    float inner=exp(-llSquare((r-radius*.48)/max(.003,radius*.14)));
     float turn=(az+3.14159265)/6.2831853;
     float armA=exp(-abs(r-radius*(.39+.22*turn+.035*sin(az*2.-uTime*.36)))/width);
     float armB=exp(-abs(r-radius*(.72-.17*turn+.028*cos(az*3.+uTime*.29)))/(width*1.15));

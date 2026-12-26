@@ -1,16 +1,16 @@
 // Raku Vessel: hollow lathed ceramic, copper-teal raku glaze, and fired crackle.
 float vesselRadius(float y) {
-    float belly = .17 + .315 * exp(-pow((y + .27) * 2.8, 2.0));
-    float shoulder = .105 * exp(-pow((y - .32) * 3.8, 2.0));
-    float neck = .040 * exp(-pow((y - .61) * 13.0, 2.0));
-    float foot = .032 * exp(-pow((y + .685) * 34.0, 2.0));
-    float lip = .058 * exp(-pow((y - .715) * 42.0, 2.0));
+    float belly = .17 + .315 * exp(-llSquare((y + .27) * 2.8));
+    float shoulder = .105 * exp(-llSquare((y - .32) * 3.8));
+    float neck = .040 * exp(-llSquare((y - .61) * 13.0));
+    float foot = .032 * exp(-llSquare((y + .685) * 34.0));
+    float lip = .058 * exp(-llSquare((y - .715) * 42.0));
     return belly + shoulder - neck + foot + lip;
 }
 
 float vesselInnerRadius(float y) {
     float cavity = smoothstep(-.52, -.405, y);
-    float inner = vesselRadius(y) - (.058 + .012 * exp(-pow((y + .08) * 2.0, 2.0)));
+    float inner = vesselRadius(y) - (.058 + .012 * exp(-llSquare((y + .08) * 2.0)));
     return max(0.0, inner) * cavity;
 }
 
@@ -123,8 +123,8 @@ vec3 rakuMaterial(vec3 p, vec3 n, vec3 v) {
     float pores = noise2(uv * 61.0);
     base *= .965 + .055 * pores;
 
-    float lip = exp(-pow((p.y - .724) * 76.0, 2.0));
-    float foot = exp(-pow((p.y + .688) * 84.0, 2.0));
+    float lip = exp(-llSquare((p.y - .724) * 76.0));
+    float foot = exp(-llSquare((p.y + .688) * 84.0));
     base = mix(base, vec3(.31, .105, .028), .40 * lip + .20 * foot);
 
     float rough = clamp(.235 + .14 * (1.0 - broad) + .065 * carbon + .035 * pores, .19, .47);
@@ -139,7 +139,7 @@ vec3 rakuMaterial(vec3 p, vec3 n, vec3 v) {
 
 vec3 pedestalMaterial(vec3 p, vec3 n, vec3 v) {
     float grain = fb(p.xz * 22.0 + vec2(2.0, 5.0));
-    float band = exp(-pow((p.y + .785) * 90.0, 2.0));
+    float band = exp(-llSquare((p.y + .785) * 90.0));
     vec3 base = mix(vec3(.010, .013, .015), vec3(.052, .033, .022), grain * .72);
     base = mix(base, vec3(.30, .105, .030), band * .65);
     return studio(base, .12, .31 + .10 * grain, n, v) * .82;
@@ -151,7 +151,7 @@ vec3 studioBackdrop(vec2 p) {
     bg += vec3(.018, .027, .026) * exp(-dot(p - vec2(-.22, .25), p - vec2(-.22, .25)) * 1.6);
     float halo = exp(-dot(p - vec2(.05, .12), p - vec2(.05, .12)) * 1.25);
     bg += vec3(.012, .014, .012) * halo;
-    float grounding = exp(-p.x * p.x * 2.3 - pow((p.y + .76) / .085, 2.0));
+    float grounding = exp(-p.x * p.x * 2.3 - llSquare((p.y + .76) / .085));
     bg *= 1.0 - .22 * grounding;
     bg += vec3(.010, .007, .004) * grounding;
     float vignette = 1.0 - smoothstep(.16, 1.72, length(p * vec2(.58, .82)));

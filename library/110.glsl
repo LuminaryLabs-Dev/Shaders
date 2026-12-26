@@ -51,8 +51,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     float grooveLip=exp(-grooveLipX*grooveLipX);
 
     float tileDome=.044*(1.-smoothstep(.20,.455,r));
-    float bevel=.012*exp(-pow((r-.428)/.018,2.));
-    float tileLip=.009*exp(-pow((edge+.008)/.014,2.));
+    float bevel=.012*exp(-llSquare((r-.428)/.018));
+    float tileLip=.009*exp(-llSquare((edge+.008)/.014));
     float h=tileDome+bevel+tileLip-.045*cut+.0055*grooveLip*(1.-cut);
     float grain=.58*noise2(z*7.8)+.27*noise2(z*15.9+vec2(7.0,3.0))+.15*noise2(z*31.7+vec2(4.0,9.0));
     float fine=noise2(z*73.+vec2(3.1,8.7));

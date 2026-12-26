@@ -18,7 +18,6 @@ float chromeStrip(vec3 r,vec3 axis,float center,float width){
 }
 void mainImage(out vec4 color,in vec2 px){
     vec2 p=uvp(px);float t=uTime*.34;
-    float h=chromeHeight(p,t);
     vec2 slope=vec2(chromeHeight(p+vec2(.002,0.),t)-chromeHeight(p-vec2(.002,0.),t),chromeHeight(p+vec2(0.,.002),t)-chromeHeight(p-vec2(0.,.002),t))/.004;
     vec3 n=normalize(vec3(-slope*(1.12-.105*smoothstep(.35,1.65,length(slope))),1.));
     vec3 v=normalize(vec3(-p*.082,1.));

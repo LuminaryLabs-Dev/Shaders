@@ -73,7 +73,7 @@ void mainImage(out vec4 color,in vec2 pixel){
   float outer=1.-smoothstep(.087,.087+aa,r);
   float collar=exp(-((r-.073)/.0055)*((r-.073)/.0055));
   float face=1.-smoothstep(.061,.061+aa,r);
-  float radial=smoothstep(.060,.012,r);
+  float radial=1.0-smoothstep(.012,.060,r);
   vec3 metal=mix(vec3(.026,.044,.064),vec3(.22,.29,.34),radial);
   rx=(d.x+.018)/.017;ry=d.y/.046;
   metal+=vec3(.16,.23,.28)*exp(-rx*rx)*exp(-ry*ry);

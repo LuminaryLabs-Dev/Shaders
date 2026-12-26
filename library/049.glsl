@@ -1,6 +1,18 @@
 vec4 stateAt(vec2 uv){return texture(uState,fract(uv));}
-vec4 neighbor4(vec2 uv){vec2 e=1./uStateResolution;return stateAt(uv+vec2(e.x,0))+stateAt(uv-vec2(e.x,0))+stateAt(uv+vec2(0,e.y))+stateAt(uv-vec2(0,e.y));}
-vec4 stepState(vec2 uv){if(uStep==0){float cell=step(.67,h2(floor(uv*uStateResolution)));return vec4(cell,cell,0,1);}float count=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){if(x==0&&y==0)continue;count+=step(.5,stateAt(uv+vec2(float(x),float(y))/uStateResolution).r);}vec4 s=stateAt(uv);float live=(count==3.||(count==2.&&s.r>.5))?1.:0.;return vec4(live,live*min(1.,s.g+.07),s.b*.94+live*.06,1.);}
+vec4 stepState(vec2 uv){
+    if(uStep==0){
+        float cell=step(.67,h2(floor(uv*uStateResolution)));
+        return vec4(cell,cell,0,1);
+    }
+    float count=0.;
+    for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+        if(x==0&&y==0)continue;
+        count+=step(.5,stateAt(uv+vec2(float(x),float(y))/uStateResolution).r);
+    }
+    vec4 s=stateAt(uv);
+    float live=(count==3.||(count==2.&&s.r>.5))?1.:0.;
+    return vec4(live,live*min(1.,s.g+.07),s.b*.94+live*.06,1.);
+}
 // A living city atlas: geometric cells, lineage light and fading historical terrain.
 // The feedback update above is deliberately unchanged: B3/S23, age, and trail.
 vec4 ccAt(vec2 id){return stateAt((id+.5)/uStateResolution);}

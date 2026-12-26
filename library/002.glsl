@@ -24,8 +24,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=vec3(.32,.44,.88)*starsB*.055;
 
     float trans=1.;
-    for(int i=0;i<6;i++){
-        float f=float(i),z=f/5.;
+    const int curtainCount=6;
+    for(int i=0;i<curtainCount;i++){
+        float f=float(i),z=f/float(curtainCount-1);
         float drift=x-t*.047;
         float a=x*2.45+t*.69+f*.24+flow*3.1;
         float y=-.465+f*.133

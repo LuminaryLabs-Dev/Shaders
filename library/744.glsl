@@ -14,7 +14,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  base=mix(base,vec3(.53,.36,.15),fade);
  float frame=1.-smoothstep(aa,aa*2.,abs(max(abs(p.x)-.74,abs(p.y)-.83)));base=mix(base,vec3(.75,.48,.22),frame*.70);
  float reg=0.;for(int i=0;i<4;i++){vec2 k=vec2(mod(float(i),2.)*2.-1.,floor(float(i)/2.)*2.-1.)*vec2(.69,.78);reg=max(reg,1.-smoothstep(.005,.010,min(max(abs(p.x-k.x),abs(p.y-k.y)-.028),max(abs(p.y-k.y),abs(p.x-k.x)-.028))));}base=mix(base,vec3(.76,.6,.32),reg);
- float scan=exp(-pow((p.y-mix(-1.,1.,expose))/.045,2.))*sin(PI*expose);base+=(1.-fade)*scan*vec3(.5,.34,.1);
+ float scan=exp(-llSquare((p.y-mix(-1.,1.,expose))/.045))*sin(PI*expose);base+=(1.-fade)*scan*vec3(.5,.34,.1);
  base+=.035*(noise2(pixel*.22)-.5);vec3 c=mix(bg,base,1.-smoothstep(-aa,aa,plate));
  color=vec4(clamp(c,0.,1.),1.);
 }

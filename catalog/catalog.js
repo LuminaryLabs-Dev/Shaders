@@ -1,5 +1,7 @@
 export const categories={procedural:'Procedural',materials:'Materials & PBR',geometry:'Geometry',environments:'Environments',volumetric:'Volumetric',fractals:'Fractals',optics:'Optics',rhythmic:'Rhythmic',storytelling:'Storytelling',simulations:'Simulations'};
 export function validatePair(r){
+ if(r.updateHz!==undefined&&(r.renderMode!=='multipass'||!Number.isInteger(r.updateHz)||r.updateHz<1||r.updateHz>30))
+   throw Error('Invalid simulation update rate '+r.id);
  const {screen,mesh}=r.variants??{};
  const ok=(screen==='paired'&&mesh==='paired'&&r.renderMode==='single-pass')||
    (screen==='native'&&mesh==='uv-relief'&&r.renderMode!=='mesh')||

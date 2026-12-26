@@ -16,7 +16,7 @@ float ferroHeight(vec2 p,float t,out float spikeMask,out float flow,out float gr
     float spike=amplitude*needle;
 
     // A low magnetic shoulder joins the peaks to the shared liquid annulus.
-    float foot=.026*exp(-pow((d-1.02)/.27,2.));
+    float foot=.026*exp(-llSquare((d-1.02)/.27));
     float ringDelta=(r-.432)/.165;
     float ringBase=.112*exp(-ringDelta*ringDelta);
     float core=.315*exp(-r*r*17.5);
@@ -29,7 +29,7 @@ float ferroHeight(vec2 p,float t,out float spikeMask,out float flow,out float gr
     float ripplePhase=35.5*r-1.72*t+1.75*(broad-.5)+.48*sin(6.*a-.17*t)*smoothstep(.05,.23,r);
     flow=.5+.5*sin(ripplePhase);
     float ripples=.018*sin(ripplePhase)*exp(-r*1.76)*smoothstep(.08,.26,r);
-    float basinWhorl=.008*sin(6.*a-.19*t+19.*r)*exp(-pow((r-.29)/.105,2.));
+    float basinWhorl=.008*sin(6.*a-.19*t+19.*r)*exp(-llSquare((r-.29)/.105));
     float spikeRings=.0055*sin(17.*d-1.05*t+1.8*(fine-.5))*exp(-d*3.4);
     float brushDelta=(r-.49)/.24;
     float brush=.0022*sin(72.*r+2.3*sin(12.*a-.16*t)+1.8*(fine-.5))*exp(-brushDelta*brushDelta);

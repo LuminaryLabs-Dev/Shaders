@@ -4,7 +4,7 @@ float boatTri(vec2 p,vec2 a,vec2 b,vec2 c){float s=sign(boatCross(b-a,c-a));floa
 float boatLine(vec2 p,vec2 a,vec2 b,float width){float d=seg(p,a,b);float aa=max(fwidth(d),.0008);return 1.-smoothstep(width-aa,width+aa,d);}
 float boatDisk(vec2 p,vec2 c,float r){float d=length(p-c)-r;float aa=max(fwidth(d),.0008);return 1.-smoothstep(-aa,aa,d);}
 void mainImage(out vec4 color,in vec2 px){
- vec2 p=uvp(px);float phase=6.2831853*fract(uTime/max(uDuration,1.));float sunUp=cos(phase);float day=.5+.5*cos(phase);float dusk=exp(-pow(sunUp/.31,2.));float h=-.105;
+ vec2 p=uvp(px);float phase=6.2831853*fract(uTime/max(uDuration,1.));float sunUp=cos(phase);float day=.5+.5*cos(phase);float dusk=exp(-llSquare(sunUp/.31));float h=-.105;
  vec2 sunPos=vec2(.88*cos(phase),.02+.30*sin(phase));
  vec3 celestialTint=mix(vec3(.55,.74,1.05),vec3(1.25,.67,.30),day);
  float skyH=smoothstep(h-.06,1.08,p.y);
@@ -27,8 +27,8 @@ void mainImage(out vec4 color,in vec2 px){
  c=mix(c,cloudColor,cloudMask*.82);
  float farNoise=noise2(vec2(p.x*2.0+4.3,2.0));
  float nearNoise=noise2(vec2(p.x*3.65-2.4,1.7));
- float farRidge=h+.135+(farNoise-.5)*.31+.018*sin(p.x*1.25+phase*.06)-.085*exp(-pow(p.x/.30,2.));
- float nearRidge=h+.035+(nearNoise-.5)*.205+.012*sin(p.x*2.15-phase*.05)-.035*exp(-pow(p.x/.34,2.));
+ float farRidge=h+.135+(farNoise-.5)*.31+.018*sin(p.x*1.25+phase*.06)-.085*exp(-llSquare(p.x/.30));
+ float nearRidge=h+.035+(nearNoise-.5)*.205+.012*sin(p.x*2.15-phase*.05)-.035*exp(-llSquare(p.x/.34));
  float farMask=step(h,p.y)*(1.-step(farRidge,p.y));
  float nearMask=step(h,p.y)*(1.-step(nearRidge,p.y));
  vec3 farColor=mix(vec3(.065,.105,.20),vec3(.28,.18,.19),day);
@@ -86,7 +86,7 @@ void mainImage(out vec4 color,in vec2 px){
   sailR=boatTri(q,vec2(.02,.29),vec2(.17,.025),vec2(.02,.025));
  }
  if(p.y<h)c=water;
- float boatShadow=exp(-pow((p.x-boatPos.x)*4.6,2.)-pow((p.y-(h-.022))*29.,2.));
+ float boatShadow=exp(-llSquare((p.x-boatPos.x)*4.6)-llSquare((p.y-(h-.022))*29.));
  c=mix(c,c*vec3(.28,.43,.54),boatShadow*.34);
  float paperGrain=.5;if(max(sailL,sailR)+max(hullL,hullR)>.0)paperGrain=noise2(q*142.+vec2(2.1,5.4));
  float paperWash=.5+.5*sin(q.x*34.+q.y*11.)*sin(q.y*27.-q.x*5.);

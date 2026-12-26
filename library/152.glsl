@@ -62,12 +62,12 @@ vec3 marble(vec3 p,vec3 n,float kind){
 }
 float shafts(vec2 p,float time){
     float sway=0.16*sin(p.y*1.22+time*0.30);
-    float a=exp(-pow((p.x-(0.25+sway))*3.25,2.0));
-    float b=exp(-pow((p.x-(-0.46-sway*0.76))*3.55,2.0));
-    float c=exp(-pow((p.x-(0.015+sway*0.30))*5.25,2.0));
+    float a=exp(-llSquare((p.x-(0.25+sway))*3.25));
+    float b=exp(-llSquare((p.x-(-0.46-sway*0.76))*3.55));
+    float c=exp(-llSquare((p.x-(0.015+sway*0.30))*5.25));
     float veil=smoothstep(-0.42,0.96,p.y);
     float ripple=0.62+0.38*(0.5+0.5*sin(p.y*5.0+sin(p.x*3.8+time*0.46)));
-    float broad=exp(-pow((p.x-(0.02+0.07*sin(time*0.48)))*1.25,2.0))*0.20;
+    float broad=exp(-llSquare((p.x-(0.02+0.07*sin(time*0.48)))*1.25))*0.20;
     return (a*0.72+b*0.54+c*0.40+broad)*veil*ripple;
 }
 void mainImage(out vec4 color,in vec2 pixel){
@@ -154,7 +154,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         float angle=atan(normal.z,normal.x),y=hit.y;
         vec3 base=marble(hit,normal,material);
         if(material==5.0){
-            float archTop=3.38+0.54*sqrt(max(0.0,1.0-pow(hit.x/1.34,2.0)));
+            float archTop=3.38+0.54*sqrt(max(0.0,1.0-llSquare(hit.x/1.34)));
             float edge=min(1.34-abs(hit.x),min(hit.y-0.18,archTop-hit.y));
             float frame=1.0-smoothstep(0.10,0.19,edge);
             if(frame>0.01){

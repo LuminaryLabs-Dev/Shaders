@@ -104,13 +104,13 @@ void mainImage(out vec4 color,in vec2 pixel){
     c*=1.0-0.29*smoothstep(0.62,1.08,radius);
 
     // The chamber wall reads as a thin glass seal, not a heavy graphic frame.
-    float rimOuter=exp(-pow((radius-0.951)/0.0080,2.0));
-    float rimInner=exp(-pow((radius-0.921)/0.0028,2.0));
-    float rimSeal=exp(-pow((radius-0.887)/0.0016,2.0));
+    float rimOuter=exp(-llSquare((radius-0.951)/0.0080));
+    float rimInner=exp(-llSquare((radius-0.921)/0.0028));
+    float rimSeal=exp(-llSquare((radius-0.887)/0.0016));
     float glassArc=0.5+0.5*cos(angle*2.0+0.6+uTime*0.026);
     float glassArc2=0.5+0.5*cos(angle*5.0-1.1-uTime*0.017);
-    float glintA=exp(-pow((angle-0.72)/0.105,2.0));
-    float glintB=exp(-pow((angle+2.42)/0.145,2.0));
+    float glintA=exp(-llSquare((angle-0.72)/0.105));
+    float glintB=exp(-llSquare((angle+2.42)/0.145));
     c+=vec3(0.014,0.048,0.064)*rimOuter*(0.40+0.60*glassArc);
     c+=vec3(0.006,0.019,0.027)*rimInner;
     c+=vec3(0.008,0.027,0.038)*rimSeal*(0.38+0.62*glassArc2);

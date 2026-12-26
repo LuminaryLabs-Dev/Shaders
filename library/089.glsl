@@ -1,4 +1,4 @@
-float p3Gauss(float x,float w){return exp(-pow(x/max(w,.0001),2.));}
+float p3Gauss(float x,float w){return exp(-llSquare(x/max(w,.0001)));}
 float p3Fbm(vec2 p){
     float v=0.,a=.5;
     for(int i=0;i<4;i++){
@@ -95,8 +95,8 @@ void mainImage(out vec4 color,in vec2 pixel){
         vec2 d=q-vec2(side*.600,.003);
         float core=exp(-dot(d*vec2(11.5,19.),d*vec2(11.5,19.)));
         float glow=exp(-length(d*vec2(3.0,5.5)));
-        float redWing=p3Gauss(d.x*side+.038,.030)*exp(-pow(d.y*15.,2.));
-        float blueWing=p3Gauss(d.x*side-.055,.053)*exp(-pow(d.y*11.,2.));
+        float redWing=p3Gauss(d.x*side+.038,.030)*exp(-llSquare(d.y*15.));
+        float blueWing=p3Gauss(d.x*side-.055,.053)*exp(-llSquare(d.y*11.));
         sky+=vec3(1.0,.945,.835)*core*.55;
         sky+=vec3(1.0,.43,.24)*redWing*.18;
         sky+=vec3(.38,.67,1.0)*blueWing*.145;

@@ -36,8 +36,8 @@ void mainImage(out vec4 color,in vec2 pixel){
  stage=mix(stage,vec3(.006,.014,.032),shadow*.64);
  stage+=vec3(.15,.065,.030)*penumbra*.19;
  float radius=length((p-light)*vec2(.90,1.));
- float ringA=exp(-pow((radius-.205)/.008,2.));
- float ringB=exp(-pow((radius-.355)/.012,2.));
+ float ringA=exp(-llSquare((radius-.205)/.008));
+ float ringB=exp(-llSquare((radius-.355)/.012));
  stage+=vec3(.22,.095,.038)*(ringA*.038+ringB*.016)*wash;
  float gx=abs(fract(p.x*9.)-.5),gy=abs(fract(p.y*9.)-.5);
  float aaX=max(fwidth(p.x*9.)*1.1,.0005),aaY=max(fwidth(p.y*9.)*1.1,.0005);
@@ -78,7 +78,7 @@ void mainImage(out vec4 color,in vec2 pixel){
   vec3 lit=material*diffuse+edgeColor*bevel*(.075+.32*ndl);
   lit+=vec3(1.,.80,.56)*spec*.30+edgeColor*fres*.085;
   lit*=1.+textureField*.014*detail;
-  float glint=exp(-pow((local.x+.028)/.018,2.)-pow((local.y-.045)/.075,2.));
+  float glint=exp(-llSquare((local.x+.028)/.018)-llSquare((local.y-.045)/.075));
   if(i==0)lit+=vec3(1.,.44,.27)*glint*.13;
   c=mix(c,lit,body);
   c+=edgeColor*bevel*(1.-body)*.018;

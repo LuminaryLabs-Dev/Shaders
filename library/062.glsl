@@ -91,7 +91,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float depth=clamp((-p.y-.015)/.94,0.,1.);
     float reflectionX=sunX+.035*sin(p.y*15.+t*.32)+.012*sin(p.y*34.-t*.18);
     float reflectionWidth=mix(.045,.155,depth);
-    float reflectionCore=exp(-pow((p.x-reflectionX)/reflectionWidth,2.));
+    float reflectionCore=exp(-llSquare((p.x-reflectionX)/reflectionWidth));
     float glintPhase=p.y*(19.+7.*depth)+.7*sin(p.x*18.+t*.2);
     float glints=1.-smoothstep(.10,.23,abs(fract(glintPhase+.5)-.5));
     float reflectionFade=(1.-smoothstep(.74,1.,depth))*(.82+.18*cos(p.x*12.+p.y*8.));

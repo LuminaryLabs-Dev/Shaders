@@ -50,6 +50,7 @@ function createShowcase(THREE, renderer, bundle, geometry2) {
     wrapS: THREE.RepeatWrapping,
     wrapT: THREE.RepeatWrapping
   })) : [];
+  const stepSeconds = 1 / (bundle.item.updateHz ?? 30);
   let last = null, elapsed = 0;
   function step(t) {
     const i = uniforms.uStep.value % 2;
@@ -68,8 +69,8 @@ function createShowcase(THREE, renderer, bundle, geometry2) {
         if (last === null) step(0);
         elapsed = Math.min(0.18, elapsed + Math.min(0.15, Math.max(0, t - (last ?? t))));
         last = t;
-        while (elapsed >= 1 / 30) {
-          elapsed -= 1 / 30;
+        for (let k = 0; k < 5 && elapsed >= stepSeconds; k++) {
+          elapsed -= stepSeconds;
           step(t - elapsed);
         }
       }
@@ -98,6 +99,8 @@ function threeModule(bundle) {
 // build/sdk/catalog/catalog.js
 var categories = { procedural: "Procedural", materials: "Materials & PBR", geometry: "Geometry", environments: "Environments", volumetric: "Volumetric", fractals: "Fractals", optics: "Optics", rhythmic: "Rhythmic", storytelling: "Storytelling", simulations: "Simulations" };
 function validatePair(r) {
+  if (r.updateHz !== void 0 && (r.renderMode !== "multipass" || !Number.isInteger(r.updateHz) || r.updateHz < 1 || r.updateHz > 30))
+    throw Error("Invalid simulation update rate " + r.id);
   const { screen, mesh } = r.variants ?? {};
   const ok = screen === "paired" && mesh === "paired" && r.renderMode === "single-pass" || screen === "native" && mesh === "uv-relief" && r.renderMode !== "mesh" || screen === "material-plane" && mesh === "native" && r.renderMode === "mesh";
   if (!ok) throw Error("Invalid shader pair " + r.id);
@@ -377,6 +380,7 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
     resource.read = 1 - resource.read;
     resource.step++;
   }
+  const stepSeconds = 1 / (item.updateHz ?? 30);
   resource.draw = (w, h, time, quality, freeze = false, settings = {}) => {
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
@@ -386,13 +390,12 @@ function buildExperience(gl, item, source, program, updateProgram = null) {
       resource.lastTime = time;
       if (resource.step === 0) {
         advance(0, quality);
-        if (freeze) for (let i = 0; i < 24; i++) advance((i + 1) / 30, quality);
+        if (freeze) for (let i = 1; i <= 24; i++) advance(i * stepSeconds, quality);
       }
       if (!freeze) {
-        const interval = item.id === 49 ? 1 / 12 : 1 / 30;
         resource.accumulator = Math.min(0.18, resource.accumulator + delta);
-        for (let k = 0; k < 5 && resource.accumulator >= interval; k++) {
-          resource.accumulator -= interval;
+        for (let k = 0; k < 5 && resource.accumulator >= stepSeconds; k++) {
+          resource.accumulator -= stepSeconds;
           advance(time - resource.accumulator, quality);
         }
       }
@@ -739,12 +742,20 @@ function variantFor(item, source, variant) {
       break;
     case "uv-relief":
       if (key !== "mesh" || item.renderMode === "mesh") throw Error("Invalid relief input");
-      if (item.id === 8 && source.includes("vec3 material(")) {
+      const material = item.meshMaterial ?? { 8: "opaline", 9: "bronze", 10: "porcelain" }[item.id];
+      let entry;
+      if (material) {
+        const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (comment) => " ".repeat(comment.length));
+        entry = code.search(/\bvoid\s+mainImage\s*\(/);
+        const valid = material === "bronze" ? /\bvec3\s+bronzeMaterial\s*\(/.test(code) : ["opaline", "porcelain"].includes(material) && /\bvec3\s+material\s*\(/.test(code);
+        if (!valid || entry < 0) throw Error("Missing mesh material entry for " + item.id);
+      }
+      if (material === "opaline") {
         source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;p.xz=rot(uTime*.12)*p.xz;p.yz=rot(uTime*.038)*p.yz;color=vec4(tone(material(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition))),1.);}";
         break;
       }
-      if (item.id === 10 && source.includes("vec3 material(")) {
-        source = "#define PB_MESH 1\n" + source.slice(0, source.indexOf("void mainImage(")) + `
+      if (material === "porcelain") {
+        source = "#define PB_MESH 1\n" + source.slice(0, entry) + `
 void mainImage(out vec4 color,in vec2 px){
  vec2 uv=vMaterialUV;
  float lon=2.*PI*(uv.x-.5)+uTime*.137;
@@ -754,7 +765,7 @@ void mainImage(out vec4 color,in vec2 px){
 }`;
         break;
       }
-      if (item.id === 9 && source.includes("vec3 bronzeMaterial(")) {
+      if (material === "bronze") {
         source = source.replace(/void\s+mainImage\s*\(/, "void llArtwork(") + "\nvoid mainImage(out vec4 color,in vec2 px){vec3 p=vObject;float a=mod(uTime*.22,2.*PI);p.xz=rot(a)*p.xz;color=vec4(tone(bronzeMaterial(p,normalize(vNormal),normalize(vec3(0,0,3.5)-vPosition),a)),1.);}";
         break;
       }
@@ -914,6 +925,12 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
       changeVariant(surface2);
     }
     form.querySelector("fieldset").hidden = !projected;
+    const lighting = field("lighting");
+    const paired = item?.variants?.mesh === "paired";
+    const relief = item?.variants?.mesh === "uv-relief" && !item.meshMaterial;
+    lighting.closest("label").hidden = surface2 === "skybox" || !(paired || relief);
+    lighting.querySelector('[value="2"]').disabled = !paired;
+    if (!paired && lighting.value === "2") lighting.value = "1";
     field("format").querySelector("[value=unity]").disabled = item?.hash !== "ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472" || item?.variant === "mesh";
     if ((item?.hash !== "ec61ba0c3421eeb3a5505709fb81aa067e77fad03f5b6580501de253907d2472" || item?.variant === "mesh") && field("format").value === "unity") field("format").value = "glsl";
     for (const b of triggers.filter((b2) => b2.dataset.picker)) {

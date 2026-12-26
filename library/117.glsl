@@ -67,7 +67,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         float slope=vaultSlope(q.x);
         float ribSigned=mod(q.z+VAULT_BAY*0.5,VAULT_BAY)-VAULT_BAY*0.5;
         float ribD=abs(ribSigned);
-        float ribNormal=RIB_DEPTH*exp(-0.5*pow(ribSigned/RIB_WIDTH,2.0))*ribSigned/(RIB_WIDTH*RIB_WIDTH);
+        float ribNormal=RIB_DEPTH*exp(-0.5*llSquare(ribSigned/RIB_WIDTH))*ribSigned/(RIB_WIDTH*RIB_WIDTH);
         vec3 n=normalize(vec3(slope,-1.0,ribNormal));
         float arc=vaultArc(q.x);
         float rib=1.0-smoothstep(0.145,0.235,ribD);

@@ -35,7 +35,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float halo=exp(-dot(p*vec2(.82,1.02),p*vec2(.82,1.02))*1.38);
  bg+=vec3(.030,.014,.0048)*halo;
  bg+=vec3(.010,.017,.026)*exp(-dot(p-vec2(-.62,.56),p-vec2(-.62,.56))*2.1);
- float floorGlow=exp(-pow((p.y+1.10)*5.7,2.)-p.x*p.x*1.35);
+ float floorGlow=exp(-llSquare((p.y+1.10)*5.7)-p.x*p.x*1.35);
  bg+=vec3(.074,.029,.006)*floorGlow*.22;
  float vignette=1.-smoothstep(.38,2.10,length(p*vec2(.80,1.0)));
  bg*=.70+.30*vignette;
@@ -77,8 +77,8 @@ void mainImage(out vec4 color,in vec2 pixel){
   float chamberSeam=pow(.5+.5*cos(along*2.85+PI),33.);
   float width=.012+.011*rad;
   float crossSection=sat(1.-shellDistance/max(.001,width));
-  float outerLip=exp(-pow((shellDistance-width*.91)/(width*.105),2.));
-  float innerGroove=exp(-pow((shellDistance-width*.36)/(width*.11),2.));
+  float outerLip=exp(-llSquare((shellDistance-width*.91)/(width*.105)));
+  float innerGroove=exp(-llSquare((shellDistance-width*.36)/(width*.11)));
   float umbilicus=1.-smoothstep(.026,.10,rad);
   vec3 shellColor=mix(vec3(.030,.009,.002),vec3(.39,.145,.023),.18+.78*crossSection);
   shellColor=mix(shellColor,vec3(.88,.52,.14),growthRib*.66);

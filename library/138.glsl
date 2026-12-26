@@ -92,7 +92,7 @@ void mainImage(out vec4 color, in vec2 pixel) {
     vec3 blue = vec3(0.0080, 0.0430, 0.0780);
     vec3 teal = vec3(0.0100, 0.0950, 0.1180);
     vec3 exterior = mix(midnight, blue, 0.24 + 0.44*band);
-    exterior = mix(exterior, teal, 0.16*pow(contour, 2.0));
+    exterior = mix(exterior, teal, 0.16*llSquare(contour));
     vec3 interior = abyss + vec3(0.0025, 0.0100, 0.0180)*filigree;
     vec3 col = m > 64.0 ? exterior : interior;
 

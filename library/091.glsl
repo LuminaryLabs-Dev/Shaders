@@ -96,7 +96,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float bevel=exp(-abs(r-.889)*155.)+exp(-abs(r-.938)*155.);
     stone=mix(stone,vec3(.012,.010,.013),grooveMask*.67);
     stone+=vec3(.20,.12,.062)*bevel*.24;
-    float bead=exp(-pow((r-.93)*245.,2.))*pow(.5+.5*cos(a*48.),12.);
+    float bead=exp(-llSquare((r-.93)*245.))*pow(.5+.5*cos(a*48.),12.);
     stone+=vec3(.31,.17,.075)*bead*.40;
 
     float window=1.-smoothstep(.854,.872,r);

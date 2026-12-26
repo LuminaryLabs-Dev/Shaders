@@ -68,9 +68,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     stone*=.9+.1*cos(atan(poolP.y,poolP.x)*2.);
     c=mix(c,stone,rimMask);
     c=mix(c,vec3(.009,.032,.043),innerMask);
-    float lipLight=exp(-pow((poolR-.986)*95.,2.));
+    float lipLight=exp(-llSquare((poolR-.986)*95.));
     c+=vec3(.055,.13,.15)*lipLight*(.42+.58*sat(poolP.y+.2));
-    float brassLine=exp(-pow((poolR-.944)*180.,2.));
+    float brassLine=exp(-llSquare((poolR-.944)*180.));
     c+=vec3(.045,.034,.016)*brassLine;
 
     // Five smooth parabolic streams keep the ballistic silhouette legible without wire-like overdraw.
@@ -140,7 +140,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=vec3(.009,.03,.034)*flute*colMask;
     c+=vec3(.09,.21,.22)*(1.-smoothstep(.002,.012,abs(p.x-.055)))*step(-.62,p.y)*step(p.y,-.44);
     c+=vec3(.18,.43,.48)*exp(-length((p-vec2(0.,-.374))*vec2(1.5,2.8))*5.);
-    c+=vec3(.055,.043,.024)*exp(-pow((p.y+.414)*180.,2.))*step(abs(p.x),.11);
+    c+=vec3(.055,.043,.024)*exp(-llSquare((p.y+.414)*180.))*step(abs(p.x),.11);
 
     // Thin, low-contrast vapor gives the water a little depth without obscuring the arcs.
     float vaporWave=.5+.5*sin(8.*p.x+3.*sin(6.*p.y-.4*t)+.6*t);

@@ -82,7 +82,7 @@ void mainImage(out vec4 color,in vec2 px){
     mat2 turn=rot(uTime*.072),inverseTurn=rot(-uTime*.072);
     vec2 back=uv*vec2(.82,1.08);
     float halo=exp(-dot(back,back)*.62);
-    float shaft=exp(-pow(uv.x+.12,2.)*7.)*exp(-pow(uv.y-.22,2.)*1.8);
+    float shaft=exp(-llSquare(uv.x+.12)*7.)*exp(-llSquare(uv.y-.22)*1.8);
     vec3 bg=mix(vec3(.003,.006,.010),vec3(.019,.039,.047),halo);
     bg+=vec3(.011,.021,.023)*shaft;
     bg*=1.-.32*smoothstep(.45,1.65,length(uv));

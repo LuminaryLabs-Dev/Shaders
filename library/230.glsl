@@ -1,4 +1,4 @@
-float sgLine(vec2 p,vec2 a,vec2 b,float w){return exp(-pow(seg(p,a,b)/w,2.));}
+float sgLine(vec2 p,vec2 a,vec2 b,float w){return exp(-llSquare(seg(p,a,b)/w));}
 void mainImage(out vec4 color,in vec2 pixel){
  vec2 p=uvp(pixel)*.80;float t=uTime*.5;float aa=2./min(uResolution.x,uResolution.y);float r=length(p);
  vec3 c=vec3(.012,.028,.031)+vec3(.012,.038,.027)*exp(-r*r*.8);

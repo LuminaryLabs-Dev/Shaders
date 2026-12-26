@@ -80,9 +80,9 @@ void mainImage(out vec4 color,in vec2 pixel){
         water+=vec3(1.0,.55,.29)*reflection*1.02;
         float scattered=pow(max(0.0,.5+.5*cos(phaseC+cross*.42)),22.0);
         water+=vec3(.42,.52,.43)*scattered*(.012+.065*d);
-        float shoreSheen=exp(-pow((d-.94)*17.0,2.0));
+        float shoreSheen=exp(-llSquare((d-.94)*17.0));
         water+=vec3(.055,.085,.065)*shoreSheen*(.25+.75*noise2(vec2(x*15.0,t*.06)));
-        float siltEdge=exp(-pow(depth*95.0,2.0))*(.35+.65*noise2(vec2(x*19.0,t*.035+4.0)));
+        float siltEdge=exp(-llSquare(depth*95.0))*(.35+.65*noise2(vec2(x*19.0,t*.035+4.0)));
         water+=vec3(.075,.082,.060)*siltEdge*.32;
         c=water;
     }
@@ -149,8 +149,8 @@ void mainImage(out vec4 color,in vec2 pixel){
         float gap=smoothstep(.02,.18,h2(vec2(id,float(layer)+25.0)));
         mask*=cluster*gap;
         // Preserve a small open window around the sun and its reflection in the distant planes.
-        float sunWindow=1.0-.86*exp(-pow((x-.135)/.095,2.0))*exp(-pow((y-.700)/.11,2.0));
-        float reflectionWindow=1.0-.34*exp(-pow((x-.135)/(.045+.035*k),2.0))*smoothstep(.49,.24,y);
+        float sunWindow=1.0-.86*exp(-llSquare((x-.135)/.095))*exp(-llSquare((y-.700)/.11));
+        float reflectionWindow=1.0-.34*exp(-llSquare((x-.135)/(.045+.035*k)))*(1.0-smoothstep(.24,.49,y));
         mask*=mix(sunWindow*reflectionWindow,1.0,k*.42);
         vec3 reed=mix(vec3(.27,.30,.23),vec3(.018,.045,.042),k);
         reed=mix(reed,vec3(.52,.34,.19),head*.78);

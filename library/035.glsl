@@ -34,8 +34,8 @@ float bsFocus(mat2 hessian){
 }
 float bsBeamField(vec2 p,float y,float t){
     float d=1.-y,width=.046+.082*d;
-    float a=exp(-pow((p.x+.66+.18*d+.045*sin(t*.16+d*1.8))/width,2.));
-    float b=exp(-pow((p.x-.24+.34*d+.035*sin(t*.13+d*2.1+1.1))/(width*1.3),2.));
+    float a=exp(-llSquare((p.x+.66+.18*d+.045*sin(t*.16+d*1.8))/width));
+    float b=exp(-llSquare((p.x-.24+.34*d+.035*sin(t*.13+d*2.1+1.1))/(width*1.3)));
     return (a*.92+b*.66)*(.88+.12*cos(6.4*p.x+2.8*d+t*.18));
 }
 float bsSuspendedParticles(vec2 uv,float t){

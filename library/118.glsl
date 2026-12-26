@@ -99,8 +99,8 @@ void mainImage(out vec4 color,in vec2 pixel){
         float aa=clamp(fwidth(dw),.00048,.003);
         float etched=1.-smoothstep(.0026,.0062+aa,dw);
         float core=1.-smoothstep(.0011,.0030+aa,dw);
-        float bevel=exp(-pow((dw-.0062)/.0022,2.));
-        float groove=exp(-pow((dw-.0092)/.0025,2.));
+        float bevel=exp(-llSquare((dw-.0062)/.0022));
+        float groove=exp(-llSquare((dw-.0092)/.0025));
         float halo=exp(-dw*26.);
         vec2 normal=normalize(vec2(dFdx(dw),dFdy(dw))+vec2(.0001,.0002));
         float bevelLight=.48+.52*max(0.,dot(normal,normalize(vec2(-.62,.78))));
@@ -118,7 +118,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         c+=vec3(.82,.95,1.)*glint*etched*.76;
         c+=vec3(.30,.66,.88)*traveling*etched*.32;
         c+=vec3(.38,.70,.91)*nodes*.18;
-        float nucleus=exp(-pow((radius-.064)/.0055,2.));
+        float nucleus=exp(-llSquare((radius-.064)/.0055));
         c+=vec3(.60,.85,1.)*nucleus*.46;
     }
     float frame=exp(-max(edgeDistance,0.)*32.);

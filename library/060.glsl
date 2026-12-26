@@ -114,10 +114,10 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     float sweepAxis=dot(p,normalize(vec2(-.82,.57)));
     float sweepPosition=-2.65+(1.-cos(6.2831853*fract(uTime/22.)))*2.65;
-    float sweep=exp(-pow((sweepAxis-sweepPosition)*1.48,2.));
+    float sweep=exp(-llSquare((sweepAxis-sweepPosition)*1.48));
     float glint=pow(max(0.,cos(6.*a+uTime*.24)),34.)*exp(-abs(r-filigreeR)*42.)*petalCell;
-    float bead=pow(max(0.,cos(12.*a-uTime*.10)),24.)*exp(-pow((r-innerR*.83)*95.,2.))*center;
-    float sideBead=pow(max(0.,cos(8.*sideA+uTime*.08)),22.)*exp(-pow((sideR-sideShape*.72)*110.,2.))*side;
+    float bead=pow(max(0.,cos(12.*a-uTime*.10)),24.)*exp(-llSquare((r-innerR*.83)*95.))*center;
+    float sideBead=pow(max(0.,cos(8.*sideA+uTime*.08)),22.)*exp(-llSquare((sideR-sideShape*.72)*110.))*side;
     float enamelMask=petal+center+corner+side;
     c+=vec3(.24,.17,.10)*sweep*(enamelMask*.32+wire*.46);
     c+=vec3(1.,.78,.47)*glint*.42;

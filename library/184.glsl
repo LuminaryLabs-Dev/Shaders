@@ -21,7 +21,7 @@ void mainImage(out vec4 color, in vec2 pixel) {
     float beatTime = uTime * uBpm / 60.0;
 
     vec2 stage = p * vec2(0.76, 1.12);
-    float vignette = smoothstep(1.72, 0.10, length(stage));
+    float vignette = 1.0 - smoothstep(0.10, 1.72, length(stage));
     float spotlight = 1.0 - smoothstep(0.12, 1.25, dot(p - vec2(-0.06, 0.08), p - vec2(-0.06, 0.08)));
     vec3 c = mix(vec3(0.0035, 0.007, 0.015), vec3(0.014, 0.027, 0.046), vignette * 0.72);
     c += vec3(0.022, 0.033, 0.050) * spotlight;

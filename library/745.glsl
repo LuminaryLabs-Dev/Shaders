@@ -12,5 +12,5 @@ void mainImage(out vec4 color,in vec2 pixel){
  float rivet=length(p-vec2(-.745,-.23));c=mix(c,vec3(.67,.60,.42),1.-smoothstep(.014,.014+aa,rivet));
  float bowx=.24*sin(t*PI*.5);float bow=seg(p,vec2(bowx-.32,-.72),vec2(bowx+.37,.72));c=mix(c,vec3(.76,.49,.24),1.-smoothstep(.013,.013+aa,bow));
  float hair=seg(p,vec2(bowx-.28,-.72),vec2(bowx+.41,.72));c=mix(c,vec3(.78,.76,.55),1.-smoothstep(.003,.003+aa,hair));
- float pulse=exp(-pow((p.x-bowx)/.055,2.)-pow((p.y-y)/.045,2.));c+=pulse*mask*amp*vec3(.14,.20,.22);float frog=length(p-vec2(bowx-.32,-.72));c=mix(c,vec3(.39,.25,.13),1.-smoothstep(.036,.036+aa,frog));color=vec4(clamp(c,0.,1.),1.);
+ float pulse=exp(-llSquare((p.x-bowx)/.055)-llSquare((p.y-y)/.045));c+=pulse*mask*amp*vec3(.14,.20,.22);float frog=length(p-vec2(bowx-.32,-.72));c=mix(c,vec3(.39,.25,.13),1.-smoothstep(.036,.036+aa,frog));color=vec4(clamp(c,0.,1.),1.);
 }

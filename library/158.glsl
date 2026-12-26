@@ -27,7 +27,7 @@ vec4 chromatophoreCell(vec2 local,float distanceToCenter,float seed,float seed2,
  cellColor=mix(cellColor,plum,smoothstep(.12,.38,seed2)*.30);
  float nucleus=exp(-r*r*4.6);
  float granule=mix(.5,micro,uQuality);
- float pigmentRidge=exp(-pow((r-.71)/.105,2.));
+ float pigmentRidge=exp(-llSquare((r-.71)/.105));
  float arms=6.+floor(seed*7.);
  float armPhase=theta*arms+seed2*6.28318+1.1*sin(theta*3.+seed*6.28318);
  float arm=pow(abs(cos(armPhase)),17.);
@@ -38,11 +38,11 @@ vec4 chromatophoreCell(vec2 local,float distanceToCenter,float seed,float seed2,
  pigment*=.96+.08*(granule-.5);
  pigment*=1.-muscle*.27;
  pigment+=vec3(.10,.19,.16)*muscle*.055;
- float specularArc=pow(max(0.,cos(theta-1.0+seed2*3.1+uTime*.14)),24.)*exp(-pow((r-.82)/.16,2.));
- float innerMembrane=exp(-pow((r-.88)/.055,2.));
+ float specularArc=pow(max(0.,cos(theta-1.0+seed2*3.1+uTime*.14)),24.)*exp(-llSquare((r-.82)/.16));
+ float innerMembrane=exp(-llSquare((r-.88)/.055));
  float filmPhase=r*12.0+seed*6.28318+uTime*.26+granule*1.4;
  vec3 filmColor=.5+.5*cos(vec3(0.,2.094,4.188)+filmPhase);
- rim=exp(-pow((r-.978)/.035,2.));
+ rim=exp(-llSquare((r-.978)/.035));
  iridescence=innerMembrane*(.35+.65*specularArc);
  pigment+=vec3(.23,.12,.035)*pigmentRidge*.18;
  pigment+=vec3(.055,.29,.34)*specularArc*.28+vec3(.07,.26,.30)*rim*.20;
@@ -66,8 +66,8 @@ vec4 secondaryChromatophoreCell(vec2 local,float distanceToCenter,float seed,flo
  float nucleus=exp(-r*r*4.6);
  vec3 pigment=mix(cellColor*.25,cellColor*(.91+.34*activation),smoothstep(.08,.78,r));
  pigment=mix(pigment,cellColor*.38,nucleus*.48);
- float innerMembrane=exp(-pow((r-.88)/.055,2.));
- rim=exp(-pow((r-.978)/.035,2.));
+ float innerMembrane=exp(-llSquare((r-.88)/.055));
+ rim=exp(-llSquare((r-.978)/.035));
  iridescence=innerMembrane*.25;
  pigment+=vec3(.07,.26,.30)*rim*.18;
  relief=mask*(.045+.16*exp(-r*r*2.4));

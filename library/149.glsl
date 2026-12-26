@@ -30,7 +30,7 @@ vec3 nightSky(vec2 q,float t,float field){
     vec2 auroraUV=q*vec2(2.7,4.4)+vec2(t*.018,-t*.006);
     float auroraNoise=noise2(auroraUV);
     float aurora=smoothstep(.42,.72,field*.42+auroraNoise*.72);
-    float curtain=exp(-pow((q.y-.24-.075*sin(q.x*4.1+t*.095))/.15,2.));
+    float curtain=exp(-llSquare((q.y-.24-.075*sin(q.x*4.1+t*.095))/.15));
     float filament=.68+.32*sin(q.x*14.-q.y*3.5+t*.17);
     c+=vec3(.045,.34,.39)*aurora*curtain*filament*.54;
     float starA=fastStar(q*vec2(52.,40.));
@@ -54,7 +54,7 @@ vec3 postcardScene(vec2 q,float night,float t,float view){
     vec3 dark=nightSky(skyQ,t,field);
     vec3 c=mix(day,dark,night);
     float twilight=1.-smoothstep(.12,.48,abs(night-.5));
-    float horizonGlow=exp(-pow((q.y+.025)/.19,2.));
+    float horizonGlow=exp(-llSquare((q.y+.025)/.19));
     c+=vec3(.15,.052,.024)*twilight*horizonGlow;
     float xFar=q.x+view*.036;
     float yFar=farRidge(xFar);
@@ -125,8 +125,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     paper+=vec3(1.,.84,.60)*(grain*.018+fiber*.0018);
     paper*=1.-.035*dot(p*vec2(.72,.86),p*vec2(.72,.86));
     vec3 c=mix(backdrop,paper,cardMask);
-    float topBevel=exp(-pow((outerD+.010)/.010,2.));
-    float lowerBevel=exp(-pow((outerD+.042)/.012,2.));
+    float topBevel=exp(-llSquare((outerD+.010)/.010));
+    float lowerBevel=exp(-llSquare((outerD+.042)/.012));
     c+=vec3(.16,.13,.08)*topBevel*.085*cardMask;
     c-=vec3(.11,.095,.065)*lowerBevel*.055*cardMask;
     float innerKeyline=1.-smoothstep(.001,.003,abs(outerD+.032));
@@ -169,7 +169,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float film=.5+.5*cos(ribAngle*1.55+viewAngle*2.6+q.y*.48);
     scene*=ribShade-groove*.009;
     scene+=vec3(.24,.33,.45)*lensSpec*.15;
-    float glossLine=exp(-pow((q.x-(viewAngle*.34+sin(uTime*.17)*.12))/.022,2.))*smoothstep(-.88,.06,q.y);
+    float glossLine=exp(-llSquare((q.x-(viewAngle*.34+sin(uTime*.17)*.12))/.022))*smoothstep(-.88,.06,q.y);
     scene+=vec3(.34,.46,.58)*glossLine*.035;
     scene+=vec3(.055,.11,.17)*fresnelOptic*.060;
     scene+=vec3(.25,.39,.50)*sweep;

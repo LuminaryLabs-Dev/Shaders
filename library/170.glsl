@@ -84,7 +84,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float amberHaze=1.-smoothstep(.0,.67,length(vec2((scene.x-.68)*.88,(scene.y-.425)*1.52)));
  sky+=vec3(.105,.046,.026)*amberHaze*.45;
  float lightningPhase=mod(t,28.0);
- float lightning=exp(-pow((lightningPhase-12.0)/.29,2.0))+.34*exp(-pow((lightningPhase-12.38)/.12,2.0));
+ float lightning=exp(-llSquare((lightningPhase-12.0)/.29))+.34*exp(-llSquare((lightningPhase-12.38)/.12));
  lightning=clamp(lightning,0.,1.);
  vec2 lp=scene;
  float boltD=min(min(seg(lp,vec2(.778,.875),vec2(.754,.822)),seg(lp,vec2(.754,.822),vec2(.791,.776))),min(seg(lp,vec2(.791,.776),vec2(.758,.718)),seg(lp,vec2(.758,.718),vec2(.804,.654))));
@@ -198,7 +198,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  c=mix(c,vec3(.042,.092,.11),tankPipe);
  float ventX=mix(.79,.90,portrait);
  float ventBody=(1.-smoothstep(.026,.038,abs(uv.x-ventX)))*smoothstep(roofLine+.005,roofLine+.015,scene.y)*(1.-smoothstep(roofLine+.052,roofLine+.063,scene.y));
- float ventCap=(1.-smoothstep(.030,.044,abs(uv.x-ventX)))*exp(-pow((scene.y-(roofLine+.057))*110.,2.));
+ float ventCap=(1.-smoothstep(.030,.044,abs(uv.x-ventX)))*exp(-llSquare((scene.y-(roofLine+.057))*110.));
  c=mix(c,vec3(.018,.044,.056),max(ventBody,ventCap));
 
  float rainA=rainLayer(uv,112.,60.,1.34,.20,2.);
@@ -211,7 +211,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float splashCell=floor(uv.x*116.);
  float splashSeed=h2(vec2(splashCell,19.7));
  float splashPhase=fract(t*.72+splashSeed*2.37);
- float splashArc=exp(-pow((splashPhase-.14)/.11,2.))*step(.58,splashSeed);
+ float splashArc=exp(-llSquare((splashPhase-.14)/.11))*step(.58,splashSeed);
  float splashRipple=(1.-smoothstep(.04,.30,abs(sin(uv.x*176.+t*4.8+splashSeed*6.28318))))*step(.42,splashSeed);
  float splash=(splashArc*.42+splashRipple*.58)*splashBand;
  c+=vec3(.21,.34,.39)*splash*.19;

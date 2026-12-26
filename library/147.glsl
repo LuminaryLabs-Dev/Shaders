@@ -6,10 +6,10 @@ float cvHeight(vec2 p,float t){
  float phase=q.x*4.12+1.02*sin(q.y*1.42+t*.068)+.31*sin(q.y*3.04-t*.049)+.105*sin(q.x*1.55+q.y*2.15);
  float folds=sin(phase)+.27*sin(2.0*phase+.55*sin(q.y*2.02))+.082*sin(4.0*phase-q.y*1.72);
  float sweep=q.y-(.205*sin(q.x*1.34+t*.044)+.094*q.x+.048*sin(q.x*2.82-t*.028));
- float ridgeA=exp(-pow((sweep+.035)/.205,2.));
- float ridgeB=exp(-pow((sweep-.515)/.205,2.));
- float creaseA=exp(-pow((sweep-.205)/.071,2.));
- float creaseB=exp(-pow((sweep+.405)/.092,2.));
+ float ridgeA=exp(-llSquare((sweep+.035)/.205));
+ float ridgeB=exp(-llSquare((sweep-.515)/.205));
+ float creaseA=exp(-llSquare((sweep-.205)/.071));
+ float creaseB=exp(-llSquare((sweep+.405)/.092));
  float cross=.058*sin(q.y*1.28+q.x*1.06+t*.041)+.026*cos(q.x*2.08-q.y*1.30);
  float rib=.021*sin(sweep*12.5+1.1*sin(q.x*1.4+t*.03));
  return .285*folds+.180*ridgeA+.090*ridgeB-.128*creaseA-.048*creaseB+cross+rib;

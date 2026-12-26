@@ -27,7 +27,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float fineA=pow(max(0.,interference),7.);
     float fineB=pow(max(0.,cross),9.);
     float depth=.5+.5*sin(q.y*94.+q.x*23.+t*.40);
-    float envelope=exp(-pow((uv.y-.20*sin(uv.x*2.1+t*.08))*2.2,2.));
+    float envelope=exp(-llSquare((uv.y-.20*sin(uv.x*2.1+t*.08))*2.2));
     vec3 volume=vec3(.004,.020,.038)+spectrum*(.14+.28*interference+.12*carrier);
     volume+=vec3(.13,.31,.36)*fineA*.24+vec3(.07,.21,.28)*fineB*.19;
     volume+=vec3(.34,.56,.61)*bragg*.28;
@@ -40,7 +40,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float glass=1.-smoothstep(.004,.013,abs(plateD));
     float edge=1.-smoothstep(.004,.012,abs(innerD));
     col+=glass*vec3(.18,.58,.70)*.36+edge*vec3(.72,.43,.19)*.74;
-    float reflection=exp(-pow((q.x+q.y*.42-.29)*38.,2.))*inner;
+    float reflection=exp(-llSquare((q.x+q.y*.42-.29)*38.))*inner;
     col+=reflection*vec3(.30,.62,.72)*.19;
     float topEdge=exp(-abs(q.y-.395)*160.)*plate;
     float bevel=exp(-abs(q.x-.745)*130.)*plate;

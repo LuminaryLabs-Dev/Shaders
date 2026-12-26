@@ -95,7 +95,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=vec3(.018,.060,.092)*frameCore;
     c+=vec3(.008,.022,.038)*exp(-frameD*18.);
     c+=vec3(.008,.025,.038)*exp(-innerFrame*150.);
-    float vignette=smoothstep(1.72,.38,radial);
+    float vignette=1.0-smoothstep(.38,1.72,radial);
     c*=.79+.21*vignette;
     color=vec4(tone(c),1.);
 }

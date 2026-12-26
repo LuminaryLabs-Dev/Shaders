@@ -6,7 +6,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec3 c=vec3(.075,.12,.13)+.025*noise2(p*90.);
  float panel=pdMask(pdBox(p,vec2(1.56,.92))-.035,aa);c=mix(c,vec3(.19,.24,.24)+.04*noise2(p*6.),panel);
  for(int i=0;i<3;i++){float k=float(i),y=(k-1.)*.53;vec2 q=p-vec2(0.,y);float d=pdBox(q,vec2(1.34,.16));c=mix(c,vec3(.38,.25,.12),pdMask(d-.04,aa));c=mix(c,vec3(.10,.23,.25),pdMask(d,aa));
- float theta=t*.55+k*2.;float x=1.06*sin(theta);float flow=exp(-abs(q.x-x)*5.)*(.5+.5*sin(q.x*29.-t*3.));c+=vec3(.035,.10,.11)*flow*pdMask(d,aa);vec2 z=q-vec2(x,0.);float capsule=pdBox(z,vec2(.17,.08))-.04;c=mix(c,mix(vec3(.33,.18,.06),vec3(.94,.74,.34),exp(-pow((z.y-.025)/.07,2.))),pdMask(capsule,aa));c=mix(c,vec3(.70,.52,.25),pdMask(pdBox(z,vec2(.105,.065)),aa));
+ float theta=t*.55+k*2.;float x=1.06*sin(theta);float flow=exp(-abs(q.x-x)*5.)*(.5+.5*sin(q.x*29.-t*3.));c+=vec3(.035,.10,.11)*flow*pdMask(d,aa);vec2 z=q-vec2(x,0.);float capsule=pdBox(z,vec2(.17,.08))-.04;c=mix(c,mix(vec3(.33,.18,.06),vec3(.94,.74,.34),exp(-llSquare((z.y-.025)/.07))),pdMask(capsule,aa));c=mix(c,vec3(.70,.52,.25),pdMask(pdBox(z,vec2(.105,.065)),aa));
  float seam=1.-smoothstep(.008,.016,abs(abs(z.x)-.13));c=mix(c,vec3(.24,.13,.06),seam*pdMask(capsule,aa));
  for(int j=-1;j<=1;j+=2){float e=float(j);vec2 end=q-vec2(e*1.33,0.);c=mix(c,vec3(.53,.35,.16),pdMask(pdBox(end,vec2(.07,.18)),aa));float screw=length(end-vec2(0.,.13));c=mix(c,vec3(.18,.14,.09),pdMask(screw-.021,aa));}
  float pilot=length(q-vec2(-1.43,.19));c=mix(c,mix(vec3(.30,.11,.045),vec3(.95,.65,.20),.5+.5*cos(theta)),pdMask(pilot-.027,aa));

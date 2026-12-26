@@ -25,7 +25,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float skyV=sat((p.y-horizon)/1.24);
  vec3 c=mix(vec3(.94,.34,.22),vec3(.42,.20,.30),smoothstep(.06,.58,skyV));
  c=mix(c,vec3(.025,.047,.105),smoothstep(.56,1.04,skyV));
- c+=vec3(.045,.022,.035)*exp(-pow((p.y-.08)*3.0,2.));
+ c+=vec3(.045,.022,.035)*exp(-llSquare((p.y-.08)*3.0));
  vec2 sunP=vec2(-.44,.27);float sunR=length(p-sunP);
  c+=vec3(.42,.16,.065)*exp(-sunR*3.2);
  c+=vec3(.16,.075,.035)*exp(-sunR*12.0);
@@ -33,14 +33,14 @@ void mainImage(out vec4 color,in vec2 pixel){
  float cloudWarp=noise21(vec2(p.x*1.8+t*.012,p.y*5.5+2.4));
  float cloudA=fbm21(vec2(p.x*2.5+t*.016,p.y*11.0+cloudWarp*.8));
  float cloudB=noise21(vec2(p.x*4.3-t*.009,p.y*18.0+cloudWarp*.45+5.));
- float cloudBand=exp(-pow((p.y-(.40+.05*sin(p.x*2.1)+.016*sin(p.x*6.2)))*5.1,2.));
+ float cloudBand=exp(-llSquare((p.y-(.40+.05*sin(p.x*2.1)+.016*sin(p.x*6.2)))*5.1));
  float clouds=smoothstep(.43,.69,cloudA*.68+cloudB*.32)*cloudBand;
  float lowCloud=noise21(vec2(p.x*3.6-t*.008,p.y*22.+1.7));
- float lowBand=exp(-pow((p.y-(.15+.024*sin(p.x*3.2)))*8.2,2.));
+ float lowBand=exp(-llSquare((p.y-(.15+.024*sin(p.x*3.2)))*8.2));
  float cloud2=smoothstep(.48,.73,lowCloud)*lowBand;
  c=mix(c,vec3(.53,.29,.31),clouds*.55);
  c=mix(c,vec3(.94,.50,.34),cloud2*.32);
- float cirrus=pow(max(0.,sin(p.x*7.1+noise21(vec2(p.x*1.2+t*.008,p.y*21.))*2.5+t*.018)),16.)*exp(-pow((p.y-.70-.025*sin(p.x*2.))*12.,2.));
+ float cirrus=pow(max(0.,sin(p.x*7.1+noise21(vec2(p.x*1.2+t*.008,p.y*21.))*2.5+t*.018)),16.)*exp(-llSquare((p.y-.70-.025*sin(p.x*2.))*12.));
  c=mix(c,vec3(.60,.49,.53),cirrus*.20);
  float horizonHaze=exp(-abs(p.y-horizon)*16.);c=mix(c,vec3(.98,.54,.35),horizonHaze*.19);
  float cloudRim=exp(-abs(cloudA-.63)*38.)*cloudBand;c+=vec3(.16,.055,.025)*cloudRim*.12;

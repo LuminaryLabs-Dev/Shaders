@@ -59,8 +59,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=brdf(gold,1.,rough+.045,n,v,l1,vec3(1.28,.94,.50));
     c+=brdf(gold,1.,rough+.085,n,v,l2,vec3(.66,.43,.20));
     vec3 r=reflect(-v,n);
-    float boxA=exp(-pow(r.y-(.02+.12*sin(sweep)),2.)*13.5);
-    float boxB=exp(-pow(r.x+.08+.07*cos(sweep2),2.)*12.5);
+    float boxA=exp(-llSquare(r.y-(.02+.12*sin(sweep)))*13.5);
+    float boxB=exp(-llSquare(r.x+.08+.07*cos(sweep2))*12.5);
     vec3 env=vec3(.055,.034,.014)+boxA*vec3(.38,.28,.15)+boxB*vec3(.12,.15,.19);
     c+=fresnel(max(dot(n,v),0.),gold)*env;
     c+=gold*(.035+.012*grain);

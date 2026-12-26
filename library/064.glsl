@@ -44,7 +44,7 @@ vec4 oaPlanet(vec2 p,vec2 center,float radius,vec3 base,float seed,float t){
  float spec=pow(max(0.,dot(reflect(-l,n),v)),52.);
  float fres=pow(1.-max(0.,n.z),2.35);
  float day=smoothstep(-.22,.20,nl);
- float twilight=exp(-pow((nl+.055)*3.8,2.));
+ float twilight=exp(-llSquare((nl+.055)*3.8));
  vec3 lit=albedo*(.085+.98*diffuse)+vec3(1.0,.86,.66)*spec*.78+base*fres*.48;
  lit=mix(lit,base*.085,1.-day*.72);
  lit+=mix(base*vec3(.42,.58,.72),vec3(.18,.48,.66),gas)*twilight*.20;
@@ -87,7 +87,7 @@ void mainImage(out vec4 color,in vec2 pixel){
    vec3 tint=i==2?silver:brass;
    bg+=tint*(line*.26+halo*.014+sweep*line*1.02+line*wake*(.92+.28*orbitalSpeed));
    float peri=pow(.5+.5*cos(E),36.)*line;bg+=gold*peri*(.30+.08*orbitalSpeed);
-   float wakeHead=pow(1.-smoothstep(.0,.12,behind),2.)*line;bg+=gold*wakeHead*.32;
+   float wakeHead=llSquare(1.-smoothstep(.0,.12,behind))*line;bg+=gold*wakeHead*.32;
    vec2 periLocal=vec2(oaA(i)*(1.-oaE(i)),0.);vec2 periAt=vec2(axis.x*periLocal.x-axis.y*periLocal.y,axis.y*periLocal.x+axis.x*periLocal.y);periAt.y*=oaF(i);
    float mark=length(p-periAt);bg+=gold*oaLine(mark-.004,.0012)*.24;
  }

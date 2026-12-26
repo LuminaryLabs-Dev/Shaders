@@ -49,7 +49,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     col+=lattice*vec3(.012,.033,.047)*.12;
     float frame=max(1.-smoothstep(.004,.012,abs(abs(p.x)-1.68)),1.-smoothstep(.004,.012,abs(abs(p.y)-.88)));
     col+=frame*vec3(.17,.32,.37)*.38;
-    float sweep=exp(-pow(p.y-(.48*sin(t*.22+p.x*.62)),2.)*150.)*.065;
+    float sweep=exp(-llSquare(p.y-(.48*sin(t*.22+p.x*.62)))*150.)*.065;
     col+=sweep*vec3(.12,.32,.42);
     color=vec4(tone(col),1.);
 }

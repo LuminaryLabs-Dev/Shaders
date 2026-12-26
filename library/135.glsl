@@ -23,7 +23,7 @@ void mainImage(out vec4 color,in vec2 pixel){
  float bevel=smoothstep(.744,.758,r)*(1.-smoothstep(.770,.783,r))*.16+smoothstep(.825,.834,r)*(1.-smoothstep(.840,.849,r))*.13;
  c+=innerRace*vec3(.20,.43,.46)+casing*vec3(.27,.58,.61);
  c+=bevel*vec3(.16,.25,.23);
- c*=1.-exp(-pow((r-.682)/.012,2.))*.18;
+ c*=1.-exp(-llSquare((r-.682)/.012))*.18;
 
  // Fourteen swept airfoils; camber and chord vary continuously along span.
  float rotorA=tcAngle(a,14.,phase);

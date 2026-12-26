@@ -1,10 +1,10 @@
 float cryDensity(vec3 p,float t){
  float shelf=.04+.31*(1.-smoothstep(-.20,-.01,p.x));
  float y=p.y-shelf,flow=exp(-abs(y-.045)*9.);
- float plume=exp(-pow((p.x+.65)*3.0,2.)-pow(p.z*1.6,2.));
- float sheet=exp(-pow(p.z*.85,2.))*smoothstep(-1.55,-.9,p.x)*(1.-smoothstep(.8,2.0,p.x));
+ float plume=exp(-llSquare((p.x+.65)*3.0)-llSquare(p.z*1.6));
+ float sheet=exp(-llSquare(p.z*.85))*smoothstep(-1.55,-.9,p.x)*(1.-smoothstep(.8,2.0,p.x));
  float n=noise3(p*4.+vec3(-t*.78,t*.13,0.));float eddies=.78+.22*sin(5.*p.x+6.*p.z-1.7*t);
- float waterfall=exp(-pow((p.x+.17)*5.,2.)-pow(p.z*1.1,2.))*smoothstep(-.02,.07,p.y)*(1.-smoothstep(.34,.46,p.y));
+ float waterfall=exp(-llSquare((p.x+.17)*5.)-llSquare(p.z*1.1))*smoothstep(-.02,.07,p.y)*(1.-smoothstep(.34,.46,p.y));
  return max(0.,((flow*sheet+plume*exp(-max(y,0.)*4.))*smoothstep(-.08,.025,y)+waterfall*.65)*(.13+1.3*n)*eddies);
 }
 vec2 cryBox(vec3 ro,vec3 rd,vec3 c,vec3 b){vec3 inv=1./(mix(vec3(-1.),vec3(1.),step(vec3(0.),rd))*max(abs(rd),vec3(1e-5)));vec3 a=(c-b-ro)*inv,z=(c+b-ro)*inv;vec3 mn=min(a,z),mx=max(a,z);return vec2(max(max(mn.x,mn.y),mn.z),min(min(mx.x,mx.y),mx.z));}

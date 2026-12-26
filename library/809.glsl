@@ -23,9 +23,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     float pathC=exp(-abs(dot(n,planeC))*175.)*.48;
     vec3 state=normalize(vec3(.42*cos(uTime*.38),.26*sin(uTime*.38),.88+.05*cos(uTime*.23)));
     float stateDistance=length(n-state);
-    float marker=exp(-pow(stateDistance*92.,2.));
-    float markerHalo=exp(-pow(stateDistance*24.,2.));
-    float markerRing=exp(-pow((stateDistance-.052)*100.,2.));
+    float marker=exp(-llSquare(stateDistance*92.));
+    float markerHalo=exp(-llSquare(stateDistance*24.));
+    float markerRing=exp(-llSquare((stateDistance-.052)*100.));
     float poles=exp(-length(n-vec3(0.,1.,0.))*38.)+exp(-length(n+vec3(0.,1.,0.))*38.);
     vec3 view=normalize(vec3(0.,0.,3.5)-vPosition);
     vec3 light=normalize(vec3(-.48,.72,1.));

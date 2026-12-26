@@ -42,7 +42,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float pulsePhase=fract(uTime*.038);
     float pulseRadius=.18+.92*pulsePhase;
     float pulseEnvelope=smoothstep(.015,.11,pulsePhase)*(1.0-smoothstep(.87,.985,pulsePhase));
-    float pulse=exp(-pow(r-pulseRadius,2.0)*150.0)*pulseEnvelope;
+    float pulse=exp(-llSquare(r-pulseRadius)*150.0)*pulseEnvelope;
     float surveyArc=strokeAA(abs(r-.91),.009,aa*.25)*beamCore;
     c+=panel*vec3(.032,.10,.105)*beam*exp(-r*.20);
     c+=panel*vec3(.18,.25,.20)*beamCore*exp(-r*.22);

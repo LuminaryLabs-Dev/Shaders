@@ -175,7 +175,7 @@ void mainImage(out vec4 color,in vec2 pixel){
         c+=vec3(.12,.62,1.0)*frontLip*.24;
         c+=vec3(1.0,.39,.15)*backLip*.16;
         c+=pal(.12+spectral*.24)*(.08+.15*fresnel);
-        c+=vec3(.035,.12,.24)*pow(fresnel,2.0)*.18;
+        c+=vec3(.035,.12,.24)*llSquare(fresnel)*.18;
     }
 
     float halo=exp(-abs(screen.y+.96)*3.2)*exp(-screen.x*screen.x*1.5);

@@ -33,6 +33,7 @@ export function createShowcase(THREE, renderer, bundle, geometry) {
     type:THREE.HalfFloatType, depthBuffer:false, minFilter:THREE.NearestFilter, magFilter:THREE.NearestFilter,
     wrapS:THREE.RepeatWrapping, wrapT:THREE.RepeatWrapping
   })):[];
+  const stepSeconds=1/(bundle.item.updateHz??30);
   let last=null, elapsed=0;
   function step(t){
     const i=uniforms.uStep.value%2;
@@ -51,7 +52,10 @@ export function createShowcase(THREE, renderer, bundle, geometry) {
         if(last===null)step(0);
         elapsed=Math.min(.18,elapsed+Math.min(.15,Math.max(0,t-(last??t))));
         last=t;
-        while(elapsed>=1/30){elapsed-=1/30;step(t-elapsed)}
+        for(let k=0;k<5&&elapsed>=stepSeconds;k++){
+          elapsed-=stepSeconds;
+          step(t-elapsed);
+        }
       }
       renderer.setRenderTarget(null);
       renderer.getDrawingBufferSize(uniforms.uResolution.value);

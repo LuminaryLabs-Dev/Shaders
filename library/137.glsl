@@ -1,14 +1,14 @@
 // Eclipse Passage — P07: luminous magnetic corona and physically layered solar detail
 float eclipseCrater137(vec2 p,vec2 center,float radius){
  float d=length(p-center);
- float rim=exp(-pow((d-radius)/.022,2.));
- float basin=exp(-pow(d/max(.001,radius*.70),2.));
+ float rim=exp(-llSquare((d-radius)/.022));
+ float basin=exp(-llSquare(d/max(.001,radius*.70)));
  return rim*.16-basin*.10;
 }
 float eclipseProminence137(float a,float radial,float angle,float height,float width){
  float side=max(0.,cos(a-angle));
  float crest=.032+height*side*side;
- return exp(-pow((radial-crest)/width,2.))*pow(side,26.);
+ return exp(-llSquare((radial-crest)/width))*pow(side,26.);
 }
 float eclipseSpot137(vec2 p,vec2 center,vec2 scale){
  vec2 q=(p-center)*scale;
@@ -34,7 +34,7 @@ void mainImage(out vec4 color,in vec2 pixel){
 
  // Deep field: original star placement with a gently evolving dust current.
  float dust=noise2(p*3.2+vec2(cos(phase*.12),sin(phase*.12))*.07);
- float dustLane=exp(-pow((p.y+.20*sin(p.x*1.12+phase*.025))*2.7,2.));
+ float dustLane=exp(-llSquare((p.y+.20*sin(p.x*1.12+phase*.025))*2.7));
  vec3 c=vec3(.00035,.0007,.0024);
  c+=vec3(.0015,.0028,.009)*dustLane*(.38+.60*dust);
  c+=vec3(.52,.67,.94)*star(p*52.)*(.78+.20*sin(phase*2.+r*9.));
@@ -54,7 +54,7 @@ void mainImage(out vec4 color,in vec2 pixel){
   vec3 corona=coronalHue*(longStream*.80+middle*.64+inner*.72+outerGlow*.50);
   float arcRadius=.16+.030*sin(2.*a+phase*.05);
   float arcGate=pow(max(0.,.5+.5*cos(2.*a+phase*.07)),4.);
-  float brokenArc=exp(-pow((radial-arcRadius)/.014,2.))*arcGate;
+  float brokenArc=exp(-llSquare((radial-arcRadius)/.014))*arcGate;
   corona+=mix(vec3(1.50,.64,.31),vec3(.42,.66,1.12),1.-lobe)*brokenArc*.26;
   float prominenceA=eclipseProminence137(a,radial,-1.04,.19,.010);
   float prominenceB=eclipseProminence137(a,radial,2.18,.14,.009);
@@ -65,7 +65,7 @@ void mainImage(out vec4 color,in vec2 pixel){
 
  // Solar photosphere: domain-warped convection, faculae and two active-region spot groups.
  if(r<sunRadius+aa){
-  float mu=sqrt(max(0.,1.-pow(r/sunRadius,2.)));
+  float mu=sqrt(max(0.,1.-llSquare(r/sunRadius)));
   vec2 flow=rot(.10*sin(phase*.35))*(p*31.);
   float gran=fb(flow+vec2(cos(phase),sin(phase))*.32);
   float facula=pow(max(0.,gran-.62),2.)*2.1;
@@ -88,9 +88,9 @@ void mainImage(out vec4 color,in vec2 pixel){
  vec2 lunarNormal=moonDelta/max(moonDist,.001);
  vec2 sunDirection=normalize(-moonPos+vec2(.001,.0001));
  float grazing=max(0.,dot(lunarNormal,sunDirection));
- float rimBand=exp(-pow((moonDist-moonRadius)/.008,2.))*front;
+ float rimBand=exp(-llSquare((moonDist-moonRadius)/.008))*front;
  float lunarRim=rimBand*pow(grazing,2.1);
- vec3 lunar=vec3(.0008,.0014,.0034)+vec3(.0014,.0022,.006)*exp(-pow(moonDist/moonRadius,2.));
+ vec3 lunar=vec3(.0008,.0014,.0034)+vec3(.0014,.0022,.006)*exp(-llSquare(moonDist/moonRadius));
  c=mix(c,lunar,moonMask);
  c+=vec3(1.28,.51,.18)*lunarRim*.44;
 

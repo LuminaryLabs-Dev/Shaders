@@ -400,5 +400,34 @@ vec4(0.23929540,-0.51737996,0.43113094,-0.34322030),
 vec4(0.22777611,-0.67548921,0.41961166,-0.51737996),
 vec4(0.39995195,-0.62343639,0.59178749,-0.44927673));
 float gfBox(vec2 p,vec4 b){return length(max(max(b.xy-p,p-b.zw),0.));}
-void mainImage(out vec4 color,in vec2 pixel){vec2 p=rot(.13*sin(uTime*.2))*uvp(pixel);float aa=2./min(uResolution.x,uResolution.y);float best=.13,idx=0.;for(int k=0;k<7;k++){if(gfBox(p,gfBig[k])>best)continue;for(int i=0;i<7;i++){int j=k*7+i;if(gfBox(p,gfSmall[j])>best)continue;for(int m=0;m<7;m++){int n=j*7+m;vec2 a=gfPts[n],b=gfPts[n+1],v=b-a;float f=sat(dot(p-a,v)/dot(v,v));float d=length(p-a-v*f);if(d<best){best=d;idx=(float(n)+f)/343.;}}}}
- vec3 c=vec3(.78,.74,.65)+.15*exp(-dot(p,p)*1.7);c+=.013*(noise2(p*130.)-.5);vec3 ink=mix(vec3(.19,.13,.42),vec3(.65,.15,.06),idx);float pulse=exp(-pow(abs(fract(idx-uTime*.075+.5)-.5)*20.,2.));float light=exp(-best*60.);c=mix(c,ink,.14*light);c=mix(c,ink,1.-smoothstep(.005,.005+aa,best));c=mix(c,vec3(.93,.55,.10),.92*pulse*exp(-best*85.));color=vec4(clamp(c,0.,1.),1.);}
+void mainImage(out vec4 color,in vec2 pixel){
+    vec2 p=rot(.13*sin(uTime*.2))*uvp(pixel);
+    float aa=2./min(uResolution.x,uResolution.y);
+    float best=.13,idx=0.;
+    for(int k=0;k<7;k++){
+        if(gfBox(p,gfBig[k])>best)continue;
+        for(int i=0;i<7;i++){
+            int j=k*7+i;
+            if(gfBox(p,gfSmall[j])>best)continue;
+            for(int m=0;m<7;m++){
+                int n=j*7+m;
+                vec2 a=gfPts[n],b=gfPts[n+1],v=b-a;
+                float f=sat(dot(p-a,v)/dot(v,v));
+                float d=length(p-a-v*f);
+                if(d<best){
+                    best=d;
+                    idx=(float(n)+f)/343.;
+                }
+            }
+        }
+    }
+ vec3 c=vec3(.78,.74,.65)+.15*exp(-dot(p,p)*1.7);
+ c+=.013*(noise2(p*130.)-.5);
+ vec3 ink=mix(vec3(.19,.13,.42),vec3(.65,.15,.06),idx);
+ float pulse=exp(-pow(abs(fract(idx-uTime*.075+.5)-.5)*20.,2.));
+ float light=exp(-best*60.);
+ c=mix(c,ink,.14*light);
+ c=mix(c,ink,1.-smoothstep(.005,.005+aa,best));
+ c=mix(c,vec3(.93,.55,.10),.92*pulse*exp(-best*85.));
+ color=vec4(clamp(c,0.,1.),1.);
+ }

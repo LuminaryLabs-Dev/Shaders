@@ -74,8 +74,8 @@ void mainImage(out vec4 color,in vec2 px){
     float radial=length(uv);
     vec3 bg=vec3(.003,.006,.018)+vec3(.018,.037,.055)*exp(-radial*1.8);
     bg+=vec3(.023,.009,.029)*exp(-dot(uv-vec2(-.35,.35),uv-vec2(-.35,.35))*2.5);
-    float halo=exp(-pow((radial-.82)/.38,2.));
-    float orbit=exp(-pow((radial-1.16)/.028,2.));
+    float halo=exp(-llSquare((radial-.82)/.38));
+    float orbit=exp(-llSquare((radial-1.16)/.028));
     bg+=vec3(.014,.026,.052)*halo+vec3(.009,.022,.043)*orbit;
     bg+=vec3(.025,.055,.085)*star(uv*78.);
     vec3 c=bg;float b=dot(ro,rd),disc=b*b-dot(ro,ro)+1.85*1.85;

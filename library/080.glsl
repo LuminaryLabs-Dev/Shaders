@@ -38,15 +38,15 @@ float schlDensity(vec2 p,float t){
     float split=smoothstep(.34,1.06,h);
     float offset=(.43+.085*sin(h*2.25-t*.29))*split;
     float central=exp(-x*x*.82);
-    float branchA=exp(-pow((x-offset)/.48,2.));
-    float branchB=exp(-pow((x+offset)/.50,2.));
+    float branchA=exp(-llSquare((x-offset)/.48));
+    float branchB=exp(-llSquare((x+offset)/.50));
     float core=mix(central,.58*central+.27*(branchA+branchB),split*.82);
-    float shearA=exp(-pow((abs(x)-(.92+.10*sin(h*3.2-t*.40)))*1.50,2.));
-    float rollA=exp(-pow((x-offset-.12*sin(h*3.0-t*.58))/.23,2.));
-    float rollB=exp(-pow((x+offset+.11*sin(h*2.8+t*.49))/.24,2.));
-    float sideRoll=exp(-pow((abs(x)-1.42)*1.75,2.))*exp(-pow((h-.88)/.42,2.));
+    float shearA=exp(-llSquare((abs(x)-(.92+.10*sin(h*3.2-t*.40)))*1.50));
+    float rollA=exp(-llSquare((x-offset-.12*sin(h*3.0-t*.58))/.23));
+    float rollB=exp(-llSquare((x+offset+.11*sin(h*2.8+t*.49))/.24));
+    float sideRoll=exp(-llSquare((abs(x)-1.42)*1.75))*exp(-llSquare((h-.88)/.42));
     float filaments=.085*(rollA+rollB)+.055*sideRoll;
-    float crown=exp(-pow((h-1.27)/.30,2.))*(.52*branchA+.52*branchB);
+    float crown=exp(-llSquare((h-1.27)/.30))*(.52*branchA+.52*branchB);
     float texture=.84+.34*n+.085*sin(h*13.4+x*4.8-t*.88);
     return max(0.,gate*exp(-max(h,0.)*.19)*(core*texture+.17*shearA*(.58+.42*billow)+filaments*(.72+.28*billow)+.10*crown));
 }
@@ -92,7 +92,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float plate=sdBox(vec3(p-vec2(0.,-.845),0.),vec3(.289,.035,.1));
     float plateMask=1.-smoothstep(-.006,.006,plate);
     c=mix(c,vec3(.043,.073,.089),plateMask);
-    float topEdge=exp(-pow((p.y+.807)/.006,2.))*step(-.27,p.x)*step(p.x,.27);
+    float topEdge=exp(-llSquare((p.y+.807)/.006))*step(-.27,p.x)*step(p.x,.27);
     c+=vec3(.15,.23,.25)*topEdge*.32;
     float emitter=exp(-abs(p.y+.808)*122.)*exp(-pow(abs(p.x)/.208,5.));
     c+=vec3(1.0,.30,.085)*emitter;

@@ -20,8 +20,8 @@ void mainImage(out vec4 color,in vec2 pixel){
     float warp=r+organic*(.029*sin(2.*a+r*4.8)+.013*sin(5.*a-r*9.8))+.008*field;
     float layer=warp*23.0+.135*sin(2.*a)+.043*sin(5.*a)+.014*sin(8.*a);
     float f=fract(layer);
-    float ridge=exp(-pow((f-.40)/.215,2.));
-    float groove=exp(-pow((f-.955)/.073,2.));
+    float ridge=exp(-llSquare((f-.40)/.215));
+    float groove=exp(-llSquare((f-.955)/.073));
     float shell=1.-smoothstep(shellR-.009,shellR+.014,r);
 
     float row=floor(layer);
@@ -32,7 +32,7 @@ void mainImage(out vec4 color,in vec2 pixel){
     float platelet=h2(vec2(row,floor(column)));
     float facet=.5+.5*cos(6.2831853*cell+row*.58);
     float plateletTone=.94+.085*platelet+.028*facet;
-    float plateletEdge=exp(-pow((seamDistance-.065)/.028,2.));
+    float plateletEdge=exp(-llSquare((seamDistance-.065)/.028));
 
     vec2 radial=normalize(d+vec2(.0001));
     float facing=abs(dot(radial,normalize(vec2(.34,.94))));
@@ -71,8 +71,8 @@ void mainImage(out vec4 color,in vec2 pixel){
 
     float sweepAxis=dot(q,normalize(vec2(-.74,.39)));
     float sweepPosition=.50*sin(cycle);
-    float sweep=exp(-pow((sweepAxis-sweepPosition)/.205,2.));
-    float sweepCore=exp(-pow((sweepAxis-sweepPosition)/.060,2.));
+    float sweep=exp(-llSquare((sweepAxis-sweepPosition)/.205));
+    float sweepCore=exp(-llSquare((sweepAxis-sweepPosition)/.060));
     float caustic=pow(max(0.,cos(layer*.34+2.*a-cycle*1.65)),12.);
     float flow=.5+.5*sin(layer*.68+2.*a-cycle*.72);
     c=mix(c,c*(1.10+.08*grazing)+vec3(.045,.055,.070),sweep*.52);
@@ -102,9 +102,9 @@ void mainImage(out vec4 color,in vec2 pixel){
     c+=vec3(.42,.48,.49)*inclusion*.14;
 
     vec3 bg=vec3(.005,.010,.018)+vec3(.027,.040,.057)*exp(-dot(p,p)*.48);
-    float halo=exp(-pow((length((q-origin)*vec2(.84,1.02))-1.10)/.34,2.));
+    float halo=exp(-llSquare((length((q-origin)*vec2(.84,1.02))-1.10)/.34));
     bg+=vec3(.021,.035,.050)*halo;
-    float shadow=exp(-pow((r-shellR-.050)/.058,2.));
+    float shadow=exp(-llSquare((r-shellR-.050)/.058));
     bg-=vec3(.007,.010,.014)*shadow;
     c=mix(bg,c,shell);
     color=vec4(clamp(c,0.,1.),1.);
