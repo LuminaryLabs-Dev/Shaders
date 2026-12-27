@@ -8,7 +8,7 @@ test('verified local catalog, fallback, integrity, export and cancellation',asyn
  t.mock.method(globalThis,'fetch',async url=>url.hostname?new Response('broken'):new Response(await readFile(url)));
  const lib=await createLibrary({base:'https://invalid.test/',fallback:[base],indexHash:await import('../loader/index.js').then(async m=>m.sha256(await readFile('catalog/index.json')))});
  const all=await lib.catalog();
- assert.equal(all.length,1000);
+ assert.deepEqual(all.map(r=>r.id),Array.from({length:1006},(_,i)=>i+1));
  const tidal=await lib.load(810);
  assert.equal(tidal.item.name,'Tidal Iridescence');
  assert.equal(tidal.item.renderMode,'mesh');
@@ -32,7 +32,7 @@ test('verified local catalog, fallback, integrity, export and cancellation',asyn
   assert.equal(!!webglBundle(asset).update,x.renderMode==='multipass');
  }
  await assert.rejects(lib.load(1,{variant:'bogus'}));
- assert.equal(new Set(all.map(r=>r.hash)).size,1000);
+ assert.equal(new Set(all.map(r=>r.hash)).size,all.length);
  const ion=await lib.load(1);
  assert.doesNotMatch(unityShader(ion),/\brot\(|\bvec[234]\b|\bfract\(/);
  const zip=unityArchive(ion);
