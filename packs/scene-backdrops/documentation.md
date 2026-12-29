@@ -1,10 +1,10 @@
 # Scene Backdrops
 
-Environmental Effects / Scene Backdrops · 0.1.0
+Environmental Effects / Scene Backdrops · 0.1.1
 
-106 shaders in 3 families. 1 legacy entries are preserved for compatibility.
+125 shaders in 3 families. 1 legacy entries are preserved for compatibility.
 
-- Distant formations — 96 shaders, starting with #2225
+- Distant formations — 115 shaders, starting with #2225
 - City skylines — 2 shaders, starting with #17
 - Landscape scenes — 8 shaders, starting with #114
 
@@ -12,7 +12,7 @@ Environmental Effects / Scene Backdrops · 0.1.0
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs scene-backdrops ./scene-backdrops 0.1.0
+    node exporters/extract-pack.mjs scene-backdrops ./scene-backdrops 0.1.1
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
