@@ -791,7 +791,7 @@ async function sha256(buffer) {
 async function createLibrary({ base = root, fallback = [], limit = 48, timeout = 1e4, indexHash, signal } = {}) {
   const cache2 = /* @__PURE__ */ new Map();
   async function read(path, hash, abort, priority = "auto") {
-    if (!/^(catalog\/(index|g?\d+)\.json|production\/game\/v1\/part-\d+\/[a-z0-9]+-(create|upgrade)-\d+\.json|library\/[a-z0-9-]+\.glsl)$/.test(path)) throw Error("Unsafe asset path");
+    if (!/^(catalog\/(index|packs|g?\d+)\.json|production\/game\/v1\/part-\d+\/[a-z0-9]+-(create|upgrade)-\d+\.json|library\/[a-z0-9-]+\.glsl)$/.test(path)) throw Error("Unsafe asset path");
     abort?.throwIfAborted();
     const key = path + "@" + hash;
     if (cache2.has(key)) return cache2.get(key);
@@ -873,7 +873,29 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
     const loadNext=async()=>{while(pending.length){const p=pending.shift();const id=p.ids.find(id=>(extra.get(id)||ids.get(id))===p);if(id)await ensure(byId.get(id),signal)}};
     await Promise.all(Array.from({length:4},loadNext));validateCatalog(rows);
   }
-  async function catalog(){return rows}
+  async function organization(abort) {
+    const ref=index.gallery?.organization;
+    if(ref?.path!=='catalog/packs.json'||!/^[a-f0-9]{64}$/.test(ref.hash))throw Error('Missing pack directory');
+    const data=JSON.parse(await read(ref.path,ref.hash,abort));
+    const routes=new Map(),groups=new Map(data.categories.map(c=>[c.id,{...c,count:0}]));
+    for(const p of data.packs){
+      const c=groups.get(p.category);if(!c)throw Error('Unknown category');
+      let n=0;
+      for(const f of p.families){
+        const path={category:c,pack:p,family:f};
+        for(const id of f.ids){
+          if(!byId.has(id)||routes.has(id))throw Error('Unexpected shader assignment');
+          routes.set(id,path);n++;
+        }
+      }
+      if(n!==p.count)throw Error('Invalid pack count');
+      c.count+=n;
+    }
+    if(routes.size!==rows.length||data.count!==rows.length)throw Error('Incomplete library');
+    return {routes,groups,packs:data.packs};
+  }
+  async function catalog(abort){await filters(abort);return rows}
+  function directory(){return rows}
   async function text(path, abort, low) {
     const pack=locations.get(path);
     if(pack){
@@ -886,14 +908,14 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
     return read(path, hash, abort, low ? "low" : "auto");
   }
   async function load(id, { signal: signal2, variant } = {}) {
-    const p = ids.get(Number(id));
-    if (!p) throw Error("Unknown shader " + id);
-    const item = (await page(p, signal2)).find((x) => x.id === Number(id));
+    const item = byId.get(Number(id));
+    if (!item) throw Error("Unknown shader " + id);
+    await ensure(item,signal2);
     const source = (await Promise.all([...item.dependencies, item.source].map((x) => text(x, signal2)))).join("\n");
     const selected = variantFor(item, source, variant);
     return { ...selected, profile: index.profiles[selected.item.profile], create: (gl) => createExperience(gl, selected.item, selected.source) };
   }
-  return { catalog, ensure, filters, text, load, size: ids.size, clear: () => cache2.clear() };
+  return { organization, directory, catalog, ensure, filters, text, load, size: byId.size, clear: () => cache2.clear() };
 }
 
 // build/sdk/viewer/studio.js
@@ -1078,16 +1100,17 @@ function studio(root2, gl, canvas, active, refresh, signal, changeVariant) {
 }
 
 // build/sdk/viewer/controls.html
-var controls_default = '<canvas id="view" aria-label="Live shader artwork"></canvas><nav aria-label="Shader navigation"><button id="prev" aria-label="Previous shader" title="Previous shader" disabled>\u2190</button><button id="next" aria-label="Next shader" title="Next shader" disabled>\u2192</button><button id="filter-toggle" type="button" aria-label="Filter and sort shaders" aria-expanded="false" aria-controls="filter-panel" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg></button></nav><section id="filter-panel" aria-label="Shader library" hidden><header><strong>Shader library</strong><span id="count"></span></header><label>Category<select id="category"></select></label><label>Tag<select id="tag"></select></label><label>Sort by<select id="sort"><option value="catalog">Catalog order</option><option value="newest">Newest</option><option value="name">Name A\u2013Z</option><option value="complexity">Complexity</option><option value="technique">Technique</option></select></label><label>Quality<select id="quality"><option value="auto">Auto</option><option value="standard">Standard</option><option value="high">High</option></select></label><p id="description"></p></section><div id="playback-controls" role="group" aria-label="Shader auto-advance"><button id="playback-slower" type="button" aria-label="Slower" title="Slower (Down Arrow)" disabled>\u2212</button><button id="playback-faster" type="button" aria-label="Faster" title="Faster (Up Arrow)" disabled>+</button><button id="playback-toggle" type="button" aria-label="Play shader slideshow" aria-pressed="false" title="Play (Space)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M8 5v14l11-7z"/><path class="pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button></div><a id="home" href="/" aria-label="Return home" title="Return home">\xD7</a><div id="studio"><form aria-label="Preview and export">\n<select hidden name="surface"><option value="screen">Screen</option><option value="sphere">Sphere</option><option value="cube">Cube</option><option value="plane">Plane</option><option value="skybox">Skybox</option></select><button type="button" data-picker="surface" aria-controls="surface-list" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 22 12 12 21 2 12Z"/></svg><span></span> \u25BE</button><div class="popup" id="surface-list" hidden></div>\n<select hidden name="format"><option value="glsl">GLSL</option><option value="webgl">WebGL</option><option value="three">Three.js</option><option value="unity">Unity URP beta</option></select><button type="button" data-picker="format" aria-controls="format-list" aria-expanded="false"><span></span> \u25BE</button><div class="popup" id="format-list" hidden></div>\n<button type="button" name="download" title="Download" aria-label="Download" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></button><button type="button" aria-controls="advanced" aria-expanded="false" title="Advanced settings" aria-label="Advanced settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.1 3.5-2 1.9.2 2.4 2.4 1.6-1.5 3.8-2.8-.5-1.7 1.6-.1 2.9-4 .6-1.2-2.6-2.2-.7-2.4 1.5-2.6-3.1 1.5-2.4-.6-2.3-2.5-1.3 1.1-4 2.9.2 1.7-1.6L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button><div class="popup" id="advanced" hidden>\n<fieldset hidden>\n<label>Zoom<input type="range" name="zoom" min=".45" max="2" step=".05" value="1"></label>\n<label>Tiling<input type="range" name="tiling" min=".25" max="5" step=".25" value="1"></label>\n<label>Rotation<input type="range" name="turn" min="-3.14" max="3.14" step=".01" value="0"></label>\n<label>Offset X<input type="range" name="x" min="-1" max="1" step=".01" value="0"></label>\n<label>Offset Y<input type="range" name="y" min="-1" max="1" step=".01" value="0"></label>\n<label>Lighting<select name="lighting"><option value="1">Studio</option><option value="2">Outdoor</option><option value="0">Unlit</option></select></label>\n<label>Auto orbit<input type="checkbox" name="rotate" value="1"></label>\n</fieldset>\n<label>Speed<input name="speed" type="range" value="1" min="0" max="3" step=".05"></label>\n<div><button name="pause" type="button">Pause</button><button type="reset">Reset view</button></div>\n</div></form></div>\n<output id="status" role="status" aria-live="polite"></output>';
+var controls_default = '<canvas id="view" aria-label="Live shader artwork"></canvas><nav aria-label="Shader navigation"><button id="prev" aria-label="Previous shader" title="Previous shader" disabled>\u2190</button><button id="next" aria-label="Next shader" title="Next shader" disabled>\u2192</button><button id="filter-toggle" type="button" aria-label="Browse shader library" title="Browse by category, pack and family" aria-expanded="false" aria-controls="filter-panel" disabled><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 6h18M6 12h12M9 18h6"/></svg><span>Library</span></button></nav><section id="filter-panel" aria-label="Shader library" hidden><header><strong>Shader library</strong><span id="count" aria-live="polite"></span></header><label>Category<select id="category"></select></label><label>Pack<select id="pack"></select></label><label>Family<select id="family"></select></label><p id="description"></p><p id="trail"></p><button id="match-family" type="button">Show this family</button><details id="more"><summary>Technique, sorting and quality</summary><p id="index-state" role="status"></p><label>Tag<select id="tag" disabled></select></label><label>Sort by<select id="sort" disabled><option value="catalog">Catalog order</option><option value="newest">Newest</option><option value="name">Name A\u2013Z</option><option value="complexity">Complexity</option><option value="technique">Technique</option></select></label><label>Quality<select id="quality"><option value="auto">Auto</option><option value="standard">Standard</option><option value="high">High</option></select></label></details><div class="pack-actions"><button id="clear" type="button">Clear filters</button><button id="done" type="button">View shaders</button></div></section><div id="playback-controls" role="group" aria-label="Shader auto-advance"><button id="playback-slower" type="button" aria-label="Slower" title="Slower (Down Arrow)" disabled>\u2212</button><button id="playback-faster" type="button" aria-label="Faster" title="Faster (Up Arrow)" disabled>+</button><button id="playback-toggle" type="button" aria-label="Play shader slideshow" aria-pressed="false" title="Play (Space)" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-icon" d="M8 5v14l11-7z"/><path class="pause-icon" d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg></button></div><a id="home" href="/" aria-label="Return home" title="Return home">\xD7</a><div id="studio"><form aria-label="Preview and export">\n<select hidden name="surface"><option value="screen">Screen</option><option value="sphere">Sphere</option><option value="cube">Cube</option><option value="plane">Plane</option><option value="skybox">Skybox</option></select><button type="button" data-picker="surface" aria-controls="surface-list" aria-expanded="false"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 22 12 12 21 2 12Z"/></svg><span></span> \u25BE</button><div class="popup" id="surface-list" hidden></div>\n<select hidden name="format"><option value="glsl">GLSL</option><option value="webgl">WebGL</option><option value="three">Three.js</option><option value="unity">Unity URP beta</option></select><button type="button" data-picker="format" aria-controls="format-list" aria-expanded="false"><span></span> \u25BE</button><div class="popup" id="format-list" hidden></div>\n<button type="button" name="download" title="Download" aria-label="Download" disabled><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v13m-6-6 6 6 6-6M4 17v4h16v-4"/></svg></button><button type="button" aria-controls="advanced" aria-expanded="false" title="Advanced settings" aria-label="Advanced settings"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M10 2h4l.6 2.6 2 .9 2.4-1.3 2.1 3.5-2 1.9.2 2.4 2.4 1.6-1.5 3.8-2.8-.5-1.7 1.6-.1 2.9-4 .6-1.2-2.6-2.2-.7-2.4 1.5-2.6-3.1 1.5-2.4-.6-2.3-2.5-1.3 1.1-4 2.9.2 1.7-1.6L10 2ZM15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></svg></button><div class="popup" id="advanced" hidden>\n<fieldset hidden>\n<label>Zoom<input type="range" name="zoom" min=".45" max="2" step=".05" value="1"></label>\n<label>Tiling<input type="range" name="tiling" min=".25" max="5" step=".25" value="1"></label>\n<label>Rotation<input type="range" name="turn" min="-3.14" max="3.14" step=".01" value="0"></label>\n<label>Offset X<input type="range" name="x" min="-1" max="1" step=".01" value="0"></label>\n<label>Offset Y<input type="range" name="y" min="-1" max="1" step=".01" value="0"></label>\n<label>Lighting<select name="lighting"><option value="1">Studio</option><option value="2">Outdoor</option><option value="0">Unlit</option></select></label>\n<label>Auto orbit<input type="checkbox" name="rotate" value="1"></label>\n</fieldset>\n<label>Speed<input name="speed" type="range" value="1" min="0" max="3" step=".05"></label>\n<div><button name="pause" type="button">Pause</button><button type="reset">Reset view</button></div>\n</div></form></div>\n<output id="status" role="status" aria-live="polite"></output>';
 
 // build/sdk/viewer/gallery.css
 var gallery_default = '*{box-sizing:border-box}:host{display:block;position:relative;isolation:isolate;container-type:size;margin:0;width:100%;height:100%;overflow:hidden;background:#090b15;color:white;font:16px Arial,sans-serif,sans-serif}canvas{display:block;width:100%;height:100%;position:absolute;inset:0}nav,#home{position:absolute;top:max(12px,env(safe-area-inset-top));z-index:1}nav{left:max(12px,env(safe-area-inset-left));display:flex;gap:4px}#home{right:max(12px,env(safe-area-inset-right))}button,#home{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:8px;background:#0005;color:white;text-shadow:0 1px 4px #000;font:30px/1 Arial,sans-serif,sans-serif;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,#home:hover{background:#000a}button:focus-visible,#home:focus-visible{outline:2px solid white;outline-offset:2px}button:disabled{opacity:.35;cursor:default}#status{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);max-width:90cqw;background:#111e;padding:8px 14px;border-radius:6px;text-align:center}#status:empty{display:none}\n#filter-panel{position:absolute;top:calc(max(12px,env(safe-area-inset-top)) + 52px);left:max(12px,env(safe-area-inset-left));z-index:3;width:min(280px,calc(100cqw - 24px));max-height:calc(100cqh - 80px);overflow:auto;padding:15px;background:rgba(12,15,23,.95);border:1px solid rgba(255,255,255,.18);border-radius:10px;box-shadow:0 12px 45px #0008;backdrop-filter:blur(16px);color-scheme:dark}#filter-panel[hidden]{display:none}#filter-panel header{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:12px}#count{font-size:11px;color:#b6bdcc}#filter-panel label{display:block;font-size:12px;color:#c6cbd5;margin:10px 0}#filter-panel select{width:100%;margin-top:4px;padding:8px;border:1px solid #ffffff25;border-radius:5px;background:#222733;color:#fff;font:14px Arial,sans-serif}#filter-panel select:focus-visible{outline:2px solid white}#description{font-size:11px;line-height:1.5;color:#c4c9d7;margin:12px 0 0;overflow-wrap:anywhere}\n#playback-controls{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:2;display:flex;gap:4px}#playback-controls button{font-size:23px}#playback-toggle .pause-icon,#playback-toggle[aria-pressed="true"] .play-icon{display:none}#playback-toggle[aria-pressed="true"] .pause-icon{display:inline}\n#view{touch-action:none}\n#studio{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:3}\n#studio form{display:flex;gap:4px;font:14px Arial,sans-serif}\n#studio button{font:inherit;display:flex;align-items:center;justify-content:center;gap:6px}\n#studio [data-picker]{width:auto;padding:0 11px;white-space:nowrap}\n#studio [aria-expanded=true]{background:#000b}\n#studio .popup{position:absolute;bottom:52px;left:0;background:#10131af5;padding:6px;border-radius:10px;max-height:calc(100cqh - 90px);overflow:auto;box-shadow:0 6px 24px #0005}\n#studio .popup button{width:100%;justify-content:flex-start;background:transparent;padding:0 12px}\n#studio .popup button:is(:hover,:focus-visible,[aria-pressed=true]){background:#ffffff20}\n#studio #format-list{left:84px}\n#studio #advanced{width:min(280px,90cqw);padding:13px}\n#advanced fieldset{border:0;margin:0;padding:0}\n#advanced label,#advanced div{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}\n#advanced input[type=range],#advanced select{width:55%;accent-color:white;color-scheme:dark}\n#studio #advanced button{background:#ffffff14;justify-content:center;white-space:nowrap}\n@container(max-width:560px){\n #studio form{font-size:12px}\n #studio form,#playback-controls{gap:1px}\n #studio form>button:not([data-picker]),#playback-controls button{width:34px}\n #studio [data-picker]{width:auto;padding:0 5px;gap:3px}\n #studio [data-picker] svg{width:14px}\n}\n@container(max-width:385px){\n #studio{left:4px}#playback-controls{right:4px}\n #studio [data-picker] svg{display:none}\n #studio [data-picker=format] span{max-width:48px;overflow:hidden;text-overflow:ellipsis}\n #studio form>button:not([data-picker]),#playback-controls button{max-width:25cqw}\n}\n\n:host([controls="none"]) :is(nav,#home,#studio,#playback-controls,#filter-panel){display:none}\n:host(:not([gallery])) #home{display:none}\n';
 
+gallery_default += "#filter-panel{width:min(346px,calc(100cqw - 24px));padding:18px;background:#0b1019f5;border:1px solid #ffffff35;border-radius:8px;box-shadow:0 8px 30px #0006}#filter-panel header{font-size:16px;margin:0 0 14px}#count{font-variant-numeric:tabular-nums;color:#badfd9;font-size:12px}#filter-panel label{font-size:12px;color:#dee5ed;margin:11px 0}#filter-panel select{font-size:14px;height:37px;color-scheme:dark;border-radius:4px;background:#19212c;color:white}#filter-panel select:disabled{opacity:.65}#filter-panel button{width:auto;display:inline-flex;padding:0 12px;height:36px;font:600 13px Arial;border-radius:4px;text-shadow:none;background:#263444}#filter-panel button:hover{background:#364758}#filter-panel #done{background:#99ecdd;color:#10211e}#filter-panel #match-family{font-size:12px;height:30px;padding:0;background:none;color:#99ecdd}#filter-panel summary{cursor:pointer;font-size:13px;padding:8px 0}#filter-panel details{border-block:1px solid #ffffff29;margin:12px 0}#description{font-weight:bold;color:white;font-size:14px;margin:4px 0}#trail,#index-state{color:#b2c4da;line-height:1.45;font-size:12px;margin:0;overflow-wrap:anywhere}.pack-actions{display:flex;justify-content:space-between;gap:10px}#filter-toggle{width:auto;display:flex;align-items:center;gap:7px;font-size:14px;padding:0 12px}#filter-toggle svg{width:18px;height:18px}@container(max-width:360px){#filter-toggle span{display:none}}";
 // build/sdk/viewer/gallery.js
 async function open({ base, fallback, indexHash, signal }) {
   const library = await createLibrary({ base, fallback, indexHash, timeout: 5500, signal });
-  const rows = await library.catalog(signal);
-  return { rows, text: library.text, ensure:library.ensure, filters:library.filters };
+  const rows = library.directory();
+  return { rows, organization:library.organization, text: library.text, ensure:library.ensure, filters:library.filters };
 }
 function mount(host, data, lifetime) {
   const root2 = host.shadowRoot;
@@ -1236,7 +1259,7 @@ function mount(host, data, lifetime) {
     if (!document.hidden) tick(performance.now());
   }
   function describe() {
-    description.textContent = current ? current.item.name + " \xB7 " + current.item.tags.join(" \xB7 ") : "";
+    description.textContent=current?"#"+current.item.id+" · "+current.item.name:"";showPath();
   }
   function waitForIdle(signal) {
     return new Promise((resolve, reject) => {
@@ -1446,14 +1469,40 @@ function mount(host, data, lifetime) {
   function options(el, items, first) {
     el.replaceChildren(new Option(first, ""), ...items.map(([v, n]) => new Option(n, v)));
   }
+  const packSelect=$('pack'),familySelect=$('family'),more=$('more'),trail=$('trail');
+  let library=null,detailsReady=false,detailsTask=null;
+  function matches(r){
+    if(!library)return true;
+    const x=library.routes.get(r.id);
+    return (!cat.value||x.category.id===cat.value)&&(!packSelect.value||x.pack.id===packSelect.value)&&(!familySelect.value||x.family.id===familySelect.value);
+  }
+  function choices(el,list,first,selected){
+    const sorted=list.slice().sort((x,y)=>x.name.localeCompare(y.name));
+    options(el,sorted.map(p=>[p.id,p.name+' ('+(p.count??p.ids.length)+')']),first);
+    if(selected&&sorted.some(p=>p.id===selected))el.value=selected;
+  }
+  function cascade(pack='',family=''){
+    if(!library)return;
+    const list=library.packs.filter(p=>!cat.value||p.category===cat.value);
+    choices(packSelect,list,'All packs',pack);
+    const group=list.find(p=>p.id===packSelect.value);
+    choices(familySelect,group?.families||[],group?'All families':'Choose a pack first',family);
+    familySelect.disabled=!group;
+    tagOptions();
+  }
   function tagOptions() {
-    const previous = tag.value;
-    const set = [...new Set(catalog.filter((r) => !cat.value || r.category === cat.value).flatMap((r) => r.tags||[]))].sort();
-    options(tag, set.map((x) => [x, x.replaceAll("-", " ")]), "All techniques & themes");
-    if (set.includes(previous)) tag.value = previous;
+    const previous=tag.value;
+    const set=detailsReady?[...new Set(catalog.filter(matches).flatMap(r=>r.tags))].sort():[];
+    options(tag,set.map(x=>[x,x.replaceAll('-',' ')]),'All techniques');
+    if(set.includes(previous))tag.value=previous;
+  }
+  function showPath(){
+    const path=library?.routes.get(current?.item.id);
+    trail.textContent=path?[path.category.name,path.pack.name,path.family.name].join(' / '):'';
+    $('match-family').disabled=!path;
   }
   function updateOrder({ choose = true } = {}) {
-    ordered = orderCatalog(catalog, { category: cat.value, tag: tag.value, sort: sort.value });
+    ordered = orderCatalog(library?catalog.filter(matches):catalog, { tag: tag.value, sort: sort.value });
     count.textContent = ordered.length + " / " + catalog.length + " shaders";
     prev.disabled = next.disabled = ordered.length < 2;
     if (ordered.length < 2) pausePlayback();
@@ -1485,37 +1534,52 @@ function mount(host, data, lifetime) {
     schedulePlayback();
   }
   function resetFilters() {
-    cat.value = "";
-    tagOptions();
-    tag.value = "";
-    updateOrder({ choose: false });
+    cat.value='';tag.value='';sort.value='catalog';cascade();updateOrder({choose:false});
   }
-  prev.onclick = () => navigate(-1);
-  next.onclick = () => navigate(1);
-  let filtersReady=false;
+  prev.onclick=()=>navigate(-1);
+  next.onclick=()=>navigate(1);
   toggle.onclick=async()=>{
-    if(!filtersReady){
+    if(!library){
       toggle.disabled=true;
       try{
-        await data.filters(lifetime);
-        options(cat,Object.entries(categories).filter(([k])=>catalog.some(x=>x.category===k)),"All shaders");
-        tagOptions();filtersReady=true;
-      }catch(e){if(!lifetime.aborted)status.textContent="Filters unavailable. Try again.";return}
+        library=await data.organization(lifetime);
+        if(lifetime.aborted)return;
+        choices(cat,[...library.groups.values()].filter(c=>c.count),'All categories');
+        cascade();
+      }catch(e){if(!lifetime.aborted)status.textContent='Library unavailable. Try again.';return}
       finally{toggle.disabled=false}
     }
     openMenu(panel.hidden);
   };
-  cat.onchange = () => {
-    tagOptions();
-    updateOrder();
-    openMenu(false);
-    toggle.focus();
+  more.ontoggle=async()=>{
+    if(!more.open||detailsReady||detailsTask)return;
+    tag.disabled=sort.disabled=true;
+    $('index-state').textContent='Loading techniques…';
+    try{
+      detailsTask=data.filters(lifetime);
+      await detailsTask;
+      if(lifetime.aborted)return;
+      detailsReady=true;tagOptions();
+      $('index-state').textContent='';
+      tag.disabled=sort.disabled=false;
+    }catch(e){$('index-state').textContent='Close and reopen to retry.'}
+    finally{detailsTask=null}
   };
-  tag.onchange = sort.onchange = () => {
-    updateOrder();
-    openMenu(false);
-    toggle.focus();
+  cat.onchange=()=>{tag.value='';cascade();updateOrder()};
+  packSelect.onchange=()=>{
+    const p=library.packs.find(x=>x.id===packSelect.value);
+    if(p)cat.value=p.category;
+    tag.value='';cascade(p?.id);updateOrder();
   };
+  familySelect.onchange=()=>{tag.value='';tagOptions();updateOrder()};
+  tag.onchange=sort.onchange=()=>updateOrder();
+  $('match-family').onclick=()=>{
+    const x=library?.routes.get(current?.item.id);
+    if(!x)return;
+    cat.value=x.category.id;tag.value='';cascade(x.pack.id,x.family.id);updateOrder();
+  };
+  $('clear').onclick=()=>{resetFilters();cat.focus()};
+  $('done').onclick=()=>{openMenu(false);toggle.focus()};
   qualitySelect.onchange = () => {
     scale = qualitySelect.value === "standard" ? 0.7 : 1;
     quality = qualitySelect.value === "standard" ? 0 : 1;
@@ -1616,7 +1680,7 @@ function mount(host, data, lifetime) {
     try {
       getText = data.text;
       catalog = data.rows;
-      options(cat, Object.entries(categories).filter(([k]) => catalog.some((x) => x.category === k)), "All shaders");
+      options(cat, [], "All categories");
       tagOptions();
       updateOrder({ choose: false });
       toggle.disabled = false;

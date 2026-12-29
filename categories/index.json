@@ -1,0 +1,1288 @@
+{
+  "schema": 1,
+  "version": 1,
+  "categories": [
+    {
+      "id": "materials",
+      "name": "Materials"
+    },
+    {
+      "id": "terrain",
+      "name": "Terrain"
+    },
+    {
+      "id": "water",
+      "name": "Water"
+    },
+    {
+      "id": "atmosphere",
+      "name": "Atmosphere"
+    },
+    {
+      "id": "fire-smoke",
+      "name": "Fire and Smoke"
+    },
+    {
+      "id": "energy-magic",
+      "name": "Energy and Magic"
+    },
+    {
+      "id": "destruction",
+      "name": "Destruction"
+    },
+    {
+      "id": "environment",
+      "name": "Environmental Effects"
+    },
+    {
+      "id": "vegetation",
+      "name": "Vegetation"
+    },
+    {
+      "id": "characters",
+      "name": "Characters and Creatures"
+    },
+    {
+      "id": "animation",
+      "name": "Animation and Deformation"
+    },
+    {
+      "id": "lighting",
+      "name": "Lighting"
+    },
+    {
+      "id": "optics",
+      "name": "Reflections and Optics"
+    },
+    {
+      "id": "post-processing",
+      "name": "Post-processing"
+    },
+    {
+      "id": "ui-hud",
+      "name": "UI and HUD"
+    },
+    {
+      "id": "gameplay",
+      "name": "Gameplay Feedback"
+    },
+    {
+      "id": "transitions",
+      "name": "Transitions"
+    },
+    {
+      "id": "particles",
+      "name": "Particles"
+    },
+    {
+      "id": "decals",
+      "name": "Decals and Markings"
+    },
+    {
+      "id": "space",
+      "name": "Space"
+    },
+    {
+      "id": "stylization",
+      "name": "Stylization"
+    },
+    {
+      "id": "geometry",
+      "name": "Procedural Geometry"
+    },
+    {
+      "id": "technical",
+      "name": "Technical and Debug"
+    },
+    {
+      "id": "optimization",
+      "name": "Optimization"
+    }
+  ],
+  "packs": [
+    {
+      "id": "forged-surfaces",
+      "name": "Forged Surfaces",
+      "category": "materials",
+      "families": [
+        {
+          "id": "armor-plate",
+          "name": "Armor plate"
+        },
+        {
+          "id": "machined-metals",
+          "name": "Machined metals"
+        },
+        {
+          "id": "vehicle-plating",
+          "name": "Vehicle plating"
+        },
+        {
+          "id": "grips-and-fittings",
+          "name": "Grips and fittings"
+        },
+        {
+          "id": "equipment-housings",
+          "name": "Equipment housings"
+        },
+        {
+          "id": "worked-metal",
+          "name": "Worked metal"
+        },
+        {
+          "id": "weathered-metal",
+          "name": "Weathered metal"
+        },
+        {
+          "id": "polished-alloys",
+          "name": "Polished alloys"
+        }
+      ]
+    },
+    {
+      "id": "architectural-finishes",
+      "name": "Architectural Finishes",
+      "category": "materials",
+      "families": [
+        {
+          "id": "glazed-ceramics",
+          "name": "Glazed ceramics"
+        },
+        {
+          "id": "tile-inlay",
+          "name": "Tile inlay"
+        },
+        {
+          "id": "brick-courses",
+          "name": "Brick courses"
+        },
+        {
+          "id": "industrial-treads",
+          "name": "Industrial treads"
+        },
+        {
+          "id": "street-paving",
+          "name": "Street paving"
+        },
+        {
+          "id": "stone-seams",
+          "name": "Stone seams"
+        },
+        {
+          "id": "surface-relief",
+          "name": "Surface relief"
+        },
+        {
+          "id": "porcelain",
+          "name": "Porcelain"
+        },
+        {
+          "id": "enamel",
+          "name": "Enamel"
+        },
+        {
+          "id": "masonry",
+          "name": "Masonry"
+        }
+      ]
+    },
+    {
+      "id": "gems-and-relics",
+      "name": "Gems and Relics",
+      "category": "materials",
+      "families": [
+        {
+          "id": "mineral-specimens",
+          "name": "Mineral specimens"
+        },
+        {
+          "id": "cut-gems",
+          "name": "Cut gems"
+        },
+        {
+          "id": "jewelry-settings",
+          "name": "Jewelry settings"
+        },
+        {
+          "id": "treasure-and-shards",
+          "name": "Treasure and shards"
+        },
+        {
+          "id": "glass-collectibles",
+          "name": "Glass collectibles"
+        },
+        {
+          "id": "display-objects",
+          "name": "Display objects"
+        },
+        {
+          "id": "crystal-growth",
+          "name": "Crystal growth"
+        },
+        {
+          "id": "pearlescent-finishes",
+          "name": "Pearlescent finishes"
+        }
+      ]
+    },
+    {
+      "id": "landforms",
+      "name": "Landforms and Geology",
+      "category": "terrain",
+      "families": [
+        {
+          "id": "height-contours",
+          "name": "Height contours"
+        },
+        {
+          "id": "ravines",
+          "name": "Ravines"
+        },
+        {
+          "id": "caves",
+          "name": "Caves"
+        },
+        {
+          "id": "lava-rock",
+          "name": "Lava rock"
+        },
+        {
+          "id": "desert-formations",
+          "name": "Desert formations"
+        },
+        {
+          "id": "dunes",
+          "name": "Dunes"
+        },
+        {
+          "id": "islands",
+          "name": "Islands"
+        },
+        {
+          "id": "rock-strata",
+          "name": "Rock strata"
+        }
+      ]
+    },
+    {
+      "id": "frozen-ground",
+      "name": "Frozen Ground",
+      "category": "terrain",
+      "families": [
+        {
+          "id": "glacial-fields",
+          "name": "Glacial fields"
+        },
+        {
+          "id": "frosted-surfaces",
+          "name": "Frosted surfaces"
+        },
+        {
+          "id": "snow-and-ice",
+          "name": "Snow and ice"
+        }
+      ]
+    },
+    {
+      "id": "ocean-essentials",
+      "name": "Ocean Essentials",
+      "category": "water",
+      "families": [
+        {
+          "id": "open-water",
+          "name": "Open water"
+        },
+        {
+          "id": "breakers",
+          "name": "Breakers"
+        },
+        {
+          "id": "sandbars",
+          "name": "Sandbars"
+        },
+        {
+          "id": "reefs",
+          "name": "Reefs"
+        },
+        {
+          "id": "tides",
+          "name": "Tides"
+        },
+        {
+          "id": "flowing-rivers",
+          "name": "Flowing rivers"
+        },
+        {
+          "id": "ripples",
+          "name": "Ripples"
+        },
+        {
+          "id": "sea-ice",
+          "name": "Sea ice"
+        }
+      ]
+    },
+    {
+      "id": "fluid-effects",
+      "name": "Fluid Effects",
+      "category": "water",
+      "families": [
+        {
+          "id": "droplets",
+          "name": "Droplets"
+        },
+        {
+          "id": "fountain-streams",
+          "name": "Fountain streams"
+        },
+        {
+          "id": "vortices",
+          "name": "Vortices"
+        },
+        {
+          "id": "fluid-flow",
+          "name": "Fluid flow"
+        },
+        {
+          "id": "surface-tension",
+          "name": "Surface tension"
+        }
+      ]
+    },
+    {
+      "id": "sky-and-clouds",
+      "name": "Sky and Clouds",
+      "category": "atmosphere",
+      "families": [
+        {
+          "id": "sky-gradients",
+          "name": "Sky gradients"
+        },
+        {
+          "id": "auroras",
+          "name": "Auroras"
+        },
+        {
+          "id": "cloud-layers",
+          "name": "Cloud layers"
+        },
+        {
+          "id": "haze-and-fog",
+          "name": "Haze and fog"
+        },
+        {
+          "id": "storm-fronts",
+          "name": "Storm fronts"
+        }
+      ]
+    },
+    {
+      "id": "vapors",
+      "name": "Gas and Vapor",
+      "category": "atmosphere",
+      "families": [
+        {
+          "id": "toxic-clouds",
+          "name": "Toxic clouds"
+        },
+        {
+          "id": "vapor-columns",
+          "name": "Vapor columns"
+        },
+        {
+          "id": "mist",
+          "name": "Mist"
+        }
+      ]
+    },
+    {
+      "id": "fire-effects",
+      "name": "Fire and Smoke",
+      "category": "fire-smoke",
+      "families": [
+        {
+          "id": "campfires",
+          "name": "Campfires"
+        },
+        {
+          "id": "exhaust-plumes",
+          "name": "Exhaust plumes"
+        },
+        {
+          "id": "flames",
+          "name": "Flames"
+        },
+        {
+          "id": "smoke",
+          "name": "Smoke"
+        },
+        {
+          "id": "molten-flows",
+          "name": "Molten flows"
+        }
+      ]
+    },
+    {
+      "id": "spellcraft",
+      "name": "Spellcraft",
+      "category": "energy-magic",
+      "families": [
+        {
+          "id": "energy-fields",
+          "name": "Energy fields"
+        },
+        {
+          "id": "spell-focus",
+          "name": "Spell focus"
+        },
+        {
+          "id": "elemental-spells",
+          "name": "Elemental spells"
+        },
+        {
+          "id": "alchemy-vessels",
+          "name": "Alchemy vessels"
+        },
+        {
+          "id": "arcane-sparks",
+          "name": "Arcane sparks"
+        },
+        {
+          "id": "energy-beams",
+          "name": "Energy beams"
+        }
+      ]
+    },
+    {
+      "id": "shield-effects",
+      "name": "Shields and Barriers",
+      "category": "energy-magic",
+      "families": [
+        {
+          "id": "defensive-fields",
+          "name": "Defensive fields"
+        },
+        {
+          "id": "wards",
+          "name": "Wards"
+        },
+        {
+          "id": "force-walls",
+          "name": "Force walls"
+        }
+      ]
+    },
+    {
+      "id": "electrical-effects",
+      "name": "Electrical Effects",
+      "category": "energy-magic",
+      "families": [
+        {
+          "id": "power-cores",
+          "name": "Power cores"
+        },
+        {
+          "id": "arc-discharge",
+          "name": "Arc discharge"
+        },
+        {
+          "id": "plasma",
+          "name": "Plasma"
+        },
+        {
+          "id": "conductive-circuits",
+          "name": "Conductive circuits"
+        }
+      ]
+    },
+    {
+      "id": "breakage",
+      "name": "Breakage and Blasts",
+      "category": "destruction",
+      "families": [
+        {
+          "id": "shattered-debris",
+          "name": "Shattered debris"
+        },
+        {
+          "id": "blast-waves",
+          "name": "Blast waves"
+        },
+        {
+          "id": "fractures",
+          "name": "Fractures"
+        },
+        {
+          "id": "corrosion",
+          "name": "Corrosion"
+        },
+        {
+          "id": "disintegration",
+          "name": "Disintegration"
+        }
+      ]
+    },
+    {
+      "id": "weather",
+      "name": "Weather and Seasons",
+      "category": "environment",
+      "families": [
+        {
+          "id": "weather-curtains",
+          "name": "Weather curtains"
+        },
+        {
+          "id": "rain",
+          "name": "Rain"
+        },
+        {
+          "id": "wind",
+          "name": "Wind"
+        },
+        {
+          "id": "snowfall",
+          "name": "Snowfall"
+        },
+        {
+          "id": "seasonal-change",
+          "name": "Seasonal change"
+        }
+      ]
+    },
+    {
+      "id": "scene-backdrops",
+      "name": "Scene Backdrops",
+      "category": "environment",
+      "families": [
+        {
+          "id": "distant-formations",
+          "name": "Distant formations"
+        },
+        {
+          "id": "set-dressing",
+          "name": "Set dressing"
+        },
+        {
+          "id": "city-skylines",
+          "name": "City skylines"
+        },
+        {
+          "id": "landscape-scenes",
+          "name": "Landscape scenes"
+        }
+      ]
+    },
+    {
+      "id": "foliage",
+      "name": "Foliage and Canopies",
+      "category": "vegetation",
+      "families": [
+        {
+          "id": "leaf-clusters",
+          "name": "Leaf clusters"
+        },
+        {
+          "id": "tree-crowns",
+          "name": "Tree crowns"
+        },
+        {
+          "id": "climbing-vines",
+          "name": "Climbing vines"
+        },
+        {
+          "id": "branching-stems",
+          "name": "Branching stems"
+        },
+        {
+          "id": "thorn-thickets",
+          "name": "Thorn thickets"
+        },
+        {
+          "id": "jungle-layers",
+          "name": "Jungle layers"
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "name": "Blooms and Wetlands",
+      "category": "vegetation",
+      "families": [
+        {
+          "id": "blossoms",
+          "name": "Blossoms"
+        },
+        {
+          "id": "wetland-reeds",
+          "name": "Wetland reeds"
+        },
+        {
+          "id": "mycelium",
+          "name": "Mycelium"
+        },
+        {
+          "id": "seeds-and-pollen",
+          "name": "Seeds and pollen"
+        },
+        {
+          "id": "plant-growth",
+          "name": "Plant growth"
+        }
+      ]
+    },
+    {
+      "id": "creature-surfaces",
+      "name": "Creature Surfaces",
+      "category": "characters",
+      "families": [
+        {
+          "id": "eyes",
+          "name": "Eyes"
+        },
+        {
+          "id": "dragon-scales",
+          "name": "Dragon scales"
+        },
+        {
+          "id": "ribs-and-shells",
+          "name": "Ribs and shells"
+        },
+        {
+          "id": "living-tissue",
+          "name": "Living tissue"
+        },
+        {
+          "id": "hive-cells",
+          "name": "Hive cells"
+        },
+        {
+          "id": "animal-markings",
+          "name": "Animal markings"
+        },
+        {
+          "id": "feathers-and-fur",
+          "name": "Feathers and fur"
+        }
+      ]
+    },
+    {
+      "id": "costume",
+      "name": "Costume and Cloth",
+      "category": "characters",
+      "families": [
+        {
+          "id": "quilting",
+          "name": "Quilting"
+        },
+        {
+          "id": "woven-patterns",
+          "name": "Woven patterns"
+        },
+        {
+          "id": "garment-edging",
+          "name": "Garment edging"
+        },
+        {
+          "id": "wearable-surfaces",
+          "name": "Wearable surfaces"
+        },
+        {
+          "id": "mask-grilles",
+          "name": "Mask grilles"
+        },
+        {
+          "id": "threadwork",
+          "name": "Threadwork"
+        }
+      ]
+    },
+    {
+      "id": "kinetic-forms",
+      "name": "Kinetic Forms",
+      "category": "animation",
+      "families": [
+        {
+          "id": "flocking",
+          "name": "Flocking"
+        },
+        {
+          "id": "folding",
+          "name": "Folding"
+        },
+        {
+          "id": "oscillators",
+          "name": "Oscillators"
+        },
+        {
+          "id": "orbiting-parts",
+          "name": "Orbiting parts"
+        },
+        {
+          "id": "rhythmic-motion",
+          "name": "Rhythmic motion"
+        },
+        {
+          "id": "morphing-shapes",
+          "name": "Morphing shapes"
+        }
+      ]
+    },
+    {
+      "id": "light-effects",
+      "name": "Light Effects",
+      "category": "lighting",
+      "families": [
+        {
+          "id": "wall-fixtures",
+          "name": "Wall fixtures"
+        },
+        {
+          "id": "caustic-light",
+          "name": "Caustic light"
+        },
+        {
+          "id": "shafts-and-shadows",
+          "name": "Shafts and shadows"
+        },
+        {
+          "id": "lanterns",
+          "name": "Lanterns"
+        },
+        {
+          "id": "luminous-fields",
+          "name": "Luminous fields"
+        }
+      ]
+    },
+    {
+      "id": "glass-and-lenses",
+      "name": "Glass and Lenses",
+      "category": "optics",
+      "families": [
+        {
+          "id": "stained-glass",
+          "name": "Stained glass"
+        },
+        {
+          "id": "refraction",
+          "name": "Refraction"
+        },
+        {
+          "id": "reflection",
+          "name": "Reflection"
+        },
+        {
+          "id": "lensing",
+          "name": "Lensing"
+        },
+        {
+          "id": "spectral-glass",
+          "name": "Spectral glass"
+        }
+      ]
+    },
+    {
+      "id": "optical-patterns",
+      "name": "Optical Patterns",
+      "category": "optics",
+      "families": [
+        {
+          "id": "interference",
+          "name": "Interference"
+        },
+        {
+          "id": "iridescence",
+          "name": "Iridescence"
+        },
+        {
+          "id": "diffraction",
+          "name": "Diffraction"
+        },
+        {
+          "id": "polarization",
+          "name": "Polarization"
+        },
+        {
+          "id": "optical-illusions",
+          "name": "Optical illusions"
+        }
+      ]
+    },
+    {
+      "id": "screen-effects",
+      "name": "Screen Effects",
+      "category": "post-processing",
+      "families": [
+        {
+          "id": "chromatic-shifts",
+          "name": "Chromatic shifts"
+        },
+        {
+          "id": "lens-artifacts",
+          "name": "Lens artifacts"
+        },
+        {
+          "id": "analog-displays",
+          "name": "Analog displays"
+        },
+        {
+          "id": "image-treatments",
+          "name": "Image treatments"
+        }
+      ]
+    },
+    {
+      "id": "instruments",
+      "name": "Clocks and Instruments",
+      "category": "ui-hud",
+      "families": [
+        {
+          "id": "clock-dials",
+          "name": "Clock dials"
+        },
+        {
+          "id": "control-panels",
+          "name": "Control panels"
+        },
+        {
+          "id": "navigation-instruments",
+          "name": "Navigation instruments"
+        },
+        {
+          "id": "interface-marks",
+          "name": "Interface marks"
+        },
+        {
+          "id": "signal-readouts",
+          "name": "Signal readouts"
+        },
+        {
+          "id": "tracking-traces",
+          "name": "Tracking traces"
+        }
+      ]
+    },
+    {
+      "id": "tactical-maps",
+      "name": "Tactical Maps",
+      "category": "ui-hud",
+      "families": [
+        {
+          "id": "map-overlays",
+          "name": "Map overlays"
+        },
+        {
+          "id": "orbital-maps",
+          "name": "Orbital maps"
+        },
+        {
+          "id": "compass-marks",
+          "name": "Compass marks"
+        }
+      ]
+    },
+    {
+      "id": "targeting",
+      "name": "Targeting and Detection",
+      "category": "gameplay",
+      "families": [
+        {
+          "id": "aim-guides",
+          "name": "Aim guides"
+        },
+        {
+          "id": "target-locks",
+          "name": "Target locks"
+        },
+        {
+          "id": "scanner-sweeps",
+          "name": "Scanner sweeps"
+        },
+        {
+          "id": "indicators",
+          "name": "Indicators"
+        }
+      ]
+    },
+    {
+      "id": "combat-feedback",
+      "name": "Combat Feedback",
+      "category": "gameplay",
+      "families": [
+        {
+          "id": "impact-flashes",
+          "name": "Impact flashes"
+        },
+        {
+          "id": "strike-arcs",
+          "name": "Strike arcs"
+        },
+        {
+          "id": "resource-meters",
+          "name": "Resource meters"
+        },
+        {
+          "id": "alert-pulses",
+          "name": "Alert pulses"
+        }
+      ]
+    },
+    {
+      "id": "portals",
+      "name": "Portal Transitions",
+      "category": "transitions",
+      "families": [
+        {
+          "id": "gateways",
+          "name": "Gateways"
+        },
+        {
+          "id": "apertures",
+          "name": "Apertures"
+        },
+        {
+          "id": "swirling-tunnels",
+          "name": "Swirling tunnels"
+        },
+        {
+          "id": "dissolves",
+          "name": "Dissolves"
+        },
+        {
+          "id": "wipes",
+          "name": "Wipes"
+        }
+      ]
+    },
+    {
+      "id": "particle-fields",
+      "name": "Particle Fields",
+      "category": "particles",
+      "families": [
+        {
+          "id": "ambient-motes",
+          "name": "Ambient motes"
+        },
+        {
+          "id": "floating-embers",
+          "name": "Floating embers"
+        },
+        {
+          "id": "particle-streams",
+          "name": "Particle streams"
+        },
+        {
+          "id": "dust",
+          "name": "Dust"
+        },
+        {
+          "id": "swarming-points",
+          "name": "Swarming points"
+        }
+      ]
+    },
+    {
+      "id": "motion-trails",
+      "name": "Motion Trails",
+      "category": "particles",
+      "families": [
+        {
+          "id": "movement-wakes",
+          "name": "Movement wakes"
+        },
+        {
+          "id": "energy-trails",
+          "name": "Energy trails"
+        },
+        {
+          "id": "speed-lanes",
+          "name": "Speed lanes"
+        },
+        {
+          "id": "ribbon-trails",
+          "name": "Ribbon trails"
+        }
+      ]
+    },
+    {
+      "id": "insignia",
+      "name": "Insignia and Markings",
+      "category": "decals",
+      "families": [
+        {
+          "id": "faction-seals",
+          "name": "Faction seals"
+        },
+        {
+          "id": "glyphs",
+          "name": "Glyphs"
+        },
+        {
+          "id": "printed-marks",
+          "name": "Printed marks"
+        },
+        {
+          "id": "crests-and-badges",
+          "name": "Crests and badges"
+        }
+      ]
+    },
+    {
+      "id": "stellar",
+      "name": "Stars and Nebulae",
+      "category": "space",
+      "families": [
+        {
+          "id": "stellar-surfaces",
+          "name": "Stellar surfaces"
+        },
+        {
+          "id": "deep-space",
+          "name": "Deep space"
+        },
+        {
+          "id": "star-fields",
+          "name": "Star fields"
+        },
+        {
+          "id": "nebulae",
+          "name": "Nebulae"
+        },
+        {
+          "id": "solar-flares",
+          "name": "Solar flares"
+        }
+      ]
+    },
+    {
+      "id": "orbital-bodies",
+      "name": "Orbital Bodies",
+      "category": "space",
+      "families": [
+        {
+          "id": "orbital-systems",
+          "name": "Orbital systems"
+        },
+        {
+          "id": "eclipses",
+          "name": "Eclipses"
+        },
+        {
+          "id": "lunar-surfaces",
+          "name": "Lunar surfaces"
+        },
+        {
+          "id": "planets",
+          "name": "Planets"
+        },
+        {
+          "id": "gravity-wells",
+          "name": "Gravity wells"
+        }
+      ]
+    },
+    {
+      "id": "print-studio",
+      "name": "Print and Illustration",
+      "category": "stylization",
+      "families": [
+        {
+          "id": "ink-drawing",
+          "name": "Ink drawing"
+        },
+        {
+          "id": "engraving",
+          "name": "Engraving"
+        },
+        {
+          "id": "screenprint",
+          "name": "Screenprint"
+        },
+        {
+          "id": "watercolor",
+          "name": "Watercolor"
+        },
+        {
+          "id": "paper-craft",
+          "name": "Paper craft"
+        },
+        {
+          "id": "graphic-composition",
+          "name": "Graphic composition"
+        },
+        {
+          "id": "brushwork",
+          "name": "Brushwork"
+        }
+      ]
+    },
+    {
+      "id": "ornament",
+      "name": "Ornamental Patterns",
+      "category": "stylization",
+      "families": [
+        {
+          "id": "rosettes",
+          "name": "Rosettes"
+        },
+        {
+          "id": "arabesques",
+          "name": "Arabesques"
+        },
+        {
+          "id": "braiding",
+          "name": "Braiding"
+        },
+        {
+          "id": "geometric-motifs",
+          "name": "Geometric motifs"
+        },
+        {
+          "id": "fabric-patterns",
+          "name": "Fabric patterns"
+        }
+      ]
+    },
+    {
+      "id": "built-spaces",
+      "name": "Architectural Forms",
+      "category": "geometry",
+      "families": [
+        {
+          "id": "structures",
+          "name": "Structures"
+        },
+        {
+          "id": "stairs",
+          "name": "Stairs"
+        },
+        {
+          "id": "doorways",
+          "name": "Doorways"
+        },
+        {
+          "id": "temple-halls",
+          "name": "Temple halls"
+        },
+        {
+          "id": "ruins",
+          "name": "Ruins"
+        },
+        {
+          "id": "industrial-halls",
+          "name": "Industrial halls"
+        },
+        {
+          "id": "spire-silhouettes",
+          "name": "Spire silhouettes"
+        },
+        {
+          "id": "mechanical-forms",
+          "name": "Mechanical forms"
+        }
+      ]
+    },
+    {
+      "id": "math-forms",
+      "name": "Mathematical Forms",
+      "category": "geometry",
+      "families": [
+        {
+          "id": "fractals",
+          "name": "Fractals"
+        },
+        {
+          "id": "gyroids",
+          "name": "Gyroids"
+        },
+        {
+          "id": "tessellation",
+          "name": "Tessellation"
+        },
+        {
+          "id": "parametric-curves",
+          "name": "Parametric curves"
+        },
+        {
+          "id": "geometric-solids",
+          "name": "Geometric solids"
+        },
+        {
+          "id": "symmetry",
+          "name": "Symmetry"
+        },
+        {
+          "id": "cellular-forms",
+          "name": "Cellular forms"
+        }
+      ]
+    },
+    {
+      "id": "field-visuals",
+      "name": "Field Visualizations",
+      "category": "technical",
+      "families": [
+        {
+          "id": "phase-portraits",
+          "name": "Phase portraits"
+        },
+        {
+          "id": "wave-fields",
+          "name": "Wave fields"
+        },
+        {
+          "id": "cellular-automata",
+          "name": "Cellular automata"
+        },
+        {
+          "id": "vector-fields",
+          "name": "Vector fields"
+        },
+        {
+          "id": "flow-studies",
+          "name": "Flow studies"
+        },
+        {
+          "id": "pattern-formation",
+          "name": "Pattern formation"
+        }
+      ]
+    }
+  ],
+  "featureColumns": [
+    "structure key",
+    "operation mask",
+    "uniform mask",
+    "assignment basis"
+  ],
+  "operations": [
+    "smoothstep",
+    "fract",
+    "noise",
+    "sin",
+    "cos",
+    "atan",
+    "dot",
+    "length",
+    "reflect",
+    "normalize",
+    "mix",
+    "cross",
+    "pow",
+    "abs",
+    "floor",
+    "step"
+  ],
+  "uniforms": [
+    "uTime",
+    "uBpm"
+  ],
+  "states": [
+    "draft",
+    "organized",
+    "extractable",
+    "release-ready",
+    "published"
+  ],
+  "defaultLicensing": "unresolved"
+}
