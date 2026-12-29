@@ -1,23 +1,23 @@
 # Ocean Essentials
 
-Water / Ocean Essentials · 0.1.10
+Water / Ocean Essentials · 0.1.11
 
-1346 shaders in 8 families. 8 legacy entries are preserved for compatibility.
+1422 shaders in 8 families. 8 legacy entries are preserved for compatibility.
 
-- Open water — 238 shaders, starting with #37
-- Breakers — 212 shaders, starting with #2763
-- Sandbars — 219 shaders, starting with #2733
-- Reefs — 386 shaders, starting with #25
+- Open water — 253 shaders, starting with #37
+- Breakers — 224 shaders, starting with #2763
+- Sandbars — 233 shaders, starting with #2733
+- Reefs — 407 shaders, starting with #25
 - Tides — 20 shaders, starting with #62
 - Flowing rivers — 14 shaders, starting with #78
 - Ripples — 4 shaders, starting with #197
-- Sea ice — 253 shaders, starting with #2204
+- Sea ice — 267 shaders, starting with #2204
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs ocean-essentials ./ocean-essentials 0.1.10
+    node exporters/extract-pack.mjs ocean-essentials ./ocean-essentials 0.1.11
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
