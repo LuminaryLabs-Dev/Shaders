@@ -1,21 +1,21 @@
 # Foliage and Canopies
 
-Vegetation / Foliage and Canopies · 0.1.2
+Vegetation / Foliage and Canopies · 0.1.3
 
-872 shaders in 6 families. 5 legacy entries are preserved for compatibility.
+990 shaders in 6 families. 5 legacy entries are preserved for compatibility.
 
-- Leaf clusters — 182 shaders, starting with #245
-- Tree crowns — 189 shaders, starting with #53
-- Climbing vines — 163 shaders, starting with #2691
+- Leaf clusters — 204 shaders, starting with #245
+- Tree crowns — 216 shaders, starting with #53
+- Climbing vines — 190 shaders, starting with #2691
 - Branching stems — 5 shaders, starting with #115
-- Thorn thickets — 162 shaders, starting with #2201
-- Jungle layers — 171 shaders, starting with #2785
+- Thorn thickets — 177 shaders, starting with #2201
+- Jungle layers — 198 shaders, starting with #2785
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs foliage ./foliage 0.1.2
+    node exporters/extract-pack.mjs foliage ./foliage 0.1.3
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
