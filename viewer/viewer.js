@@ -791,7 +791,7 @@ async function sha256(buffer) {
 async function createLibrary({ base = root, fallback = [], limit = 48, timeout = 1e4, indexHash, signal } = {}) {
   const cache2 = /* @__PURE__ */ new Map();
   async function read(path, hash, abort, priority = "auto") {
-    if (!/^(catalog\/(index|\d+)\.json|library\/[a-z0-9-]+\.glsl)$/.test(path)) throw Error("Unsafe asset path");
+    if (!/^(catalog\/(index|g?\d+)\.json|production\/game\/v1\/part-\d+\/[a-z0-9]+-(create|upgrade)-\d+\.json|library\/[a-z0-9-]+\.glsl)$/.test(path)) throw Error("Unsafe asset path");
     abort?.throwIfAborted();
     const key = path + "@" + hash;
     if (cache2.has(key)) return cache2.get(key);
@@ -832,10 +832,55 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
     if (index.pairVersion === 1) rows.forEach(validatePair);
     return rows;
   }
-  async function catalog(abort) {
-    return (await Promise.all(index.pages.map((p) => page(p, abort)))).flat();
+  const extra=new Map(), locations=new Map(), byId=new Map();
+  for(const segment of index.gallery?.segments||[]){
+    for(const id of segment.ids){
+      if(extra.has(id))throw Error('Duplicate published ID');
+      extra.set(id,segment);
+    }
   }
+  const rows=[...new Set([...ids.keys(),...extra.keys()])].sort((a,b)=>a-b).map(id=>{
+    const item={id};byId.set(id,item);return item;
+  });
+  if(index.gallery && rows.length!==index.gallery.accepted+index.gallery.legacy)throw Error('Release count mismatch');
+  const ready=new Set();
+  async function ensure(item,abort){
+    const seg=extra.get(item.id),part=seg||ids.get(item.id);
+    if(ready.has(part))return;
+    if(!seg){
+      for(const row of await page(part,abort))if(!extra.has(row.id))Object.assign(byId.get(row.id),row);
+    }else{
+      const packs=JSON.parse(await read(seg.path,seg.hash,abort));
+      let n=0;
+      for(const [path,hash,list] of packs){
+        if(!/^[a-f0-9]{64}$/.test(hash))throw Error('Malformed source digest');
+        for(const [i,[id,name,category,tags,digest,dependencies]] of list.entries()){
+          if(id!==seg.ids[n++]||!dependencies.every(p=>Object.hasOwn(index.files,p)))throw Error('Mismatched record');
+          const source='library/'+id+'.glsl';
+          const row={id,name,category,tags,source,dependencies,hash:digest,uid:'LL-SH-'+String(id).padStart(5,'0'),
+            description:name,version:'1.0.0',dimension:'2d',complexity:'intermediate',motion:'continuous',
+            renderMode:'single-pass',profile:'single-pass',requires:[],quality:['standard','high'],variants:{screen:'native',mesh:'uv-relief'}};
+          validateCatalog([row]);Object.assign(byId.get(id),row);
+          locations.set(source,{path,hash,i,id,digest});
+        }
+      }
+      if(n!==seg.ids.length)throw Error('Incomplete metadata page');
+    }
+    ready.add(part);
+  }
+  async function filters(signal){
+    const pending=[...new Set(rows.map(r=>extra.get(r.id)||ids.get(r.id)))].filter(p=>!ready.has(p));
+    const loadNext=async()=>{while(pending.length){const p=pending.shift();const id=p.ids.find(id=>(extra.get(id)||ids.get(id))===p);if(id)await ensure(byId.get(id),signal)}};
+    await Promise.all(Array.from({length:4},loadNext));validateCatalog(rows);
+  }
+  async function catalog(){return rows}
   async function text(path, abort, low) {
+    const pack=locations.get(path);
+    if(pack){
+      const record=JSON.parse(await read(pack.path,pack.hash,abort,low?'low':'auto')).records[pack.i];
+      if(record.id!==pack.id||record.hash!==pack.digest||await sha256(new TextEncoder().encode(record.glsl))!==pack.digest)throw Error('Invalid shader source');
+      return record.glsl;
+    }
     const hash = index.files[path];
     if (!/^[a-f0-9]{64}$/.test(hash)) throw Error("Undeclared dependency " + path);
     return read(path, hash, abort, low ? "low" : "auto");
@@ -848,7 +893,7 @@ async function createLibrary({ base = root, fallback = [], limit = 48, timeout =
     const selected = variantFor(item, source, variant);
     return { ...selected, profile: index.profiles[selected.item.profile], create: (gl) => createExperience(gl, selected.item, selected.source) };
   }
-  return { catalog, text, load, size: ids.size, clear: () => cache2.clear() };
+  return { catalog, ensure, filters, text, load, size: ids.size, clear: () => cache2.clear() };
 }
 
 // build/sdk/viewer/studio.js
@@ -1042,7 +1087,7 @@ var gallery_default = '*{box-sizing:border-box}:host{display:block;position:rela
 async function open({ base, fallback, indexHash, signal }) {
   const library = await createLibrary({ base, fallback, indexHash, timeout: 5500, signal });
   const rows = await library.catalog(signal);
-  return { rows, text: library.text };
+  return { rows, text: library.text, ensure:library.ensure, filters:library.filters };
 }
 function mount(host, data, lifetime) {
   const root2 = host.shadowRoot;
@@ -1236,7 +1281,7 @@ function mount(host, data, lifetime) {
     try {
       await waitForIdle(signal);
       if (signal.aborted || !isPreloadTarget(item.id) || gl.isContextLost()) return null;
-      const paths = [...item.dependencies, item.source];
+      await data.ensure(item,signal);signal.throwIfAborted();const paths = [...item.dependencies, item.source];
       const parts = await Promise.all(paths.map((path) => getText(path, signal, true)));
       if (signal.aborted || !isPreloadTarget(item.id) || gl.isContextLost()) return null;
       const asset = variantFor(item, parts.join("\n"), variant);
@@ -1335,7 +1380,7 @@ function mount(host, data, lifetime) {
       }
       if (token !== generation || gl.isContextLost()) return;
       if (!candidateEntry) {
-        const paths = [...item.dependencies, item.source];
+        await data.ensure(item,signal);signal.throwIfAborted();const paths = [...item.dependencies, item.source];
         const parts = await Promise.all(paths.map((path) => getText(path, signal)));
         if (token !== generation || gl.isContextLost()) return;
         const asset = variantFor(item, parts.join("\n"), variant);
@@ -1403,7 +1448,7 @@ function mount(host, data, lifetime) {
   }
   function tagOptions() {
     const previous = tag.value;
-    const set = [...new Set(catalog.filter((r) => !cat.value || r.category === cat.value).flatMap((r) => r.tags))].sort();
+    const set = [...new Set(catalog.filter((r) => !cat.value || r.category === cat.value).flatMap((r) => r.tags||[]))].sort();
     options(tag, set.map((x) => [x, x.replaceAll("-", " ")]), "All techniques & themes");
     if (set.includes(previous)) tag.value = previous;
   }
@@ -1447,7 +1492,19 @@ function mount(host, data, lifetime) {
   }
   prev.onclick = () => navigate(-1);
   next.onclick = () => navigate(1);
-  toggle.onclick = () => openMenu(panel.hidden);
+  let filtersReady=false;
+  toggle.onclick=async()=>{
+    if(!filtersReady){
+      toggle.disabled=true;
+      try{
+        await data.filters(lifetime);
+        options(cat,Object.entries(categories).filter(([k])=>catalog.some(x=>x.category===k)),"All shaders");
+        tagOptions();filtersReady=true;
+      }catch(e){if(!lifetime.aborted)status.textContent="Filters unavailable. Try again.";return}
+      finally{toggle.disabled=false}
+    }
+    openMenu(panel.hidden);
+  };
   cat.onchange = () => {
     tagOptions();
     updateOrder();
@@ -1558,7 +1615,7 @@ function mount(host, data, lifetime) {
     }
     try {
       getText = data.text;
-      catalog = validateCatalog(data.rows);
+      catalog = data.rows;
       options(cat, Object.entries(categories).filter(([k]) => catalog.some((x) => x.category === k)), "All shaders");
       tagOptions();
       updateOrder({ choose: false });
