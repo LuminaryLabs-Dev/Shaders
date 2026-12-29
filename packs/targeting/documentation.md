@@ -1,18 +1,18 @@
 # Targeting and Detection
 
-Gameplay Feedback / Targeting and Detection · 0.1.0
+Gameplay Feedback / Targeting and Detection · 0.1.1
 
-256 shaders in 3 families. 0 legacy entries are preserved for compatibility.
+294 shaders in 3 families. 0 legacy entries are preserved for compatibility.
 
-- Aim guides — 113 shaders, starting with #382
-- Target locks — 73 shaders, starting with #3742
-- Scanner sweeps — 70 shaders, starting with #3748
+- Aim guides — 127 shaders, starting with #382
+- Target locks — 85 shaders, starting with #3742
+- Scanner sweeps — 82 shaders, starting with #3748
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs targeting ./targeting 0.1.0
+    node exporters/extract-pack.mjs targeting ./targeting 0.1.1
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 

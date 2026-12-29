@@ -1,14 +1,14 @@
 # Forged Surfaces
 
-Materials / Forged Surfaces · 0.1.1
+Materials / Forged Surfaces · 0.1.2
 
-765 shaders in 8 families. 8 legacy entries are preserved for compatibility.
+834 shaders in 8 families. 8 legacy entries are preserved for compatibility.
 
-- Armor plate — 190 shaders, starting with #1007
-- Machined metals — 234 shaders, starting with #6
-- Vehicle plating — 97 shaders, starting with #3790
-- Grips and fittings — 92 shaders, starting with #3784
-- Equipment housings — 115 shaders, starting with #2770
+- Armor plate — 205 shaders, starting with #1007
+- Machined metals — 259 shaders, starting with #6
+- Vehicle plating — 105 shaders, starting with #3790
+- Grips and fittings — 100 shaders, starting with #3784
+- Equipment housings — 128 shaders, starting with #2770
 - Worked metal — 27 shaders, starting with #82
 - Weathered metal — 4 shaders, starting with #9
 - Polished alloys — 6 shaders, starting with #4
@@ -17,7 +17,7 @@ Materials / Forged Surfaces · 0.1.1
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs forged-surfaces ./forged-surfaces 0.1.1
+    node exporters/extract-pack.mjs forged-surfaces ./forged-surfaces 0.1.2
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
