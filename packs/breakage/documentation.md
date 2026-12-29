@@ -1,18 +1,18 @@
 # Breakage and Blasts
 
-Destruction / Breakage and Blasts · 0.1.11
+Destruction / Breakage and Blasts · 0.1.12
 
-451 shaders in 3 families. 1 legacy entries are preserved for compatibility.
+488 shaders in 3 families. 1 legacy entries are preserved for compatibility.
 
-- Shattered debris — 177 shaders, starting with #2715
-- Blast waves — 273 shaders, starting with #2224
+- Shattered debris — 184 shaders, starting with #2715
+- Blast waves — 303 shaders, starting with #2224
 - Fractures — 1 shaders, starting with #132
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs breakage ./breakage 0.1.11
+    node exporters/extract-pack.mjs breakage ./breakage 0.1.12
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
