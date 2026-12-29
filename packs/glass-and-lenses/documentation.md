@@ -1,10 +1,10 @@
 # Glass and Lenses
 
-Reflections and Optics / Glass and Lenses · 0.1.2
+Reflections and Optics / Glass and Lenses · 0.1.3
 
-180 shaders in 5 families. 6 legacy entries are preserved for compatibility.
+191 shaders in 5 families. 6 legacy entries are preserved for compatibility.
 
-- Stained glass — 121 shaders, starting with #3802
+- Stained glass — 132 shaders, starting with #3802
 - Refraction — 13 shaders, starting with #31
 - Reflection — 11 shaders, starting with #100
 - Lensing — 13 shaders, starting with #107
@@ -14,7 +14,7 @@ Reflections and Optics / Glass and Lenses · 0.1.2
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs glass-and-lenses ./glass-and-lenses 0.1.2
+    node exporters/extract-pack.mjs glass-and-lenses ./glass-and-lenses 0.1.3
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 

@@ -1,10 +1,10 @@
 # Insignia and Markings
 
-Decals and Markings / Insignia and Markings · 0.1.2
+Decals and Markings / Insignia and Markings · 0.1.3
 
-134 shaders in 3 families. 0 legacy entries are preserved for compatibility.
+145 shaders in 3 families. 0 legacy entries are preserved for compatibility.
 
-- Faction seals — 129 shaders, starting with #3755
+- Faction seals — 140 shaders, starting with #3755
 - Printed marks — 4 shaders, starting with #281
 - Crests and badges — 1 shaders, starting with #800
 
@@ -12,7 +12,7 @@ Decals and Markings / Insignia and Markings · 0.1.2
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs insignia ./insignia 0.1.2
+    node exporters/extract-pack.mjs insignia ./insignia 0.1.3
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
