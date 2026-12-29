@@ -1,17 +1,17 @@
 # Tactical Maps
 
-UI and HUD / Tactical Maps · 0.1.7
+UI and HUD / Tactical Maps · 0.1.8
 
-369 shaders in 2 families. 0 legacy entries are preserved for compatibility.
+390 shaders in 2 families. 0 legacy entries are preserved for compatibility.
 
-- Map overlays — 213 shaders, starting with #2206
-- Orbital maps — 156 shaders, starting with #3777
+- Map overlays — 223 shaders, starting with #2206
+- Orbital maps — 167 shaders, starting with #3777
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs tactical-maps ./tactical-maps 0.1.7
+    node exporters/extract-pack.mjs tactical-maps ./tactical-maps 0.1.8
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
