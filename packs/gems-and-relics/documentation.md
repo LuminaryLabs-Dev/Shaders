@@ -1,13 +1,13 @@
 # Gems and Relics
 
-Materials / Gems and Relics · 0.1.13
+Materials / Gems and Relics · 0.1.14
 
-1290 shaders in 8 families. 8 legacy entries are preserved for compatibility.
+1303 shaders in 8 families. 8 legacy entries are preserved for compatibility.
 
-- Mineral specimens — 222 shaders, starting with #2210
-- Cut gems — 197 shaders, starting with #8
-- Jewelry settings — 244 shaders, starting with #3761
-- Treasure and shards — 410 shaders, starting with #1020
+- Mineral specimens — 224 shaders, starting with #2210
+- Cut gems — 199 shaders, starting with #8
+- Jewelry settings — 250 shaders, starting with #3761
+- Treasure and shards — 413 shaders, starting with #1020
 - Glass collectibles — 155 shaders, starting with #3783
 - Display objects — 41 shaders, starting with #1050
 - Crystal growth — 12 shaders, starting with #33
@@ -17,7 +17,7 @@ Materials / Gems and Relics · 0.1.13
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs gems-and-relics ./gems-and-relics 0.1.13
+    node exporters/extract-pack.mjs gems-and-relics ./gems-and-relics 0.1.14
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
