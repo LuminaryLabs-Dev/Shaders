@@ -1,11 +1,11 @@
 # Portal Transitions
 
-Transitions / Portal Transitions · 0.1.15
+Transitions / Portal Transitions · 0.1.16
 
-355 shaders in 4 families. 1 legacy entries are preserved for compatibility.
+391 shaders in 4 families. 1 legacy entries are preserved for compatibility.
 
 - Gateways — 31 shaders, starting with #1013
-- Apertures — 290 shaders, starting with #2211
+- Apertures — 326 shaders, starting with #2211
 - Swirling tunnels — 33 shaders, starting with #1018
 - Wipes — 1 shaders, starting with #501
 
@@ -13,7 +13,7 @@ Transitions / Portal Transitions · 0.1.15
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs portals ./portals 0.1.15
+    node exporters/extract-pack.mjs portals ./portals 0.1.16
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 

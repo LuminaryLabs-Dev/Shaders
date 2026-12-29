@@ -1,14 +1,14 @@
 # Creature Surfaces
 
-Characters and Creatures / Creature Surfaces · 0.1.15
+Characters and Creatures / Creature Surfaces · 0.1.16
 
-1744 shaders in 7 families. 10 legacy entries are preserved for compatibility.
+2021 shaders in 7 families. 10 legacy entries are preserved for compatibility.
 
-- Eyes — 351 shaders, starting with #87
-- Dragon scales — 345 shaders, starting with #302
-- Ribs and shells — 319 shaders, starting with #2216
-- Living tissue — 351 shaders, starting with #65
-- Hive cells — 360 shaders, starting with #2764
+- Eyes — 373 shaders, starting with #87
+- Dragon scales — 419 shaders, starting with #302
+- Ribs and shells — 346 shaders, starting with #2216
+- Living tissue — 429 shaders, starting with #65
+- Hive cells — 436 shaders, starting with #2764
 - Animal markings — 8 shaders, starting with #239
 - Feathers and fur — 10 shaders, starting with #217
 
@@ -16,7 +16,7 @@ Characters and Creatures / Creature Surfaces · 0.1.15
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs creature-surfaces ./creature-surfaces 0.1.15
+    node exporters/extract-pack.mjs creature-surfaces ./creature-surfaces 0.1.16
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
