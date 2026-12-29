@@ -1,18 +1,18 @@
 # Combat Feedback
 
-Gameplay Feedback / Combat Feedback · 0.1.6
+Gameplay Feedback / Combat Feedback · 0.1.7
 
-600 shaders in 3 families. 0 legacy entries are preserved for compatibility.
+673 shaders in 3 families. 0 legacy entries are preserved for compatibility.
 
-- Impact flashes — 219 shaders, starting with #2221
-- Strike arcs — 219 shaders, starting with #1088
-- Resource meters — 162 shaders, starting with #3795
+- Impact flashes — 237 shaders, starting with #2221
+- Strike arcs — 245 shaders, starting with #1088
+- Resource meters — 191 shaders, starting with #3795
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs combat-feedback ./combat-feedback 0.1.6
+    node exporters/extract-pack.mjs combat-feedback ./combat-feedback 0.1.7
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 

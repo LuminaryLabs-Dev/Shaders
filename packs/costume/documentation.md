@@ -1,21 +1,21 @@
 # Costume and Cloth
 
-Characters and Creatures / Costume and Cloth · 0.1.6
+Characters and Creatures / Costume and Cloth · 0.1.7
 
-737 shaders in 6 families. 5 legacy entries are preserved for compatibility.
+798 shaders in 6 families. 5 legacy entries are preserved for compatibility.
 
-- Quilting — 172 shaders, starting with #2685
-- Woven patterns — 211 shaders, starting with #52
-- Garment edging — 176 shaders, starting with #2192
+- Quilting — 185 shaders, starting with #2685
+- Woven patterns — 223 shaders, starting with #52
+- Garment edging — 198 shaders, starting with #2192
 - Wearable surfaces — 21 shaders, starting with #1030
-- Mask grilles — 151 shaders, starting with #3737
+- Mask grilles — 165 shaders, starting with #3737
 - Threadwork — 6 shaders, starting with #122
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs costume ./costume 0.1.6
+    node exporters/extract-pack.mjs costume ./costume 0.1.7
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
