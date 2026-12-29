@@ -1,11 +1,11 @@
 # Fluid Effects
 
-Water / Fluid Effects · 0.1.18
+Water / Fluid Effects · 0.1.19
 
-592 shaders in 5 families. 2 legacy entries are preserved for compatibility.
+593 shaders in 5 families. 2 legacy entries are preserved for compatibility.
 
 - Droplets — 218 shaders, starting with #350
-- Fountain streams — 343 shaders, starting with #3760
+- Fountain streams — 344 shaders, starting with #3760
 - Vortices — 4 shaders, starting with #1
 - Fluid flow — 18 shaders, starting with #191
 - Surface tension — 9 shaders, starting with #105
@@ -14,7 +14,7 @@ Water / Fluid Effects · 0.1.18
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs fluid-effects ./fluid-effects 0.1.18
+    node exporters/extract-pack.mjs fluid-effects ./fluid-effects 0.1.19
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
