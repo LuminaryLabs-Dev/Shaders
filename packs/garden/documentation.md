@@ -1,11 +1,11 @@
 # Blooms and Wetlands
 
-Vegetation / Blooms and Wetlands · 0.1.11
+Vegetation / Blooms and Wetlands · 0.1.12
 
-753 shaders in 4 families. 9 legacy entries are preserved for compatibility.
+777 shaders in 4 families. 9 legacy entries are preserved for compatibility.
 
-- Blossoms — 255 shaders, starting with #91
-- Wetland reeds — 441 shaders, starting with #2706
+- Blossoms — 259 shaders, starting with #91
+- Wetland reeds — 461 shaders, starting with #2706
 - Mycelium — 13 shaders, starting with #48
 - Seeds and pollen — 44 shaders, starting with #42
 
@@ -13,7 +13,7 @@ Vegetation / Blooms and Wetlands · 0.1.11
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs garden ./garden 0.1.11
+    node exporters/extract-pack.mjs garden ./garden 0.1.12
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 

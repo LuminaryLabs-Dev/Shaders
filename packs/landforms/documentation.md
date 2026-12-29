@@ -1,14 +1,14 @@
 # Landforms and Geology
 
-Terrain / Landforms and Geology · 0.1.12
+Terrain / Landforms and Geology · 0.1.13
 
-1620 shaders in 8 families. 11 legacy entries are preserved for compatibility.
+1701 shaders in 8 families. 11 legacy entries are preserved for compatibility.
 
-- Height contours — 356 shaders, starting with #51
-- Ravines — 279 shaders, starting with #2246
-- Caves — 310 shaders, starting with #556
-- Lava rock — 247 shaders, starting with #3718
-- Desert formations — 410 shaders, starting with #2812
+- Height contours — 370 shaders, starting with #51
+- Ravines — 285 shaders, starting with #2246
+- Caves — 325 shaders, starting with #556
+- Lava rock — 257 shaders, starting with #3718
+- Desert formations — 446 shaders, starting with #2812
 - Dunes — 4 shaders, starting with #16
 - Islands — 2 shaders, starting with #18
 - Rock strata — 12 shaders, starting with #133
@@ -17,7 +17,7 @@ Terrain / Landforms and Geology · 0.1.12
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs landforms ./landforms 0.1.12
+    node exporters/extract-pack.mjs landforms ./landforms 0.1.13
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
