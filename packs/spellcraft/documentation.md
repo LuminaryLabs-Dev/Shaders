@@ -1,18 +1,18 @@
 # Spellcraft
 
-Energy and Magic / Spellcraft · 0.1.17
+Energy and Magic / Spellcraft · 0.1.18
 
-874 shaders in 3 families. 0 legacy entries are preserved for compatibility.
+893 shaders in 3 families. 0 legacy entries are preserved for compatibility.
 
-- Spell focus — 309 shaders, starting with #3749
-- Elemental spells — 346 shaders, starting with #2193
-- Alchemy vessels — 219 shaders, starting with #2194
+- Spell focus — 324 shaders, starting with #3749
+- Elemental spells — 347 shaders, starting with #2193
+- Alchemy vessels — 222 shaders, starting with #2194
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs spellcraft ./spellcraft 0.1.17
+    node exporters/extract-pack.mjs spellcraft ./spellcraft 0.1.18
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
