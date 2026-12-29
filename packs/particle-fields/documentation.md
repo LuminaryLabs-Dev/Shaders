@@ -1,11 +1,11 @@
 # Particle Fields
 
-Particles / Particle Fields · 0.1.5
+Particles / Particle Fields · 0.1.6
 
-379 shaders in 4 families. 5 legacy entries are preserved for compatibility.
+387 shaders in 4 families. 5 legacy entries are preserved for compatibility.
 
-- Ambient motes — 176 shaders, starting with #3725
-- Floating embers — 192 shaders, starting with #365
+- Ambient motes — 180 shaders, starting with #3725
+- Floating embers — 196 shaders, starting with #365
 - Particle streams — 7 shaders, starting with #284
 - Dust — 4 shaders, starting with #332
 
@@ -13,7 +13,7 @@ Particles / Particle Fields · 0.1.5
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs particle-fields ./particle-fields 0.1.5
+    node exporters/extract-pack.mjs particle-fields ./particle-fields 0.1.6
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
