@@ -1,18 +1,18 @@
 # Frozen Ground
 
-Terrain / Frozen Ground · 0.1.7
+Terrain / Frozen Ground · 0.1.8
 
-395 shaders in 3 families. 4 legacy entries are preserved for compatibility.
+424 shaders in 3 families. 4 legacy entries are preserved for compatibility.
 
-- Glacial fields — 169 shaders, starting with #144
-- Frosted surfaces — 217 shaders, starting with #19
+- Glacial fields — 180 shaders, starting with #144
+- Frosted surfaces — 235 shaders, starting with #19
 - Snow and ice — 9 shaders, starting with #103
 
 ## Extract
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs frozen-ground ./frozen-ground 0.1.7
+    node exporters/extract-pack.mjs frozen-ground ./frozen-ground 0.1.8
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
