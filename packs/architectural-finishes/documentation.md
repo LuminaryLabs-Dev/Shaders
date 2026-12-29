@@ -1,15 +1,15 @@
 # Architectural Finishes
 
-Materials / Architectural Finishes · 0.1.16
+Materials / Architectural Finishes · 0.1.17
 
-2496 shaders in 10 families. 1 legacy entries are preserved for compatibility.
+2562 shaders in 10 families. 1 legacy entries are preserved for compatibility.
 
-- Glazed ceramics — 401 shaders, starting with #232
-- Tile inlay — 301 shaders, starting with #3708
-- Brick courses — 425 shaders, starting with #2704
-- Industrial treads — 403 shaders, starting with #3743
-- Street paving — 415 shaders, starting with #3712
-- Stone seams — 505 shaders, starting with #2786
+- Glazed ceramics — 412 shaders, starting with #232
+- Tile inlay — 306 shaders, starting with #3708
+- Brick courses — 436 shaders, starting with #2704
+- Industrial treads — 414 shaders, starting with #3743
+- Street paving — 427 shaders, starting with #3712
+- Stone seams — 521 shaders, starting with #2786
 - Surface relief — 24 shaders, starting with #93
 - Porcelain — 6 shaders, starting with #10
 - Enamel — 9 shaders, starting with #60
@@ -19,7 +19,7 @@ Materials / Architectural Finishes · 0.1.16
 
 Run from the repository root with Node 18 or newer. The target folder must be new.
 
-    node exporters/extract-pack.mjs architectural-finishes ./architectural-finishes 0.1.16
+    node exporters/extract-pack.mjs architectural-finishes ./architectural-finishes 0.1.17
 
 The extractor reads the pinned public release, checks source hashes and includes referenced GLSL helpers, the WebGL 2 runtime and original presets. See the generated README for usage.
 
